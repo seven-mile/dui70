@@ -22,7 +22,7 @@ pinned/manifest.json 一致；不符则拒绝写入并要求显式 `--new-pin`�
 
 只用标准库（Python 3.11）。外部工具:
   dumpbin.exe  : C:\\Program Files\\...\\Hostx64\\x64\\dumpbin.exe
-  llvm-pdbutil : (可选, 仅当 PDB 存在时用于交叉校验 GUID/age)
+  PDB publics 直接读取 MSF 7 文件，核对 Info GUID 和 DBI Age。
 
 用法:
   python extract.py                        # 校验指纹后产 pinned/exports.json
@@ -34,6 +34,7 @@ pinned/manifest.json 一致；不符则拒绝写入并要求显式 `--new-pin`�
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import ctypes
 import datetime as _dt
 import json
@@ -43,6 +44,8 @@ import shutil
 import struct
 import subprocess
 import sys
+
+from pdb_publics import Publics
 
 # --------------------------------------------------------------------------
 # 路径与外部工具
@@ -58,7 +61,6 @@ CACHE = os.path.join(REPO, ".local", "cache")
 # 外部工具逻辑名 -> (可执行文件名候选, 覆盖用环境变量)
 _TOOLS = {
     "dumpbin": (("dumpbin", "dumpbin.exe"), "DUMPBIN"),
-    "pdbutil": (("llvm-pdbutil", "llvm-pdbutil.exe"), "LLVM_PDBUTIL"),
 }
 
 
@@ -189,7 +191,6 @@ def build_manifest(pinned_dir, dll, pdb, prev=None, new_pin=False):
     """按契约 1.1 组装 manifest.json。prev 用于保留 toolchain/pinned_utc。"""
     fv, fv_detail = file_version(dll)
     pi = pe_info(dll)
-    pub_guid = pdb_guid_age(pdb) if pdb and os.path.isfile(pdb) else None
     dll_name = os.path.basename(dll)
     mf = {
         "dll": {
@@ -210,8 +211,8 @@ def build_manifest(pinned_dir, dll, pdb, prev=None, new_pin=False):
                            "FixedFileInfo (%s)." % (fv,),
         },
         "pdb": {
-            "guid": pi["pdb_guid"] or (pub_guid or {}).get("pdb_guid"),
-            "age": pi["pdb_age"] if pi["pdb_age"] is not None else (pub_guid or {}).get("pdb_age"),
+            "guid": pi["pdb_guid"],
+            "age": pi["pdb_age"],
             "size": os.path.getsize(pdb) if pdb and os.path.isfile(pdb) else None,
             "sha256": sha256_file(pdb) if pdb and os.path.isfile(pdb) else None,
             # 规范符号服务器路径：GUID 去连字符 + age 直拼（无分隔符）。
@@ -295,7 +296,7 @@ def msdl_source_url(dll_name, pi):
 
 
 def pdb_msdl_slot(guid, age):
-    """PDB 在 msdl 上的槽位串 = GUID 去连字符(大写) + age 十进制直拼。
+    """PDB 在 msdl 上的槽位串 = GUID 去连字符(大写) + age 十六进制直拼，不补零。
 
     规范路径是 ``<GUID 去掉连字符><age>``（两者之间没有分隔符、没有空格）。
     带连字符或带空格的 ``"<GUID> <age>"`` 形态不是合法的符号服务器路径，
@@ -303,7 +304,7 @@ def pdb_msdl_slot(guid, age):
     """
     if not guid or age is None:
         return None
-    return "%s%d" % (guid.replace("-", "").upper(), int(age))
+    return "%s%X" % (guid.replace("-", "").upper(), int(age))
 
 
 def pdb_source_url(guid, age, pdb_name="dui70.pdb"):
@@ -369,7 +370,7 @@ def pe_info(path):
         sections.append((vaddr, max(vsize, rawsize), rawptr))
         info["sections"].append({"index": i + 1, "name": sname,
                                  "virtual_address": fmt_rva(vaddr),
-                                 "virtual_size": fmt_rva(vsize)})
+                                 "virtual_size": fmt_rva(vsize), "raw_size": fmt_rva(rawsize)})
 
     def rva2off(rva):
         for vaddr, vsz, rawptr in sections:
@@ -562,24 +563,14 @@ def dumpbin_exports(dll, cache_file=None, refresh=True):
 #     "  307800 | S_PUB32 [size = 60] `??4DuiNavigate@DirectUI@@QEAAAEAV01@AEBV01@@Z`"
 #     "           flags = function, addr = 0001:462544"
 #
-#   左列 "307800" 是 PDB 记录偏移（col1），**不是 RVA**。真实 RVA 需按
-#   该符号所在节的 VirtualAddress 加上 addr 冒号后的十进制偏移算出。
-#   例: ?DuiNavigate 属 section 1(.text, VA=0x1000)，addr=0001:462544 ->
-#       RVA = 0x1000 + 462544 = 0x71ED0，与 dumpbin /exports 的 0x00071ED0 一致。
-#   4319 个同时出现在导出表中的符号全部吻合（0 个不匹配）。
-# --------------------------------------------------------------------------
+#   文本缺少地址映射及身份信息，仅保留名字和诊断字段。
 _PUB_LINE = re.compile(r"^\s*(?P<col1>\d+)\s*\|\s*S_PUB32\b[^`]*`(?P<name>[^`]*)`\s*$")
 _PUB_ADDR = re.compile(r"^\s*flags\s*=\s*(?P<flags>\w+)\s*,\s*addr\s*=\s*(?P<sec>\d+):(?P<off>\d+)\s*$")
 _CSV_LINE = re.compile(r'^"?(\d+)"?,"?(.+?)"?\s*$')
 
 
-def parse_pdb_publics_text(text, sections=None):
-    """解析 llvm-pdbutil -publics 文本。
-
-    sections: {index(1-based int): virtual_address(int)}；给出时计算真实 rva，
-              否则 rva=None（并把 col1 记到 record_offset）。
-    """
-    sections = sections or {}
+def parse_pdb_publics_text(text):
+    """Read legacy names without treating record offsets as image addresses."""
     publics = []
     detail = []
     pending = None
@@ -599,14 +590,11 @@ def parse_pdb_publics_text(text, sections=None):
             pending["flags"] = a.group("flags")
             pending["section"] = sec
             pending["section_offset"] = fmt_rva(off)
-            if sec in sections:
-                pending["rva"] = fmt_rva(sections[sec] + off)
-                publics[-1]["rva"] = pending["rva"]
             pending = None
     return publics, detail
 
 
-def read_pdb_publics(path, sections=None):
+def read_pdb_publics(path):
     """支持三种来源: llvm-pdbutil 文本 dump / pdb-symbols CSV / 纯名字列表。
 
     返回 (publics, detail, source)。publics 严格为契约形状 [{rva, mangled}]。
@@ -614,7 +602,7 @@ def read_pdb_publics(path, sections=None):
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         text = f.read()
     if "S_PUB32" in text:
-        pubs, detail = parse_pdb_publics_text(text, sections)
+        pubs, detail = parse_pdb_publics_text(text)
         return pubs, detail, "pdbutil-text"
     publics, detail = [], []
     for line in text.splitlines():
@@ -634,25 +622,34 @@ def read_pdb_publics(path, sections=None):
     return publics, detail, "csv/name-list"
 
 
-def pdb_guid_age(pdb):
-    """用 llvm-pdbutil 读 PDB 的 GUID/Age (仅用于与 DLL 的 RSDS 交叉校验)。
+def open_publics(pi, pdb):
+    return Publics(pdb, guid=pi["pdb_guid"], age=pi["pdb_age"],
+                   sections=[(int(s["virtual_address"], 16),
+                              max(int(s["virtual_size"], 16), int(s["raw_size"], 16)))
+                             for s in pi["sections"]],
+                   image_size=pi["size_of_image"])
 
-    llvm-pdbutil 与 PDB 都是可选的：任一缺失即返回 None，交叉校验跳过，
-    不影响 DLL 自身 RSDS 提供的 GUID/Age（那才是权威来源）。
-    """
-    if not pdb or not os.path.isfile(pdb):
-        return None
-    try:
-        pdbutil = tool_path("pdbutil")
-    except SystemExit:
-        return None
-    rc, out, err = run([pdbutil, "dump", "-summary", pdb])
-    txt = out + err
-    guid = re.search(r"GUID:\s*\{?([0-9A-Fa-f\-]{36})\}?", txt)
-    age = re.search(r"Age:\s*(\d+)", txt)
-    if guid:
-        return {"pdb_guid": guid.group(1).upper(), "pdb_age": int(age.group(1)) if age else None}
-    return None
+
+def collect_publics(pi, pdb, text_path=None):
+    if not pdb:
+        rows, details, source = read_pdb_publics(text_path) if text_path else ([], [], "none")
+        return rows, details, source, None
+    reader = open_publics(pi, pdb)
+    rows, details = [], []
+    for symbol in reader:
+        rows.append({"mangled": symbol.name,
+                     "rva": fmt_rva(symbol.rva) if symbol.rva is not None else None})
+        details.append({"mangled": symbol.name, "flags": "function" if symbol.flags & 2 else "none"})
+    if not rows:
+        raise ValueError("PDB contains no S_PUB32 records")
+    if text_path:
+        text_rows, _, _ = read_pdb_publics(text_path)
+        if Counter(r["mangled"] for r in rows) != Counter(r["mangled"] for r in text_rows):
+            raise ValueError("Public names differ between PDB and supplied text")
+    return rows, details, "msf7", {
+        "pdb_guid": str(reader.guid).upper(), "pdb_age": reader.age,
+        "info_age": reader.info_age, "omap_from_src": bool(reader.sources),
+    }
 
 
 # --------------------------------------------------------------------------
@@ -673,28 +670,25 @@ def build(args):
         refresh=not args.no_refresh)
     exports, estats = parse_dumpbin_exports(text)
 
-    pdb_path = args.pdb_publics
     pi = pe_info(dll)
-    sections = {}
-    for s in pi["sections"]:
-        try:
-            sections[s["index"]] = int(s["virtual_address"], 16)
-        except (TypeError, ValueError):
-            pass
-    publics, pub_detail, psrc = ([], [], "none")
-    if pdb_path and os.path.isfile(pdb_path):
-        publics, pub_detail, psrc = read_pdb_publics(pdb_path, sections)
-
+    publics, pub_detail, psrc, pdb_meta = collect_publics(pi, args.pdb, args.pdb_publics)
+    if args.pdb:
+        # A bad mapping must not reach the manifest or generated inputs, even on --new-pin.
+        exported = {e["mangled"]: e["rva"] for e in exports if e["rva"]}
+        for row in publics:
+            name = row["mangled"]
+            if name in exported and exported[name] != row["rva"]:
+                raise ValueError(f"Export/PDB address mismatch for {name}: "
+                                 f"{exported[name]} vs {row['rva']}")
     fv, fv_detail = file_version(dll)
 
-    pub_guid = pdb_guid_age(args.pdb) if args.pdb else None
     # 优先用 DLL 自己的 RSDS (那是"这个 dll 对应哪个 pdb"的权威证据)
     meta = {
         "dll": dll,
         "file_version": fv,
         "arch": pi["arch"],
-        "pdb_guid": pi["pdb_guid"] or (pub_guid or {}).get("pdb_guid"),
-        "pdb_age": pi["pdb_age"] if pi["pdb_age"] is not None else (pub_guid or {}).get("pdb_age"),
+        "pdb_guid": pi["pdb_guid"],
+        "pdb_age": pi["pdb_age"],
         "generated_utc": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
@@ -768,7 +762,7 @@ def build(args):
         "pe_sections": pi["sections"],
         "pe_rsds": {"guid": pi["pdb_guid"], "age": pi["pdb_age"], "name": pi["pdb_name"]},
         "file_version_details": fv_detail,
-        "pdb_file": ({"path": args.pdb, **(pub_guid or {})} if args.pdb else None),
+        "pdb_file": ({"path": args.pdb, **(pdb_meta or {})} if args.pdb else None),
         "meta": meta,
     }
 
@@ -791,7 +785,7 @@ def build(args):
     exp_rva = {e["mangled"]: e["rva"] for e in exports}
     checked = mismatch = 0
     samples = []
-    for p in pub_detail:
+    for p in publics:
         if p.get("rva") and p["mangled"] in exp_rva:
             checked += 1
             if p["rva"] != exp_rva[p["mangled"]]:
@@ -802,7 +796,7 @@ def build(args):
     report["rva_cross_check"] = {"checked": checked, "mismatch": mismatch, "samples": samples}
     report["publics_without_rva"] = sum(1 for p in publics if not p.get("rva"))
     report["publics_rva_note"] = (
-        "PDB publics 左列(col1)是记录偏移, 不是 RVA; rva = 节 VA + addr 的十进制偏移")
+        "MSF 7 按 DBI 映射到最终 RVA；文本或未映射记录无 RVA")
     report["version_note"] = (
         "manifest.dll.file_version 取 VS_VERSIONINFO 的 FixedFileInfo（文件字节口径）"
         "= %s。注意 System32 这条路径会被 Windows 服务栈/WRP 元数据回答成 8875，"
@@ -825,7 +819,7 @@ def main(argv=None):
                          "publics；缺失则只依赖 DLL 的导出表与 RSDS。")
     ap.add_argument("--pdb-publics", default=None,
                     help="llvm-pdbutil -publics 文本或符号清单的路径；"
-                         "提供后其符号并入 pinned/symbols.json")
+                         "单独使用不产生地址，与 --pdb 同用时核对名字")
     ap.add_argument("--cross-check", default=None,
                     help="可选的导出名清单（每行一个），用于交叉校验导出集合")
     ap.add_argument("--build", default=BUILD,

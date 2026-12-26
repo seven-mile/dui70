@@ -236,7 +236,7 @@ def resolve_pdbutil(explicit: str | None) -> tuple[str | None, str]:
         if pathlib.Path(cand).is_file():
             return cand, f"llvm-pdbutil: {cand}"
     return None, (f"no llvm-pdbutil found (probed: {', '.join(tried) or 'none'}). "
-                  f"It is required to read PDB publics.")
+                  f"Explicit LLVM public name check requested.")
 
 
 # ------------------------------------------------------------------ PE parsing
@@ -319,8 +319,8 @@ def pe_info(dll: pathlib.Path) -> dict:
 
 
 def pdb_slot_from_rsds(guid: str, age: int) -> str:
-    """Canonical msdl slot for a PDB: GUID without hyphens, then age, concatenated."""
-    return "%s%d" % (guid.replace("-", "").upper(), int(age))
+    """Canonical msdl slot for a PDB: GUID without hyphens, then unpadded hexadecimal age."""
+    return "%s%X" % (guid.replace("-", "").upper(), int(age))
 
 
 def download(url: str, dest: pathlib.Path) -> None:
@@ -440,34 +440,38 @@ def check_rebuild(args) -> int:
              "DLL and PDB in separate directories.")
         return 1
 
-    # PDB publics -> text (in the PDB's own directory, never the DLL's)
-    pdbutil, note = resolve_pdbutil(args.pdbutil)
-    if pdbutil is None:
-        fail("Exports", "an llvm-pdbutil is available to read PDB publics", note)
-        return 1
-    ok("Exports", note)
-    publics_txt = pdb.parent / "publics.txt"
-    try:
-        with publics_txt.open("w", encoding="utf-8") as fh:
-            r = subprocess.run([pdbutil, "dump", "-publics", str(pdb)],
-                               stdout=fh, stderr=subprocess.PIPE, text=True, timeout=3600)
-    except (OSError, subprocess.SubprocessError) as exc:
-        fail("Exports", "llvm-pdbutil dump -publics succeeds", f"{type(exc).__name__}: {exc}")
-        return 1
-    if r.returncode != 0:
-        fail("Exports", "llvm-pdbutil dump -publics succeeds", f"rc={r.returncode}",
-             (r.stderr or "")[-800:])
-        return 1
-    if publics_txt.stat().st_size < 1024:
-        fail("Exports", "publics text is non-trivial", f"{publics_txt.stat().st_size} bytes")
-        return 1
+    # The binary reader is authoritative. LLVM is an opt-in name cross-check.
+    extra = []
+    if args.pdbutil or os.environ.get("LLVM_PDBUTIL"):
+        pdbutil, note = resolve_pdbutil(args.pdbutil)
+        if pdbutil is None:
+            fail("Exports", "an llvm-pdbutil is available to read PDB publics", note)
+            return 1
+        ok("Exports", note)
+        publics_txt = pdb.parent / "publics.txt"
+        try:
+            with publics_txt.open("w", encoding="utf-8") as fh:
+                r = subprocess.run([pdbutil, "dump", "-publics", str(pdb)],
+                                   stdout=fh, stderr=subprocess.PIPE, text=True, timeout=3600)
+        except (OSError, subprocess.SubprocessError) as exc:
+            fail("Exports", "llvm-pdbutil dump -publics succeeds", f"{type(exc).__name__}: {exc}")
+            return 1
+        if r.returncode != 0:
+            fail("Exports", "llvm-pdbutil dump -publics succeeds", f"rc={r.returncode}",
+                 (r.stderr or "")[-800:])
+            return 1
+        if publics_txt.stat().st_size < 1024:
+            fail("Exports", "publics text is non-trivial", f"{publics_txt.stat().st_size} bytes")
+            return 1
+
+        extra = ["--pdb-publics", str(publics_txt)]
 
     py = args.python or sys.executable
     env = dict(os.environ)
     if args.dumpbin:
         env["DUMPBIN"] = args.dumpbin
     cmd = [py, str(HERE / "extract.py"), "--dll", str(dll), "--pdb", str(pdb),
-           "--pdb-publics", str(publics_txt),
+           *extra,
            "--pinned", str(iso / "pinned"), "--build", str(iso / "build"), "--new-pin"]
     p = subprocess.run(cmd, capture_output=True, text=True, cwd=str(REPO), env=env)
     if p.returncode != 0:
@@ -859,7 +863,7 @@ def main(argv=None) -> int:
     ap.add_argument("--python", default=None, help="python interpreter for sub-tools")
     ap.add_argument("--dumpbin", default=None, help="dumpbin path (or set DUMPBIN)")
     ap.add_argument("--pdbutil", default=None,
-                    help="llvm-pdbutil path (or set LLVM_PDBUTIL)")
+                    help="optional LLVM public name cross-check (or set LLVM_PDBUTIL)")
     ap.add_argument("--undname", default=None,
                     help="llvm-undname path (model.py needs LLVM's undname, not MSVC's)")
     ap.add_argument("--skip-download", action="store_true",

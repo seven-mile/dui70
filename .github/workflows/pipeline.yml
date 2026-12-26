@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Check PDB identity and address translation
+        run: python tests/abi/test_pdb_publics.py
       - name: Check pinned inputs and regeneration
         shell: pwsh
         run: pwsh -File tools/dui-pipeline/ci.ps1 -GoldenOnly
@@ -77,12 +79,12 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
-      - name: Locate LLVM (pdbutil/undname)
+      - name: Locate llvm-undname
         shell: pwsh
         run: |
           $added = @()
           foreach ($llvm in @('C:\Program Files\LLVM\bin', 'C:\Program Files (x86)\LLVM\bin')) {
-            if (Test-Path (Join-Path $llvm 'llvm-pdbutil.exe')) {
+            if (Test-Path (Join-Path $llvm 'llvm-undname.exe')) {
               Add-Content -Path $env:GITHUB_PATH -Value $llvm
               $added += $llvm
             }

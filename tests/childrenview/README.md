@@ -38,8 +38,11 @@ trees through `DUIXmlParser::SetXML` / `CreateElement`.
 
 **It does not** write raw memory, synthesise layout, read `Element+0x95` bit 1,
 or call `DynamicArray::Create` directly. Every dui70 entry point is reached
-through its **exported name** — there are no RVA-based calls. (The RVAs that
-appear in comments are documentation of measured addresses, not call targets.)
+through its **exported name**. Two additional unpackaged processes run
+`ICON_OFF_ON` and `ICON_ON_OFF` after the same pin checks. They read two
+build-specific data slots to check the [icon cache and its lifetime](../../tools/dui-pipeline/INITIALIZATION.md).
+The DLL hash guard requires reviewing both offsets whenever the pin changes.
+No code is called by RVA.
 
 ---
 

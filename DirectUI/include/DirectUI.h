@@ -204,9 +204,10 @@ long WINAPI DUI70_DUIXmlParserSetXMLFromResource(DirectUI::DUIXmlParser* parser,
 long WINAPI DUI70_RichTextCreate(DirectUI::Element* parent, unsigned long* flags, DirectUI::RichText** out);
 long WINAPI DuiCreateObject(struct _GUID const& clsid, struct _GUID const& riid, void** out);
 DirectUI::DynamicArray<DirectUI::Element*, 0>* WINAPI DUI70_ElementGetChildren(DirectUI::Element* element, DirectUI::Value** borrow);
-long WINAPI InitProcessPriv(int duiVersion, unsigned short* reserved, char flags, bool enableUIAutomation);
-long WINAPI UnInitProcessPriv(unsigned short* reserved);
+long WINAPI InitProcessPriv(int duiVersion, HMODULE module, bool registerControls, bool enableUIAutomation, bool initCommctl);
+long WINAPI UnInitProcessPriv(HMODULE module);
 long WINAPI InitThread(int flags);
+long WINAPI UnInitThread(void);
 int WINAPI RegisterAllControls(void);
 unsigned short WINAPI StrToID(UCString resId);
 int WINAPI StartMessagePump(void);

@@ -33,7 +33,7 @@ pwsh -File tests/childrenview/run.ps1 -RunNegative
 | 8 | **the loaded DLL is the pinned one** | ModulePath/CodeDigest/SystemCopy below |
 
 It initialises dui70 exactly the way `UITest.cpp` does
-(`InitProcessPriv(14)` → `InitThread(2)` → `RegisterAllControls`) and builds real
+(`InitProcessPriv(14, nullptr, false, true, true)` → `InitThread(2)` → `RegisterAllControls`) and builds real
 trees through `DUIXmlParser::SetXML` / `CreateElement`.
 
 **It does not** write raw memory, synthesise layout, read `Element+0x95` bit 1,

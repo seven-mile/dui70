@@ -4,14 +4,34 @@ import unittest
 from scan import Image
 
 
-def analyze(code, depth=2):
+def analyze(code, depth=2, exclude_lea=False, memory_reads=False, pure_reads=False):
     image = Image.__new__(Image)
+    image.pure_reads = pure_reads
+    image.memory_reads = memory_reads or pure_reads
+    image.exclude_lea = exclude_lea or image.memory_reads
     image.bytes = bytes.fromhex(code)
     image.ranges = [(0, len(image.bytes))]
     return image.analyze(0, depth)
 
 
 class TestDataFlow(unittest.TestCase):
+    def test_address_of_save_slot(self):
+        code = "4c 89 44 24 18 48 8d 44 24 18 c3"
+        self.assertEqual(analyze(code)["highest_slot"], 3)
+        self.assertEqual(analyze(code, exclude_lea=True)["highest_slot"], 0)
+
+    def test_compare_stack_operand(self):
+        code = "44 39 64 24 58 c3"
+        self.assertEqual(analyze(code)["highest_slot"], 0)
+        self.assertEqual(analyze(code, memory_reads=True)["highest_slot"], 11)
+        self.assertEqual(analyze("44 89 64 24 58 c3", memory_reads=True)["highest_slot"], 0)
+
+    def test_zeroing_saved_slot(self):
+        code = "4c 89 44 24 18 48 83 64 24 18 00 c3"
+        self.assertEqual(analyze(code, memory_reads=True)["highest_slot"], 3)
+        self.assertEqual(analyze(code, pure_reads=True)["highest_slot"], 0)
+        self.assertEqual(analyze("80 7c 24 28 00 c3", pure_reads=True)["highest_slot"], 5)
+
     def test_no_return_definition(self):
         self.assertEqual(analyze("c3")["return"], "unknown")
 

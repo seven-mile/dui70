@@ -11,3 +11,5 @@ Start with [the input contract](dui-pipeline/INTERFACE.md), [verification](dui-p
 | `verify_imports.py` | Check library records and compare symbol classifications with PE sections |
 
 The Python modules beside the entry points implement extraction, modeling, emission and verification. `c_api.py` is the reviewed C declaration list. `pinned.sha256` records every file under `pinned/`. Runtime fixtures and compile-only consumers live under [tests](../tests/README.md).
+
+See [C export recovery experiments](export-analysis/README.md) for the standalone x64 analysis and its limits.

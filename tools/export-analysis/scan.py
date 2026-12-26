@@ -78,6 +78,10 @@ def slot_value(state, slot, bank, tail):
 
 
 class Image:
+    exclude_lea = False
+    memory_reads = False
+    pure_reads = False
+
     def __init__(self, pe):
         self.bytes = pe.get_memory_mapped_image()
         self.ranges = [(s.VirtualAddress, s.VirtualAddress + s.Misc_VirtualSize)
@@ -176,13 +180,19 @@ class Image:
             addr = (base.offset + offset if isinstance(base, Stack)
                     and ins.memory_index == R.NONE else None)
             is_spill = addr is not None and ins.op0_kind == Op.MEMORY and ins.mnemonic in COPIES
-            if ins.op1_kind == Op.MEMORY and addr is not None:
+            # Sensitivity test: LEA computes an address without reading the slot.
+            if (ins.op1_kind == Op.MEMORY and addr is not None
+                    and not (self.exclude_lea and ins.mnemonic == M.LEA)):
                 value = stack_read(state, addr)
                 observe(value, "stack-read", pc)
             for mem in info.used_memory():
                 origin = state.get(Reg.full_register(mem.base))
                 if mem.access in READS:
                     observe(origin, "read-address", pc)
+                    if (self.memory_reads and addr is not None and ins.op0_kind == Op.MEMORY
+                            and mem.base == ins.memory_base
+                            and (not self.pure_reads or mem.access == Access.READ)):
+                        observe(stack_read(state, addr), "stack-read", pc)
                 if mem.access in WRITES:
                     observe(origin, "write-address", pc)
             for reg in info.used_registers():
@@ -245,9 +255,18 @@ def main():
     parser.add_argument("dll", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--pdb", type=Path)
+    parser.add_argument("--exclude-lea", action="store_true",
+                        help="Post hoc control: do not read stack contents for LEA")
+    parser.add_argument("--memory-reads", action="store_true",
+                        help="Also count reads of stack operand zero, implies --exclude-lea")
+    parser.add_argument("--pure-reads", action="store_true",
+                        help="Restrict extra memory observations to read-only operands")
     args = parser.parse_args()
     pe = pefile.PE(str(args.dll))
     image = Image(pe)
+    image.pure_reads = args.pure_reads
+    image.memory_reads = args.memory_reads or image.pure_reads
+    image.exclude_lea = args.exclude_lea or image.memory_reads
     rows = []
     for ordinal, entry in inputs(pe):
         chain = image.jump_chain(entry)
@@ -255,6 +274,12 @@ def main():
                      "local": image.analyze(entry, 0), "calls": image.analyze(entry, MAX_DEPTH)})
     report = {"dll_sha256": digest(args.dll), "scanner_sha256": digest(Path(__file__)), "rows": rows}
     report["symbol_reader_sha256"] = digest(Path(__file__).with_name("symbols.py"))
+    if args.pure_reads:
+        report["control"] = "pure-reads"
+    elif args.memory_reads:
+        report["control"] = "memory-reads"
+    elif args.exclude_lea:
+        report["control"] = "exclude-lea"
     if args.pdb:
         # This pass runs only after all machine-code predictions have been made.
         check_identity(pe, args.pdb)

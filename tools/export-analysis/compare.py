@@ -114,13 +114,34 @@ def main():
     p.add_argument("code", type=Path)
     p.add_argument("predictions", type=Path)
     p.add_argument("--table", type=Path)
+    p.add_argument("--lea", type=Path)
+    p.add_argument("--memory", type=Path)
+    p.add_argument("--pure", type=Path)
     args = p.parse_args()
     baseline = json.loads((HERE / "baseline.json").read_text(encoding="utf8"))
-    for key, path in [("dll_sha256", args.dll), ("code.json", args.code),
-                      ("predictions.json", args.predictions)]:
-        if sha256(path.read_bytes()).hexdigest() != baseline[key]:
-            raise SystemExit(f"{key} differs from the frozen run")
-    pure, enriched = (json.loads(f.read_bytes())["rows"] for f in (args.code, args.predictions))
+    if sha256(args.dll.read_bytes()).hexdigest() != baseline["dll_sha256"]:
+        raise SystemExit("DLL differs from the frozen run")
+
+    def load(path, control=None):
+        data = json.loads(path.read_bytes())
+        for key in ("dll_sha256", "symbol_reader_sha256"):
+            if data[key] != baseline[key]:
+                raise SystemExit(f"{path}: {key} mismatch")
+        if data.get("control") != control:
+            raise SystemExit(f"{path}: wrong experiment")
+        return data
+
+    def frozen(path, kind):
+        data = load(path)
+        if kind == "predictions" and data["pdb_sha256"] != baseline["pdb_sha256"]:
+            raise SystemExit("PDB mismatch")
+        digest = sha256(json.dumps(data["rows"], sort_keys=True).encode()).hexdigest()
+        if digest != baseline[kind + "_rows_sha256"]:
+            raise SystemExit(f"{path}: observations differ from the frozen run")
+        return data["rows"]
+
+    pure = frozen(args.code, "code")
+    enriched = frozen(args.predictions, "predictions")
     names = {e.ordinal: e.name.decode("ascii") for e in pefile.PE(str(args.dll)).DIRECTORY_ENTRY_EXPORT.symbols
              if e.name and not e.name.startswith(b"?") and not e.forwarder}
     if [r["ordinal"] for r in enriched] != sorted(names):
@@ -131,6 +152,22 @@ def main():
     rows = [(names[r["ordinal"]], r) for r in enriched]
     refs = {k: prototype_set(*rev, set(names.values())) for k, rev in REVIEWS.items()}
     score(rows, refs)
+    for path, control in [(args.lea, "exclude-lea"), (args.memory, "memory-reads"),
+                          (args.pure, "pure-reads")]:
+        if not path:
+            continue
+        counts = {}
+        for original, trial in zip(pure, load(path, control)["rows"], strict=True):
+            if any(original[k] != trial[k] for k in ("ordinal", "chain")):
+                raise ValueError("control export mismatch")
+            name = names[trial["ordinal"]]
+            before = original["calls"]["highest_slot"]
+            after = counts[name] = trial["calls"]["highest_slot"]
+            if before != after:
+                print(control, name, before, "->", after)
+        for label, ref in refs.items():
+            hits = sum(counts[name] == decl[0] for name, decl in ref.items())
+            print(control, label, hits, "/", len(ref))
     text = table(rows, refs)
     if args.table:
         args.table.write_text(text, encoding="utf8", newline="\n")
@@ -138,4 +175,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

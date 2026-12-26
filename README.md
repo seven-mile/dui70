@@ -2,6 +2,10 @@
 
 延续 mingkuang 的工作，研究 Windows 的 DirectUI，并提供系统 `dui70.dll` 的 x64 C++ 绑定。[固定样本](pinned/manifest.json) 为 10.0.26100.9278。系统更新可能改变内部接口，使用前需核对目标版本。历史反射记录和 XML 样例保留在 [docs](docs/)。
 
+[ABI 审阅记录](tools/dui-pipeline/ABI.md) · [工具目录](tools/README.md) · [消费者测试](tests/README.md)
+
+**兼容性变化**　导入库仍按名称覆盖全部导出。公共头只声明有调用依据的 C 入口。静态数据通过 dllimport 引用，更新时请同时重新生成导入库并重编消费者。不要混用旧 lib 和新头文件。
+
 ## 从旧工程迁移
 
 1. 移除对旧 DirectUI 项目和 demangler 的引用。用 x64 Native Tools Command Prompt 执行下列命令生成导入库。

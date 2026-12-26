@@ -4411,7 +4411,7 @@ C_API_DECLS = [
     # dereferences the third parameter). Two-argument calls leave r8 as
     # garbage and access-violate before any GUID comparison runs.
     "long WINAPI DuiCreateObject(struct _GUID const& clsid, struct _GUID const& riid, void** out);",
-    "long WINAPI ElementFromGadget(void* gadget, struct DirectUI::Element** out);",
+    "long WINAPI ElementFromGadget(void* gadget, DirectUI::Element** out);",
     # -- theme handle cache --
     "void WINAPI FlushThemeHandles(void);",
     "void WINAPI PurgeThemeHandles(void);",

@@ -47,7 +47,7 @@ void  WINAPI DUI70_ValueRelease(void* value) {}
 long WINAPI DUIDrawShadowText(void* hdc, unsigned short const* s, unsigned int cch, struct _RECT* rect, unsigned int format, unsigned long color, int offsetX, int offsetY, int thickness, unsigned long shadowColor) { return 0; }
 long WINAPI DrawShadowTextEx(void* hdc, unsigned short const* s, unsigned int cch, struct _RECT* rect, unsigned int format, unsigned long color, int offsetX, int offsetY, int thickness, unsigned long shadowColor, void* opts) { return 0; }
 long WINAPI DuiCreateObject(struct _GUID const& clsid, struct _GUID const& riid, void** out) { return 0; }
-long WINAPI ElementFromGadget(void* gadget, struct DirectUI::Element** out) { return 0; }
+long WINAPI ElementFromGadget(void* gadget, DirectUI::Element** out) { return 0; }
 void WINAPI FlushThemeHandles(void) {}
 void WINAPI PurgeThemeHandles(void) {}
 void* WINAPI GetThemeHandle(int classId) { return nullptr; }

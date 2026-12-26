@@ -26652,7 +26652,7 @@
   "?$ClassInfo@VTouchCheckBox@DirectUI@@VTouchButton@2@V?$StandardCreator@VTouchCheckBox@DirectUI@@@2@": {
    "primary": {
     "identity": "primary",
-    "length_provenance": "hard-stop",
+    "length_provenance": "address-store",
     "mangles": [
      [
       "?AddRef@ClassInfoBase@DirectUI@@UEAAXXZ"
@@ -26965,9 +26965,7 @@
       "??_G?$ClassInfo@VWrappingList@DirectUI@@VItemList@2@V?$StandardCreator@VWrappingList@DirectUI@@@2@@DirectUI@@UEAAPEAXI@Z",
       "??_G?$ClassInfo@VXBaby@DirectUI@@VDialogElement@2@V?$StandardCreator@VXBaby@DirectUI@@@2@@DirectUI@@UEAAPEAXI@Z",
       "??_G?$ClassInfo@VXElement@DirectUI@@VHWNDHost@2@V?$StandardCreator@VXElement@DirectUI@@@2@@DirectUI@@UEAAPEAXI@Z"
-     ],
-     [],
-     []
+     ]
     ],
     "rva": "0x0010B8F8",
     "slots": [
@@ -27035,9 +27033,7 @@
      [
       "_E?$ClassInfo",
       "_G?$ClassInfo"
-     ],
-     [],
-     []
+     ]
     ]
    }
   },
@@ -29116,7 +29112,7 @@
   "?$ClassInfo@VTouchEditInner@DirectUI@@VTouchEditBase@2@V?$StandardCreator@VTouchEditInner@DirectUI@@@2@": {
    "primary": {
     "identity": "primary",
-    "length_provenance": "hard-stop",
+    "length_provenance": "address-store",
     "mangles": [
      [
       "?AddRef@ClassInfoBase@DirectUI@@UEAAXXZ"
@@ -29425,8 +29421,7 @@
       "??_G?$ClassInfo@VWrappingList@DirectUI@@VItemList@2@V?$StandardCreator@VWrappingList@DirectUI@@@2@@DirectUI@@UEAAPEAXI@Z",
       "??_G?$ClassInfo@VXBaby@DirectUI@@VDialogElement@2@V?$StandardCreator@VXBaby@DirectUI@@@2@@DirectUI@@UEAAPEAXI@Z",
       "??_G?$ClassInfo@VXElement@DirectUI@@VHWNDHost@2@V?$StandardCreator@VXElement@DirectUI@@@2@@DirectUI@@UEAAPEAXI@Z"
-     ],
-     []
+     ]
     ],
     "rva": "0x0010CC58",
     "slots": [
@@ -29494,8 +29489,7 @@
      [
       "_E?$ClassInfo",
       "_G?$ClassInfo"
-     ],
-     []
+     ]
     ]
    }
   },
@@ -34161,7 +34155,7 @@
   "?$ClassInfo@VUnknownElement@DirectUI@@VElement@2@V?$StandardCreator@VUnknownElement@DirectUI@@@2@": {
    "primary": {
     "identity": "primary",
-    "length_provenance": "hard-stop",
+    "length_provenance": "address-store",
     "mangles": [
      [
       "?AddRef@ClassInfoBase@DirectUI@@UEAAXXZ"
@@ -34496,9 +34490,7 @@
       "??_G?$ClassInfo@VWrappingList@DirectUI@@VItemList@2@V?$StandardCreator@VWrappingList@DirectUI@@@2@@DirectUI@@UEAAPEAXI@Z",
       "??_G?$ClassInfo@VXBaby@DirectUI@@VDialogElement@2@V?$StandardCreator@VXBaby@DirectUI@@@2@@DirectUI@@UEAAPEAXI@Z",
       "??_G?$ClassInfo@VXElement@DirectUI@@VHWNDHost@2@V?$StandardCreator@VXElement@DirectUI@@@2@@DirectUI@@UEAAPEAXI@Z"
-     ],
-     [],
-     []
+     ]
     ],
     "rva": "0x0010C1A8",
     "slots": [
@@ -34566,9 +34558,7 @@
      [
       "_E?$ClassInfo",
       "_G?$ClassInfo"
-     ],
-     [],
-     []
+     ]
     ]
    }
   },
@@ -39254,7 +39244,7 @@
   "AdaptorElement": {
    "primary": {
     "identity": "primary",
-    "length_provenance": "next-vftable",
+    "length_provenance": "address-store",
     "mangles": [
      [
       "??_EAdaptorElement@DirectUI@@UEAAPEAXI@Z",
@@ -39891,8 +39881,7 @@
       "?readNewStyle@Shape@SWF@@MEAAJXZ",
       "?render@DefineFont@SWF@@UEBAJQEAVGraphics@Gdiplus@@QEBUColorMatrix@4@_N@Z",
       "?render@DefineText@SWF@@UEBAJQEAVGraphics@Gdiplus@@QEBUColorMatrix@4@_N@Z"
-     ],
-     []
+     ]
     ],
     "rva": "0x00113D60",
     "slots": [
@@ -40310,8 +40299,7 @@
       "read",
       "readNewStyle",
       "render"
-     ],
-     []
+     ]
     ]
    }
   },
@@ -95657,7 +95645,7 @@
   "FontCacheImpl": {
    "primary": {
     "identity": "primary",
-    "length_provenance": "next-vftable",
+    "length_provenance": "address-store",
     "mangles": [
      [
       "?CheckOutFont@FontCacheImpl@DirectUI@@UEAAPEAUHFONT__@@PEBGHHHHH@Z"
@@ -95670,18 +95658,14 @@
      ],
      [
       "?ReleaseBrush@FontCacheImpl@DirectUI@@UEAAXXZ"
-     ],
-     [],
-     []
+     ]
     ],
     "rva": "0x00103D70",
     "slots": [
      "CheckOutFont",
      "CheckInFont",
      "AcquireBrush",
-     "ReleaseBrush",
-     [],
-     []
+     "ReleaseBrush"
     ]
    }
   },
@@ -162649,7 +162633,7 @@
     },
     "TouchEditBase": {
      "identity": "secondary:TouchEditBase",
-     "length_provenance": "next-vftable",
+     "length_provenance": "address-store",
      "mangles": [
       [
        "??_ETouchEditInner@DirectUI@@UEAAPEAXI@Z",
@@ -163155,8 +163139,7 @@
       ],
       [
        "?GetControllerFor@TouchEditInner@DirectUI@@UEAAJPEAPEAUIUnknown@@@Z"
-      ],
-      []
+      ]
      ],
      "rva": "0x00114338",
      "slots": [
@@ -163450,8 +163433,7 @@
       "GetTextServices",
       "RefreshContent",
       "FinalizeCurrentIMEComposition",
-      "GetControllerFor",
-      []
+      "GetControllerFor"
      ]
     }
    }

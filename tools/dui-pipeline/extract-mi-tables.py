@@ -49,6 +49,8 @@ TWO-SECTION SCHEMA (deliberate; see "length provenance")
     interface-length input, and claiming that input as derived would
     be self-certification. Derived vs manual is recorded
     per table as "length_provenance":
+        "address-store" address published as a separate pointer
+        "static-callbacks" independently addressed static function array
         "next-vftable"  bounded by the next vftable symbol RVA
                         (vftables are packed in .rdata; hard evidence)
         "manual"        the manual input cut at exactly the derived
@@ -73,13 +75,9 @@ DERIVATION RULES (identical philosophy to schema 1)
     * slot entries: "Name" (unique symbol at target RVA), ["N1","N2"]
       (ICF fold candidates, sorted, union semantics), or [] (no symbol
       at the target RVA -- thunk/int3/unknown).
-    * a table ENDS at: a zero pointer, an entry that does not point
-      into an executable section, or the next vftable RVA -- whichever
-      comes first. The next-vftable bound is the only DERIVED length
-      evidence; the exec-section stop is a conservative cut (the table
-      may in truth continue past a non-code entry only if the entry is
-      data, which cannot happen for a real vftable, so this cut is
-      sound).
+    * The next named table, zero and non-code pointers bound the scan.
+      Independently addressed anonymous arrays can tighten that upper
+      bound. See vtable_bounds.py for the conservative x64 patterns.
     * secondary tables are keyed by their BASE name exactly as it
       appears in the mangled symbol (DirectUI-namespace bases use
       `6B<Base>@1@@`, external COM interfaces use `6B<IFace>@@`).
@@ -132,6 +130,8 @@ import pathlib
 import re
 import struct
 import sys
+
+from vtable_bounds import anonymous_bounds
 
 MIN_TABLES = 100  # structural floor: refuse an implausibly empty result
 
@@ -348,7 +348,8 @@ def main(argv: list[str] | None = None) -> int:
         if parsed is None:
             continue
         vft.append((int(rv, 16), parsed[0], parsed[1]))
-    vt_sorted = sorted(all_vt_rvas)
+    extra = anonymous_bounds(blob, secs, exec_rng, image_base, sym)
+    vt_sorted = sorted(all_vt_rvas.union(extra))
 
     # vftable rva -> ALL alias mangled names (dict[int, list[str]]).
     # One RVA can carry SEVERAL vftable symbols (ICF-folded tables
@@ -477,7 +478,8 @@ def main(argv: list[str] | None = None) -> int:
                     stat["manual_redundant"] += 1
                     provenance = "ignored-redundant"
                 else:
-                    provenance = "next-vftable"
+                    provenance = ("next-vftable" if nxt in all_vt_rvas
+                                  else extra[nxt][0])
                 break
             if k >= 400:
                 provenance = "unknown"

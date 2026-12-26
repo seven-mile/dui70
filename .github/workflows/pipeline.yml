@@ -19,6 +19,8 @@ jobs:
           python-version: "3.11"
       - name: Check PDB identity and address translation
         run: python tests/abi/test_pdb_publics.py
+      - name: Check x64 vtable scan bounds
+        run: python tests/abi/test_vtable_bounds.py
       - name: Check pinned inputs and regeneration
         shell: pwsh
         run: pwsh -File tools/dui-pipeline/ci.ps1 -GoldenOnly
@@ -97,6 +99,8 @@ jobs:
       - name: Rebuild export and layout evidence from Microsoft symbols
         shell: pwsh
         run: pwsh -File tools/dui-pipeline/repro.ps1
+      - name: Check x64 vtable scan bounds
+        run: python tests/abi/test_vtable_bounds.py
       - name: Check pinned inputs and regeneration
         shell: pwsh
         run: pwsh -File tools/dui-pipeline/ci.ps1 -GoldenOnly

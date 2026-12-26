@@ -32,8 +32,8 @@ SCHEMA (schema: 1)
       }
     }
 
-    Each slot is EXACTLY ONE list element (so len(slots) == real slot count and
-    a slot can never shift the sequence):
+    Each scanned slot occupies one list element. The scan length is an
+    upper bound, including any unrecognized adjacent arrays:
         "Name"          the slot's RVA resolves to exactly one symbol member
         ["N1","N2",..]  ICF: several symbols share this RVA (candidates, sorted;
                         take the UNION when matching, never names[0])
@@ -65,6 +65,8 @@ import pathlib
 import re
 import struct
 import sys
+
+from vtable_bounds import anonymous_bounds
 
 # A truncated/garbage DLL previously produced rc=0 with an EMPTY table, which
 # downstream looked like "0 divergences = green". Refuse instead. The floor is
@@ -199,7 +201,8 @@ def main(argv: list[str] | None = None) -> int:
                 names_at[r].add(mm.group(1))
         else:
             names_at[r].add(m)
-    vt_sorted = sorted(vftable_rvas)
+    extra = anonymous_bounds(blob, secs, exec_rng, image_base, sym)
+    vt_sorted = sorted(vftable_rvas.union(extra))
 
     prim: dict[str, int] = {}
     for s in sym:
@@ -217,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
         if off is None:
             stat["unmapped"] += 1
             continue
-        # Table runs until the NEXT vftable symbol RVA (vftables are packed
+        # Stop at the next named or independently addressed array (packed
         # back-to-back in .rdata), a zero pointer, or an entry that does
         # NOT point into an executable section (the hard end-of-table
         # signal: vftable entries are code pointers; anything else means

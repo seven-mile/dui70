@@ -9,7 +9,7 @@
 | smoke | `pwsh -File tools/dui-pipeline/run.ps1` | 生成、链接、建窗或系统模块路径异常 |
 | repro | `pwsh -File tools/dui-pipeline/repro.ps1` | 来源身份错误、导出或符号模型差异、派生证据无法重建 |
 
-golden 可在 Linux 上运行。abi 在缺少缓存时获取经哈希校验的 DLL。smoke 还在独立步骤编译解决方案，使用 vcpkg 的 detours 和 wil。repro 需要 dumpbin、llvm-pdbutil、llvm-undname 和微软符号服务器。不可用时检查工具路径和下载日志。不要用 PATH 中的 MSVC undname 替代 LLVM 解码器。
+golden 可在 Linux 上运行。abi 在缺少缓存时获取经哈希校验的 DLL。smoke 还在独立步骤编译解决方案，使用 vcpkg 的 detours 和 wil。repro 需要 dumpbin、llvm-undname 和微软符号服务器。显式传入 `-Pdbutil` 或设置 `LLVM_PDBUTIL` 时，额外核对 LLVM 导出的公开符号名及重数。不可用时检查工具路径和下载日志。不要用 PATH 中的 MSVC undname 替代 LLVM 解码器。
 
 ## 独立检查
 

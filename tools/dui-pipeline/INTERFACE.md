@@ -29,7 +29,14 @@ DLL + 符号模型 → 虚表、基类子对象与数组布局分析 → 固定�
 类名清单影响分类，生成范围由 classes.json 单独控制。重建符号时必须提供相同的类名清单。添加类时同步审阅继承关系、虚表证据、生成头与消费者测试。
 ### 1.1 manifest.json
 
-以 [manifest.json](../../pinned/manifest.json) 中的哈希和符号服务器 URL 为准。系统目录返回的维护版本可能与文件的 FixedFileInfo 不同。下载后先验证完整文件，再用 PE 导出的时间戳、映像大小和 RSDS 记录核对来源。PDB 的索引由去掉连字符的 GUID 和 age 构成。
+以 [manifest.json](../../pinned/manifest.json) 中的哈希和符号服务器 URL 为准。系统目录返回的维护版本可能与文件的 FixedFileInfo 不同。下载后先验证完整文件，再用 PE 导出的时间戳、映像大小和 RSDS 记录核对来源。PDB 的索引由去掉连字符的 GUID 和不补零的十六进制 RSDS Age 构成。
+
+#### 公开符号地址
+
+- MSF 7 输入使用 PDB Info 的 GUID 和 DBI 的 Age 匹配 PE 的 RSDS。Info Age 单独记录，不能代替 DBI Age。即使传入 `--new-pin` 也必须匹配。
+- 无 OMAP 时按 PE 节表换算地址。有 OMAP 时先用原始节表求源 RVA，再通过 OMAP_FROM_SRC 的有序区间映射到最终映像。只有反向表或缺原始节表时拒绝推断。
+- S_PUB32 的记录偏移不参与地址计算。已删除区间和无有效节的记录保留名字，地址为 null。不同名字可以共址。当前 dui70 的固定输入要求同名导出与公开符号地址一致，冲突时停止更新。其他模块的入口跳板需要独立审阅。
+- `extract.py --pdb` 直接读取二进制。仅给 `--pdb-publics` 文本时不能验证地址，只保留名字与标志。同时提供时用文本核对名字及重数。
 
 ### 1.2 exports.json
 

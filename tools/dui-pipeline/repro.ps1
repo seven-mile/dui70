@@ -15,8 +15,8 @@
       Sources  both source_urls well-formed; downloads byte-identical to manifest
           (sha256+size); PE-derived dll slot and RSDS-derived pdb slot both
           equal the slot stored in source_url.
-      Exports  no PDB beside the DLL (it changes dumpbin's output); llvm-pdbutil
-          produces publics; exports.json byte-identical; manifest
+      Exports  no PDB beside the DLL (it changes dumpbin's output); MSF 7 reader
+          validates DBI and resolves publics; exports.json byte-identical; manifest
           sha256/size/arch/guid/age match.
       Symbols  symbols.json byte-identical (11983 rows). No exemptions.
 
@@ -30,7 +30,7 @@
     dumpbin.exe. Defaults to DUMPBIN/PATH/vswhere-discovered MSVC.
 
 .PARAMETER Pdbutil
-    llvm-pdbutil. Defaults to LLVM_PDBUTIL/PATH/well-known LLVM roots.
+    Optional public name cross-check with llvm-pdbutil (or LLVM_PDBUTIL).
 
 .PARAMETER Undname
     llvm-undname. Defaults to LLVM_UNDNAME/PATH/well-known LLVM roots. MSVC's
@@ -188,7 +188,7 @@ Write-Info "python  : $py"
 $script:db = Resolve-Dumpbin
 if ($script:db) { Write-Info "dumpbin : $script:db" } else { Write-Info 'dumpbin : not found (extract.py will report it)' }
 if ($Undname) { Write-Info "undname : $Undname" } else { Write-Info 'undname : auto (LLVM probed by output format)' }
-if ($Pdbutil) { Write-Info "pdbutil : $Pdbutil" } else { Write-Info 'pdbutil : auto (llvm-pdbutil located by repro.py)' }
+if ($Pdbutil) { Write-Info "pdbutil : $Pdbutil" } else { Write-Info 'publics : MSF 7 reader' }
 
 # model.py lives in the pipeline dir; resolved tools are passed explicitly so CI
 # and local runs take the same path.

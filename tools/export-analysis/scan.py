@@ -6,14 +6,12 @@ from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
-import re
-import subprocess
 
 from iced_x86 import (Decoder, FlowControl as Flow, InstructionInfoFactory,
                       Mnemonic as M, OpAccess as Access, OpKind as Op,
                       Register as R, RegisterExt as Reg)
 import pefile
-from symbols import check_identity, infer
+from symbols import infer, publics, reader_digest
 
 GPR = (R.RCX, R.RDX, R.R8, R.R9)
 SIMD = tuple(R.ZMM0 + i for i in range(4))
@@ -237,19 +235,6 @@ class Image:
                 "exit_writes": sorted(returns), "limits": sorted(limits)}
 
 
-def publics(pe, pdb, wanted):
-    text = subprocess.check_output(["llvm-pdbutil", "dump", "-publics", str(pdb)],
-                                   encoding="utf8", errors="replace")
-    entries = {}
-    for name, section, offset in re.findall(
-            r"S_PUB32 [^\n]*\x60(\?[^\x60]+)\x60\s+flags = function, addr = (\d+):(\d+)", text):
-        if 1 <= int(section) <= len(pe.sections):
-            rva = pe.sections[int(section) - 1].VirtualAddress + int(offset)
-            if rva in wanted:
-                entries.setdefault(rva, set()).add(name)
-    return {rva: sorted(names) for rva, names in entries.items()}
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dll", type=Path)
@@ -273,7 +258,7 @@ def main():
         rows.append({"ordinal": ordinal, "chain": chain,
                      "local": image.analyze(entry, 0), "calls": image.analyze(entry, MAX_DEPTH)})
     report = {"dll_sha256": digest(args.dll), "scanner_sha256": digest(Path(__file__)), "rows": rows}
-    report["symbol_reader_sha256"] = digest(Path(__file__).with_name("symbols.py"))
+    report["symbol_reader_sha256"] = reader_digest()
     if args.pure_reads:
         report["control"] = "pure-reads"
     elif args.memory_reads:
@@ -282,7 +267,6 @@ def main():
         report["control"] = "exclude-lea"
     if args.pdb:
         # This pass runs only after all machine-code predictions have been made.
-        check_identity(pe, args.pdb)
         names = publics(pe, args.pdb, {rva for row in rows for rva in row["chain"]})
         report["pdb_sha256"] = digest(args.pdb)
         for row in rows:

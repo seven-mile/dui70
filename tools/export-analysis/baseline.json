@@ -5,5 +5,7 @@
   "symbol_reader_sha256": "be42140f10935731359495fc310ddafb79446a052f990e300c0102c2272ecf0c",
   "code.json": "df1eb77a39514627434c9a582cc8fedc11bc267fbf74cad90e1fb8f3f3aca2af",
   "predictions.json": "e11f79da786cef0917b31ba1becc93937dea349f3d47611306791a336fdbab3d",
-  "scoring": "Compare highest observed argument slot with parameter count, including zeros. Treat as a candidate, never as proof. Report local and two-call summaries separately. Public-symbol pass abstains on aliases or unsupported types. Check last return-register write width separately, excluding void. No tuning after freeze."
+  "scoring": "Compare highest observed argument slot with parameter count, including zeros. Treat as a candidate, never as proof. Report local and two-call summaries separately. Public-symbol pass abstains on aliases or unsupported types. Check last return-register write width separately, excluding void. No tuning after freeze.",
+  "code_rows_sha256": "5dbf86b7c437134db0e915d91a117abaa9b7af63495d069a688ca47cd4825ec6",
+  "predictions_rows_sha256": "1062c387608e752ddf876ad938ccbe4ed3c73906582c856d491bc9756dd44549"
 }

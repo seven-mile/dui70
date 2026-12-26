@@ -21,7 +21,7 @@
 - `IsAnimationsEnabled` 在 `0x474EF` 用 SETE 写 AL，随即返回。读取整个 EAX 可能把未清零的高位当成真。声明使用 bool。UITest 只读取状态。
 - `CreateDUIWrapper` 在 `0x961E0` 将 RDX 转到 R8，清空 EDX 后跳入 Ex 入口。无参声明会丢失输入。`CreateTouchTooltip` 在 `0x421F0` 开始的代码中通过 R9 写入。`DUIStopPVLAnimation` 在 `0x98680` 开始的代码中同时消费 EDX 和 R8B。旧声明没有覆盖这些寄存器。未确认完整参数与返回契约前，三者都只保留导出名。
 
-[声明清单](c_api.py) 中四个入口有同址修饰名对照。自动检查确认地址、参数数目及指针位置，人工解码仍需要复核。其余入口依赖跳转目标、调用点或已运行样例。[初始化链审计](INITIALIZATION.md) 记录了模块参数、第五槽与图标加载的关联，以及进程和线程的释放顺序。
+[声明清单](c_api.py) 中四个入口有同址修饰名对照。自动检查确认地址、参数数目及指针位置，人工解码仍需要复核。其余入口依赖跳转目标、调用点或已运行样例。当前目标要求显式传入 InitProcessPriv 的第五参，控制是否尝试初始化通用控件的图标加载支持。每次成功的 InitThread 须在同一线程配对调用 UnInitThread，之后再以相同模块句柄调用 UnInitProcessPriv。旧系统的同名入口需独立核对。
 
 ## 数据导出
 

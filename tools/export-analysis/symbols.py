@@ -1,15 +1,45 @@
 """Conservative x64 parameter counting for unambiguous public C++ functions."""
 import re
 import subprocess
+import sys
+from hashlib import sha256
+from pathlib import Path
 from uuid import UUID
 
 
-def check_identity(pe, pdb):
+# Isolated replays copy the binary reader beside this script.
+READER = Path(__file__).with_name("pdb_publics.py")
+if not READER.exists():
+    READER = Path(__file__).resolve().parents[1] / "dui-pipeline" / "pdb_publics.py"
+
+
+def reader_digest():
+    digest = sha256()
+    for source in (Path(__file__), READER):
+        digest.update(source.read_bytes().replace(b"\r\n", b"\n"))
+    return digest.hexdigest()
+
+
+def publics(pe, pdb, wanted):
+    sys.path.insert(0, str(READER.parent))
+    try:
+        from pdb_publics import Publics
+    finally:
+        sys.path.pop(0)
+
     record, = [item for item in pe.DIRECTORY_ENTRY_DEBUG if item.struct.Type == 2]
     raw = pe.get_data(record.struct.AddressOfRawData, record.struct.SizeOfData)
-    summary = subprocess.check_output(["llvm-pdbutil", "dump", "-summary", str(pdb)], text=True)
-    if raw[:4] != b"RSDS" or str(UUID(bytes_le=raw[4:20])) not in summary.lower():
-        raise ValueError("DLL/PDB GUID mismatch")
+    if len(raw) < 24 or raw[:4] != b"RSDS":
+        raise ValueError("Expected an RSDS record")
+    reader = Publics(pdb, guid=UUID(bytes_le=raw[4:20]), age=int.from_bytes(raw[20:24], "little"),
+                     sections=[(s.VirtualAddress, max(s.Misc_VirtualSize, s.SizeOfRawData))
+                               for s in pe.sections],
+                     image_size=pe.OPTIONAL_HEADER.SizeOfImage)
+    entries = {}
+    for symbol in reader:
+        if symbol.rva in wanted and symbol.flags & 2 and symbol.name.startswith("?"):
+            entries.setdefault(symbol.rva, set()).add(symbol.name)
+    return {rva: sorted(names) for rva, names in entries.items()}
 
 
 def shape(name):

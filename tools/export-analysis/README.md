@@ -39,13 +39,13 @@
 
 ## 复验
 
-需要完整 Git 历史、Python 3.11+ 和 PATH 中的 llvm-pdbutil、llvm-undname（实验用 LLVM 17.0.5）。在仓库根目录运行以下 PowerShell，先将匹配的 DLL 和 PDB 放在新的本地目录 `.local/replay`。输出文件必须不存在。
+需要完整 Git 历史、Python 3.11+ 和 PATH 中的 llvm-undname（实验用 LLVM 17.0.5）。在仓库根目录运行以下 PowerShell，先将匹配的 DLL 和 PDB 放在新的本地目录 `.local/replay`。输出文件必须不存在。
 
 ```powershell
 $tool = "tools/export-analysis"
 $d = ".local/replay"
 python -m pip install -r "$tool/requirements.txt"
-Copy-Item "$tool/scan.py","$tool/symbols.py","$tool/test_scan.py" $d
+Copy-Item "$tool/scan.py","$tool/symbols.py","$tool/test_scan.py","tools/dui-pipeline/pdb_publics.py" $d
 Push-Location $d
 python test_scan.py
 python scan.py dui70.dll code.json

@@ -9,6 +9,8 @@ import subprocess
 
 import pefile
 
+from symbols import reader_digest
+
 HERE = Path(__file__).resolve().parent
 REVIEWS = {
     "reviewed": ("eeb9c1b431522df809c200b6bb014e39144ee092", "DirectUI/include/DirectUI.h"),
@@ -124,9 +126,11 @@ def main():
 
     def load(path, control=None):
         data = json.loads(path.read_bytes())
-        for key in ("dll_sha256", "symbol_reader_sha256"):
-            if data[key] != baseline[key]:
-                raise SystemExit(f"{path}: {key} mismatch")
+        if data["dll_sha256"] != baseline["dll_sha256"]:
+            raise SystemExit(f"{path}: DLL mismatch")
+        # Archived and current readers must both reproduce the frozen rows below.
+        if data["symbol_reader_sha256"] not in (baseline["symbol_reader_sha256"], reader_digest()):
+            raise SystemExit(f"{path}: unknown symbol reader")
         if data.get("control") != control:
             raise SystemExit(f"{path}: wrong experiment")
         return data

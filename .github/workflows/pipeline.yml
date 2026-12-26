@@ -1,0 +1,105 @@
+name: pipeline
+
+on:
+  push:
+    branches: [master, feat/*]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  golden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check pinned inputs and regeneration
+        shell: pwsh
+        run: pwsh -File tools/dui-pipeline/ci.ps1 -GoldenOnly
+
+  abi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Locate MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Pipeline gates
+        shell: pwsh
+        run: pwsh -File tools/dui-pipeline/ci.ps1
+      - name: Verify x64 import names, library index and code/data kinds
+        shell: pwsh
+        run: |
+          lib.exe /def:DirectUI\dui70.def /machine:x64 /out:$env:RUNNER_TEMP\dui70.lib
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/dui-pipeline/verify_imports.py --lib $env:RUNNER_TEMP\dui70.lib
+
+  smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Locate MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Install dependencies in the runner's vcpkg tree
+        shell: pwsh
+        run: |
+          $root = Split-Path (Get-Command vcpkg.exe -ErrorAction Stop).Source
+          & "$root/vcpkg.exe" install detours:x64-windows wil:x64-windows
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "VCPKG_ROOT=$root" >> $env:GITHUB_ENV
+      - name: Build the solution independently of the pipeline
+        run: msbuild "DirectUI Library.sln" /p:Configuration=Debug /p:Platform=x64 /m
+      - name: Run end-to-end pipeline
+        run: pwsh -File tools/dui-pipeline/run.ps1
+
+  repro:
+    runs-on: windows-latest
+    if: github.event_name != 'push'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Locate MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Locate LLVM (pdbutil/undname)
+        shell: pwsh
+        run: |
+          $added = @()
+          foreach ($llvm in @('C:\Program Files\LLVM\bin', 'C:\Program Files (x86)\LLVM\bin')) {
+            if (Test-Path (Join-Path $llvm 'llvm-pdbutil.exe')) {
+              Add-Content -Path $env:GITHUB_PATH -Value $llvm
+              $added += $llvm
+            }
+          }
+          if ($added.Count -eq 0) {
+            Write-Host 'LLVM not at the default roots; repro.py will search further'
+          } else {
+            Write-Host ("added to PATH: " + ($added -join '; '))
+          }
+      - name: Rebuild export and layout evidence from Microsoft symbols
+        shell: pwsh
+        run: pwsh -File tools/dui-pipeline/repro.ps1
+      - name: Check pinned inputs and regeneration
+        shell: pwsh
+        run: pwsh -File tools/dui-pipeline/ci.ps1 -GoldenOnly
+      - name: Compare export kinds with the verified PE sections
+        run: python tools/dui-pipeline/verify_imports.py --dll .local/build/repro/dll-only/dui70.dll
+      - name: Exercise ChildrenView and its negative controls
+        shell: pwsh
+        run: pwsh -File tests/childrenview/run.ps1 -RunNegative

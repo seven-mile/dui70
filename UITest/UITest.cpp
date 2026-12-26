@@ -22,6 +22,7 @@
 
 #include <wil/common.h>
 #include <wil/result.h>
+#include <wil/resource.h>
 
 #include <filesystem>
 #include <format>
@@ -244,9 +245,12 @@ int CALLBACK WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
                      LPSTR lpCmdLine, int nCmdShow) {
 
   THROW_IF_FAILED(CoInitializeEx(NULL, 0));
+  auto releaseCom = wil::scope_exit([] { CoUninitialize(); });
 
-  THROW_IF_FAILED(InitProcessPriv(14, NULL, 0, true));
+  THROW_IF_FAILED(InitProcessPriv(14, nullptr, false, true, true));
+  auto releaseProcess = wil::scope_exit([] { UnInitProcessPriv(nullptr); });
   THROW_IF_FAILED(InitThread(2));
+  auto releaseThread = wil::scope_exit([] { UnInitThread(); });
 
   // uncomment to update class definitions (see DumpClassInfo)
   // HookClassFactoryRegister();
@@ -382,6 +386,5 @@ int CALLBACK WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
   DumpDuiTree(pWizardMain, 0);
   StartMessagePump();
 
-  UnInitProcessPriv(NULL);
   return 0;
 }

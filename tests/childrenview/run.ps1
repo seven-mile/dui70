@@ -154,6 +154,12 @@ Write-Host '==> run (pinned)' -ForegroundColor Cyan
 $rc = $LASTEXITCODE
 if ($rc -ne 0) { throw "fixture FAILED against the pinned DLL (exit $rc)" }
 
+foreach ($mode in 'ICON_OFF_ON', 'ICON_ON_OFF') {
+    Write-Host "==> InitProcessPriv ($mode)" -ForegroundColor Cyan
+    & $exe $mode
+    if ($LASTEXITCODE -ne 0) { throw "InitProcessPriv $mode failed" }
+}
+
 if (-not $RunNegative) {
     Write-Host '==> negative controls skipped (-RunNegative to enable)' -ForegroundColor DarkGray
     return

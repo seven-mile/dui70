@@ -12,9 +12,10 @@ long WINAPI DUI70_DUIXmlParserSetXMLFromResource(DirectUI::DUIXmlParser* parser,
 long WINAPI DUI70_RichTextCreate(DirectUI::Element* parent, unsigned long* flags, DirectUI::RichText** out) { return 0; }
 long WINAPI DuiCreateObject(struct _GUID const& clsid, struct _GUID const& riid, void** out) { return 0; }
 DirectUI::DynamicArray<DirectUI::Element*, 0>* WINAPI DUI70_ElementGetChildren(DirectUI::Element* element, DirectUI::Value** borrow) { return nullptr; }
-long WINAPI InitProcessPriv(int duiVersion, unsigned short* reserved, char flags, bool enableUIAutomation) { return 0; }
-long WINAPI UnInitProcessPriv(unsigned short* reserved) { return 0; }
+long WINAPI InitProcessPriv(int duiVersion, HMODULE module, bool registerControls, bool enableUIAutomation, bool initCommctl) { return 0; }
+long WINAPI UnInitProcessPriv(HMODULE module) { return 0; }
 long WINAPI InitThread(int flags) { return 0; }
+long WINAPI UnInitThread(void) { return 0; }
 int WINAPI RegisterAllControls(void) { return 0; }
 unsigned short WINAPI StrToID(UCString resId) { return 0; }
 int WINAPI StartMessagePump(void) { return 0; }

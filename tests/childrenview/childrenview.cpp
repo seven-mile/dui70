@@ -4,7 +4,7 @@
 //
 // WHAT THIS PROVES
 //   * initialises dui70 exactly the way UITest.cpp does
-//     (InitProcessPriv(14) -> InitThread(2) -> RegisterAllControls)
+//     (InitProcessPriv(14, nullptr, false, true, true) -> InitThread(2) -> RegisterAllControls)
 //   * loads a UIFILE XML string through DUIXmlParser::SetXML / CreateElement
 //   * builds FOUR trees whose root has 0, 1, 2 and 3 children
 //   * for each tree compares ChildrenView::count()/at(i) against TWO independent
@@ -52,7 +52,7 @@
 //     exported NAME (see CALLS below).
 //
 // CALLS (all resolved by name, all present in pinned/exports.json)
-//   InitProcessPriv, InitThread, RegisterAllControls, UnInitProcessPriv,
+//   InitProcessPriv, InitThread, RegisterAllControls, UnInitThread, UnInitProcessPriv,
 //   StrToID, DUIXmlParser::Create/SetXML/CreateElement/Destroy,
 //   Element::GetChildren/FindDescendent/HasChildren,
 //   Value::Release, DUI70_ElementGetChildren
@@ -580,6 +580,49 @@ static void RunCase(int n, bool negctl) {
   parser->Destroy();
 }
 
+// Run only after PinCheck, in a fresh unpackaged process. These two data
+// RVAs belong to this build. Never silently reuse them after a pin update.
+static int CheckIconInitialization(HMODULE dui, bool first) {
+  if (strcmp(CHILDREN_EXPECTED_DLL_SHA256,
+             "2080E43F5D997A3BD9827F38D8F3029D88F77A7F301966FBA10EC0ACAD9AA556") != 0) {
+    printf("FAIL: review icon cache RVAs for the new pin\n");
+    return 1;
+  }
+  auto check = [dui](bool loaded) {
+    FARPROC icon = nullptr;
+    HMODULE module = nullptr;
+    const auto base = reinterpret_cast<const BYTE*>(dui);
+    memcpy(&icon, base + 0x183648, sizeof(icon));
+    memcpy(&module, base + 0x183650, sizeof(module));
+    if (loaded)
+      Expect(module && icon && icon == GetProcAddress(module, "LoadIconWithScaleDown"),
+             "cached comctl32 icon loader matches the export");
+    else
+      Expect(!icon && !module, "icon loader and module slots are empty");
+  };
+  if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) return 1;
+  check(false);
+  Expect(InitProcessPriv(13, nullptr, false, true, true) == E_INVALIDARG,
+         "unsupported DirectUI version rejected");
+  check(false);
+  if (SUCCEEDED(InitProcessPriv(14, nullptr, false, true, first))) {
+    check(first);
+    if (SUCCEEDED(InitProcessPriv(14, nullptr, false, true, !first))) {
+      check(true);
+      Expect(SUCCEEDED(UnInitProcessPriv(nullptr)), "release nested process reference");
+      check(true);
+    } else {
+      Expect(false, "nested process initialization");
+    }
+    Expect(SUCCEEDED(UnInitProcessPriv(nullptr)), "release last process reference");
+    check(false);
+  } else {
+    Expect(false, "first process initialization");
+  }
+  CoUninitialize();
+  return g_fails ? 1 : 0;
+}
+
 int main(int argc, char **argv) {
   bool negctl = false, nopin = false;
   for (int i = 1; i < argc; ++i) {
@@ -608,6 +651,11 @@ int main(int argc, char **argv) {
   PinCheck(!nopin);
   if (g_fails) return 1;
 
+  if (argc == 2 && strcmp(argv[1], "ICON_OFF_ON") == 0)
+    return CheckIconInitialization(before, false);
+  if (argc == 2 && strcmp(argv[1], "ICON_ON_OFF") == 0)
+    return CheckIconInitialization(before, true);
+
   // An ordinary function thunk would give the address of code, not storage.
   const auto property = GetProcAddress(before, "?AcceleratorKeyProperty@Schema@DirectUI@@2HA");
   Expect(property && reinterpret_cast<void*>(property) ==
@@ -620,14 +668,18 @@ int main(int argc, char **argv) {
     printf("FAIL: CoInitializeEx 0x%08lX\n", (unsigned long)hr);
     return 1;
   }
-  hr = InitProcessPriv(14, nullptr, 0, true);
+  const bool ownsCom = SUCCEEDED(hr);
+  hr = InitProcessPriv(14, nullptr, false, true, true);
   if (FAILED(hr)) {
     printf("FAIL: InitProcessPriv 0x%08lX\n", (unsigned long)hr);
+    if (ownsCom) CoUninitialize();
     return 1;
   }
   hr = InitThread(2);
   if (FAILED(hr)) {
     printf("FAIL: InitThread 0x%08lX\n", (unsigned long)hr);
+    UnInitProcessPriv(nullptr);
+    if (ownsCom) CoUninitialize();
     return 1;
   }
   // RegisterAllControls returns an NTSTATUS/HRESULT-style code where 0 = success
@@ -638,6 +690,9 @@ int main(int argc, char **argv) {
   printf("RegisterAllControls -> 0x%08X\n", (unsigned)reg);
   if (reg < 0) {
     printf("FAIL: RegisterAllControls 0x%08X\n", (unsigned)reg);
+    UnInitThread();
+    UnInitProcessPriv(nullptr);
+    if (ownsCom) CoUninitialize();
     return 1;
   }
   printf("init             : OK (InitProcessPriv/InitThread/RegisterAllControls)\n\n");
@@ -662,8 +717,9 @@ int main(int argc, char **argv) {
     }
   }
 
-  UnInitProcessPriv(nullptr);
-  CoUninitialize();
+  Expect(SUCCEEDED(UnInitThread()), "release thread before process");
+  Expect(SUCCEEDED(UnInitProcessPriv(nullptr)), "release process");
+  if (ownsCom) CoUninitialize();
 
   printf(g_fails ? "\nLIVE-CHILDRENVIEW FAIL (%d)\n" : "\nLIVE-CHILDRENVIEW PASS\n",
          g_fails);

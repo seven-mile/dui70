@@ -14,11 +14,11 @@ C_API_DECLS = [
     "long WINAPI DuiCreateObject(struct _GUID const& clsid, struct _GUID const& riid, void** out);",
     # RVA 0x9B360 forwards both registers to Element::GetChildren at 0x238C0.
     "DirectUI::DynamicArray<DirectUI::Element*, 0>* WINAPI DUI70_ElementGetChildren(DirectUI::Element* element, DirectUI::Value** borrow);",
-    # Startup, registration and UI calls exercised by the sample host.
-    # Only the documented sample arguments have been exercised.
-    "long WINAPI InitProcessPriv(int duiVersion, unsigned short* reserved, char flags, bool enableUIAutomation);",
-    "long WINAPI UnInitProcessPriv(unsigned short* reserved);",
+    # The fifth input is required on the pinned target. Pass the same module on release.
+    "long WINAPI InitProcessPriv(int duiVersion, HMODULE module, bool registerControls, bool enableUIAutomation, bool initCommctl);",
+    "long WINAPI UnInitProcessPriv(HMODULE module);",
     "long WINAPI InitThread(int flags);",
+    "long WINAPI UnInitThread(void);",
     "int WINAPI RegisterAllControls(void);",
     "unsigned short WINAPI StrToID(UCString resId);",
     "int WINAPI StartMessagePump(void);",

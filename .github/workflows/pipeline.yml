@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Reconcile PE exports with stub coverage
+        run: python tests/abi/test_export_coverage.py
       - name: Check PDB identity and address translation
         run: python tests/abi/test_pdb_publics.py
       - name: Check pinned inputs and regeneration

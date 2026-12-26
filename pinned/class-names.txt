@@ -1,3 +1,4 @@
+AcceleratorBehavior
 AccessibleButton
 AdaptorElement
 AnimationStrip

@@ -1,10 +1,7 @@
 """MI-specific A1 negative controls (paired tamper tests for the
 per-base vftable split in slot_abi_audit.py).
 
-W6 port: REPO now resolves to THIS checkout (parents[2] of the
-script) -- previously hardcoded to an external worktree
-(Z:\repos\DirectUI-w5-clean) that can drift stale and must never
-be treated as a gate input.
+Resolve the repository from this script so another checkout cannot affect the gate.
 
 Run standalone (python tools/dui-pipeline/a1_mi_controls.py) after
 changing the audit's probe logic: every control must print CAUGHT.

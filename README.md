@@ -1,15 +1,40 @@
 # DirectUI
 
-`dui70.dll`，延续 mingkuang 的工作，主要探索了其制成成品软件的能力：
+延续 mingkuang 的工作，研究 Windows 的 DirectUI，并提供系统 `dui70.dll` 的 x64 C++ 绑定。[固定样本](pinned/manifest.json) 为 10.0.26100.9278。系统更新可能改变内部接口，使用前需核对目标版本。历史反射记录和 XML 样例保留在 [docs](docs/)。
 
-* `DirectUI::Value` 的各个 Type 。
-* `IClassInfo`, `PropertyInfo`, `EnumMap` 构成的反射，并由此 dump 出 `/docs`，写 xml 查起来应该比较方便。
-* 做了 `IEventListener` 的接口修正，和事件系统稍微一缝就能跑起来了。
-  * 只看了 InputEvent，普通 Event 没看，估计是每种消息都有一种 Event，太麻烦了。
-* 大致的 Layout 方法，看代码应该能看懂，光 `BorderLayout()` 就已经足够排出大部分自适应布局。
-* style 的写法，`if` `unless` 是抄的 css 选择器，而 `ressheet` `resstr` 等资源相关的比较简单， duixml 中比较迷惑的是 `gtc` `gtf` 这些，实际上都是 uxtheme 的 API，想了解 ida 从 parser 找过去就可以了。
-* 动画，虽然插值方法很多种，但属性比较少，所以只能支持简单的动画，看 animation enum 的取值即可。如果你有旧系统，可以把 Win7 或 Vista 的 "入门" 控制面板项中的 UIFILE 提取出来读，里面有伸缩位移+透明度混合的动画。
-* Interop，由于底层是 Gdip，我想也没什么必要特地做；实际上有自己实现 IClassInfo，重写 Element 的虚方法，自制控件的办法，此时既可以用传统 WndProc 子类化，也可以弄个 Host 在自己里面继续套娃做 UserControl，就是写起来应该比较抽象。
-* 兼容性，虽然 dui70 是个随系统 ship 的库，而且还有像是 ieui 等不少 fork，但它的兼容性似乎没什么问题，旧的接口从版本 8 一直到现在的版本 14 还是能用。
+## 从旧工程迁移
 
-UxTheme 的时代曾还没开始就已经结束，Qt, yue 和 dui70 是三个仅存的火种。
+1. 移除对旧 DirectUI 项目和 demangler 的引用。用 x64 Native Tools Command Prompt 执行下列命令生成导入库。
+2. 将 `DirectUI/include` 加入包含路径，使用 `#include <DirectUI.h>`、C++20 和 `/Zc:wchar_t-`，链接生成的 `dui70.lib`。运行时由系统 DLL 提供实现。`DirectUI/src` 只用于校验符号，不能链接进应用。
+3. 对照 [UITest](UITest/UITest.cpp) 迁移监听器，特别是 `IElementListener::OnListenedPropertyChanging`。保留 `override`，让编译器检查签名。此版本只验证 x64，已移除解决方案中的 Win32 配置。
+
+```bat
+lib.exe /def:DirectUI\dui70.def /machine:x64 /out:dui70.lib
+```
+
+## 运行 UITest
+
+使用 VS 2022 的 MSVC v143、Windows SDK、PowerShell 7、Python 3.11 和 vcpkg。将 `VCPKG_ROOT` 指向 vcpkg 安装目录。在 x64 Developer PowerShell 中执行以下命令。
+
+```powershell
+vcpkg install detours:x64-windows wil:x64-windows
+msbuild "DirectUI Library.sln" /p:Configuration=Debug /p:Platform=x64
+pwsh -File tools/dui-pipeline/run.ps1
+```
+
+解决方案自行从 def 构建导入库。最后一条命令独立构建样例，短暂打开窗口，检查标题和系统 DLL 路径。无交互桌面可加 `-SkipRun`，此时只验证构建。
+
+## 复核绑定
+
+| 问题 | 从仓库根目录执行 |
+|---|---|
+| 固定输入能否重建已提交的生成文件 | `pwsh -File tools/dui-pipeline/ci.ps1 -GoldenOnly` |
+| 声明、导出名与受审虚表是否一致 | `pwsh -File tools/dui-pipeline/ci.ps1` |
+| 能否从微软符号服务器的 DLL 和 PDB 重建证据 | `pwsh -File tools/dui-pipeline/repro.ps1` |
+| ChildrenView 是否在指定 DLL 上运行，错误样本能否被拒绝 | 先跑 repro，再执行 `pwsh -File tools/dui-pipeline/gen_childrenview_probe.ps1 -RunNegative` |
+
+完整检查需要 Windows 工具链和固定 DLL，首次运行需要网络。repro 还需要 LLVM 的 llvm-pdbutil 和 llvm-undname。修改生成规则后运行 `python tools/dui-pipeline/regen.py` 并一同提交生成差异。
+
+导出名一致只证明符号层面的匹配。ICF 折叠可能让多个函数共用地址，部分虚表槽位的身份仍未知。J1 只报告按名称推断的偏差。查看 A1、R6 的覆盖范围和 UNKNOWN 项后再决定能否调用具体接口。
+
+[绑定目录](DirectUI/README.md) · [数据契约](tools/dui-pipeline/INTERFACE.md) · [检查细节](tools/dui-pipeline/CI.md)

@@ -4,14 +4,10 @@ A tracked, CI-managed test for `DirectUI/include/ChildrenView.h` — the read-on
 view over `DynamicArray<Element*, 0>` — that **also proves which `dui70.dll` it
 actually exercised**.
 
-```
-tests/childrenview/
-    childrenview.cpp        # the fixture
-    README.md                        # this file
-tools/dui-pipeline/
-    run.ps1       # build + stage pinned DLL + run (+ negatives)
-    pe_digest.py                     # derives the A2 pin anchor from the DLL
-```
+The test runner, `childrenview.cpp` and `pe_digest.py` live together in
+this directory. The runner generates a local anchor header, stages the
+verified DLL and checks a data import against its address in the module.
+The fixture calls the public C declaration directly.
 
 Run it:
 
@@ -34,7 +30,7 @@ pwsh -File tests/childrenview/run.ps1 -RunNegative
 | 5 | both storage modes exercised | n=1,2 inline; n=3 heap — FAILS if either never occurs |
 | 6 | the borrow is released | refcount returns to its pre-view value |
 | 7 | the refcount instrument would *notice* a leak | deliberate unreleased borrow stays elevated |
-| 8 | **the loaded DLL is the pinned one** | A1/A2/A3 below |
+| 8 | **the loaded DLL is the pinned one** | ModulePath/CodeDigest/SystemCopy below |
 
 It initialises dui70 exactly the way `UITest.cpp` does
 (`InitProcessPriv(14)` → `InitThread(2)` → `RegisterAllControls`) and builds real
@@ -47,16 +43,16 @@ appear in comments are documentation of measured addresses, not call targets.)
 
 ---
 
-## 2. The pin check, and why A2 is not the obvious hash
+## 2. The pin check, and why CodeDigest is not the obvious hash
 
 Without a pin check, a PASS says only "some `dui70.dll` agreed", and the
 System32 copy also passes. So the fixture proves which binary is loaded:
 
 | | check |
 |---|---|
-| **A1** | `GetModuleFileNameW` directory == the staging directory |
-| **A2** | sha256 of the **loaded `.text`** == the derived anchor |
-| **A3** | the module was **not** loaded from `System32`/`SysWOW64` |
+| **ModulePath** | `GetModuleFileNameW` directory == the staging directory |
+| **CodeDigest** | sha256 of the **loaded `.text`** == the derived anchor |
+| **SystemCopy** | the module was **not** loaded from `System32`/`SysWOW64` |
 
 ### Why not `sha256(image[0..SizeOfImage)) == manifest.dll.sha256`
 
@@ -71,7 +67,7 @@ That check is **unsatisfiable by any implementation**. Measured on the pinned DL
    relocated per run. Measured across 5 runs at an *identical* base
    (`0x...6D270000`): **5 different hashes**.
 
-### What A2 uses instead: the loaded `.text`
+### What CodeDigest uses instead: the loaded `.text`
 
 `.text` is a sound anchor for measured reasons:
 
@@ -105,11 +101,11 @@ searches the application directory before `System32`, and `dui70.dll` is **not**
 copy wins.
 
 This is **checked, not assumed**: if the local copy is missing the loader falls
-back to System32, and A1/A3 fail loudly. A deliberately corrupted local copy
+back to System32, and ModulePath/SystemCopy fail loudly. A deliberately corrupted local copy
 hard-fails with `0xC000007B` rather than silently falling back.
 
 > If `dui70.dll` ever became a `KnownDLL`, app-local staging would stop working.
-> A2 would then fail (the System32 `.text` differs), turning a silent
+> CodeDigest would then fail (the System32 `.text` differs), turning a silent
 > substitution into a red gate instead of a false PASS.
 
 ---
@@ -119,9 +115,9 @@ hard-fails with `0xC000007B` rather than silently falling back.
 | control | how | required result |
 |---|---|---|
 | `NEGCTL` | assert wrong expectations (counts off by 7, element equality inverted) | exit **1** |
-| `NOPIN` | hide the staged DLL so System32 is loaded | exit **1** (A1 + A3 + A2 all fire) |
+| `NOPIN` | hide the staged DLL so System32 is loaded | exit **1** (ModulePath + SystemCopy + CodeDigest all fire) |
 
-`NOPIN` is what makes A2 *evidence* rather than decoration: it demonstrates the
+`NOPIN` is what makes CodeDigest *evidence* rather than decoration: it demonstrates the
 check actually distinguishes the two binaries. Run both with `-RunNegative`.
 
 The lifecycle sensitivity control runs in **every** mode: it deliberately withholds
@@ -136,7 +132,7 @@ assertion could have failed.
   depend on `run.ps1` having run first.
 * It is intentionally **not** wired into `pipeline.yml` yet — CI gating is a
   separate, reviewable change.
-* `A2` proves the `.text` bytes are the pinned ones. It does not (and cannot)
+* `CodeDigest` proves the `.text` bytes are the pinned ones. It does not (and cannot)
   prove the *data* sections are unpatched — they are patched by the loader by
   design, which is exactly why `.text` is the anchor.
 * The probe runs the real engine, so it needs a desktop-less agent-friendly

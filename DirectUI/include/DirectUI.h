@@ -210,8 +210,7 @@ long WINAPI InitThread(int flags);
 int WINAPI RegisterAllControls(void);
 unsigned short WINAPI StrToID(UCString resId);
 int WINAPI StartMessagePump(void);
-int WINAPI IsAnimationsEnabled(void);
-void WINAPI EnableAnimations(void);
+bool WINAPI IsAnimationsEnabled(void);
 long WINAPI RegisterPVLBehaviorFactory(void);
 
 } // extern "C"

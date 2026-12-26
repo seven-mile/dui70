@@ -17,10 +17,10 @@
 //     probe FAILS if either mode never happened.
 //   * proves the borrow is released (refcount returns to its pre-view value)
 //     AND that the instrument would have noticed a leak.
-//   * proves it ran against the PINNED dui70.dll, not the System32 one (A1/A2/A3
+//   * proves it ran against the PINNED dui70.dll, not the System32 one (ModulePath/CodeDigest/SystemCopy
 //     below). Without this, a PASS says nothing about the pinned binary.
 //
-// WHY THE PIN CHECK LOOKS THE WAY IT DOES (A2)
+// WHY THE PIN CHECK LOOKS THE WAY IT DOES (CodeDigest)
 //   The obvious check -- "sha256 over the loaded image's SizeOfImage range ==
 //   pinned/manifest.json dll.sha256" -- CANNOT be satisfied by any
 //   implementation. Measured on the real pinned DLL:
@@ -31,7 +31,7 @@
 //     * those patches contain addresses of OTHER modules, so the image-range
 //       hash differs on EVERY run even at an identical base (measured: 5 runs at
 //       base ...6D270000 gave 5 different hashes).
-//   So A2 is anchored on .text instead, which is sound for a measured reason:
+//   So CodeDigest is anchored on .text instead, which is sound for a measured reason:
 //     * no relocation targets .text (all 11619 reloc entries are in
 //       .rdata/.didat/.data), so it is rebase-invariant; and
 //     * the loader never writes to it; and
@@ -59,8 +59,8 @@
 //
 // Negative controls
 //   NEGCTL          assert WRONG expectations -> must exit 1
-//   NOPIN           hide/omit the pinned DLL       -> must exit 1 (A1/A3)
-//   (A2 sensitivity is self-checked: see PinCheck's anchor comparison.)
+//   NOPIN           hide/omit the pinned DLL       -> must exit 1 (ModulePath/SystemCopy)
+//   (CodeDigest sensitivity is self-checked: see PinCheck's anchor comparison.)
 //
 // Exit code 0 only when every assertion held.
 
@@ -149,10 +149,10 @@ static void Hex(const unsigned char *d, char *o) {
 }
 
 // ===========================================================================
-// A1 / A2 / A3 -- the pin check. Fails closed: any doubt is a FAIL.
+// ModulePath / CodeDigest / SystemCopy -- the pin check. Fails closed: any doubt is a FAIL.
 // ===========================================================================
 static void PinCheck(bool expectPinned) {
-  printf("---- pin check (A1 path / A2 image digest / A3 not System32) ----\n");
+  printf("---- pin check (ModulePath path / CodeDigest image digest / SystemCopy not System32) ----\n");
 
   HMODULE hm = GetModuleHandleW(L"dui70.dll");
   if (!hm) {
@@ -161,7 +161,7 @@ static void PinCheck(bool expectPinned) {
     return;
   }
 
-  // ---- A1: the loaded module must come from the expected directory ----------
+  // ---- ModulePath: the loaded module must come from the expected directory ----------
   wchar_t path[MAX_PATH] = {};
   DWORD n = GetModuleFileNameW(hm, path, MAX_PATH);
   printf("  loaded path          : %ls\n", (n ? path : L"<unavailable>"));
@@ -169,7 +169,7 @@ static void PinCheck(bool expectPinned) {
 
   bool pathOk = false;
   if (n == 0) {
-    printf("  A1 FAIL: GetModuleFileNameW failed (%lu)\n", GetLastError());
+    printf("  ModulePath FAIL: GetModuleFileNameW failed (%lu)\n", GetLastError());
   } else {
     std::wstring full(path);
     size_t slash = full.find_last_of(L'\\');
@@ -186,15 +186,15 @@ static void PinCheck(bool expectPinned) {
       }
     }
     if (pathOk)
-      printf("  A1 ok   : loaded from the expected directory\n");
+      printf("  ModulePath ok   : loaded from the expected directory\n");
     else
-      printf("  A1 FAIL: expected dir <%ls>, got <%ls>\n", want.c_str(),
+      printf("  ModulePath FAIL: expected dir <%ls>, got <%ls>\n", want.c_str(),
              dir.c_str());
   }
   if (!pathOk)
     ++g_fails;
 
-  // ---- A3: explicitly reject System32 ---------------------------------------
+  // ---- SystemCopy: explicitly reject System32 ---------------------------------------
   {
     std::wstring full(path);
     for (auto &c : full)
@@ -202,16 +202,16 @@ static void PinCheck(bool expectPinned) {
     bool fromSystem32 = full.find(L"\\windows\\system32\\") != std::wstring::npos ||
                         full.find(L"\\windows\\syswow64\\") != std::wstring::npos;
     if (fromSystem32) {
-      printf("  A3 FAIL: module loaded from %ls -- that is the OS copy, NOT the "
+      printf("  SystemCopy FAIL: module loaded from %ls -- that is the OS copy, NOT the "
              "pinned DLL. A PASS here would prove nothing about pinned bytes.\n",
              full.c_str());
       ++g_fails;
     } else {
-      printf("  A3 ok   : not loaded from System32/SysWOW64\n");
+      printf("  SystemCopy ok   : not loaded from System32/SysWOW64\n");
     }
   }
 
-  // ---- A2: hash the LOADED .text, never the file on disk --------------------
+  // ---- CodeDigest: hash the LOADED .text, never the file on disk --------------------
   //
   // Reading the path above and hashing the file would be a TOCTOU check: it
   // would validate bytes that are not necessarily the ones mapped. We hash the
@@ -220,13 +220,13 @@ static void PinCheck(bool expectPinned) {
     auto *base = (unsigned char *)hm;
     auto *dos = (IMAGE_DOS_HEADER *)base;
     if (dos->e_magic != IMAGE_DOS_SIGNATURE) {
-      printf("  A2 FAIL: bad DOS signature in the loaded image\n");
+      printf("  CodeDigest FAIL: bad DOS signature in the loaded image\n");
       ++g_fails;
       return;
     }
     auto *nt = (IMAGE_NT_HEADERS64 *)(base + dos->e_lfanew);
     if (nt->Signature != IMAGE_NT_SIGNATURE) {
-      printf("  A2 FAIL: bad NT signature in the loaded image\n");
+      printf("  CodeDigest FAIL: bad NT signature in the loaded image\n");
       ++g_fails;
       return;
     }
@@ -239,7 +239,7 @@ static void PinCheck(bool expectPinned) {
       }
     }
     if (!text) {
-      printf("  A2 FAIL: no .text section in the loaded image\n");
+      printf("  CodeDigest FAIL: no .text section in the loaded image\n");
       ++g_fails;
       return;
     }
@@ -247,7 +247,7 @@ static void PinCheck(bool expectPinned) {
     // that would have come from the file (loader zero-fills any tail).
     unsigned char digest[32];
     if (!Sha256(base + text->VirtualAddress, text->SizeOfRawData, digest)) {
-      printf("  A2 FAIL: SHA-256 over the loaded .text failed\n");
+      printf("  CodeDigest FAIL: SHA-256 over the loaded .text failed\n");
       ++g_fails;
       return;
     }
@@ -256,7 +256,7 @@ static void PinCheck(bool expectPinned) {
     printf("  loaded .text sha256  : %s\n", got);
     printf("  expected (pinned)    : %s\n", CHILDREN_EXPECTED_TEXT_SHA256);
 
-    // A2 must also be NON-VACUOUS: if the anchor were empty or the digest could
+    // CodeDigest must also be NON-VACUOUS: if the anchor were empty or the digest could
     // not distinguish anything, "match" would be meaningless. Require a real
     // 64-hex-char anchor and require that the anchor is not a degenerate value.
     bool anchorWellFormed = (strlen(CHILDREN_EXPECTED_TEXT_SHA256) == 64);
@@ -265,7 +265,7 @@ static void PinCheck(bool expectPinned) {
         anchorWellFormed = false;
     }
     if (!anchorWellFormed) {
-      printf("  A2 FAIL: the anchor is not a 64-hex-char digest; the comparison "
+      printf("  CodeDigest FAIL: the anchor is not a 64-hex-char digest; the comparison "
              "would be vacuous\n");
       ++g_fails;
     }
@@ -273,9 +273,9 @@ static void PinCheck(bool expectPinned) {
     bool match = (_stricmp(got, CHILDREN_EXPECTED_TEXT_SHA256) == 0);
     if (expectPinned) {
       if (match) {
-        printf("  A2 ok   : loaded .text IS the pinned DLL's .text\n");
+        printf("  CodeDigest ok   : loaded .text IS the pinned DLL's .text\n");
       } else {
-        printf("  A2 FAIL: loaded .text does NOT match the pinned DLL. The "
+        printf("  CodeDigest FAIL: loaded .text does NOT match the pinned DLL. The "
                "module under test is a DIFFERENT build, so every measurement "
                "below describes that other binary, not the pinned one.\n");
         ++g_fails;
@@ -283,12 +283,12 @@ static void PinCheck(bool expectPinned) {
     } else {
       // NOPIN: we EXPECT a mismatch and require the check to notice it.
       if (match) {
-        printf("  A2 FAIL (NOPIN): expected a non-pinned module, but the digest "
+        printf("  CodeDigest FAIL (NOPIN): expected a non-pinned module, but the digest "
                "matched the pinned value -- the pin check cannot detect "
                "substitution.\n");
         ++g_fails;
       } else {
-        printf("  A2 ok (NOPIN): non-pinned module correctly detected\n");
+        printf("  CodeDigest ok (NOPIN): non-pinned module correctly detected\n");
       }
     }
   }

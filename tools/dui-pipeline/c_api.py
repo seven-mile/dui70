@@ -22,8 +22,8 @@ C_API_DECLS = [
     "int WINAPI RegisterAllControls(void);",
     "unsigned short WINAPI StrToID(UCString resId);",
     "int WINAPI StartMessagePump(void);",
-    "int WINAPI IsAnimationsEnabled(void);",
-    "void WINAPI EnableAnimations(void);",
+    # Only AL is written by SETE at RVA 0x474EF.
+    "bool WINAPI IsAnimationsEnabled(void);",
     # Used by the transition host. The observed failure path returns HRESULT.
     "long WINAPI RegisterPVLBehaviorFactory(void);",
 ]

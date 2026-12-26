@@ -346,7 +346,7 @@ int CALLBACK WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
   // and the evidence for each value, live in DirectUI/include/DuiEnums.h.
   // -------------------------------------------------------------------------
   if (!IsAnimationsEnabled())
-    EnableAnimations();
+    OutputDebugStringW(L"DirectUI animations are disabled on this thread.\n");
 
   // Fade the Accept button (Alpha) with an S-curve easing at Fast speed.
   hr = accept_btn->SetAnimation(

@@ -133,13 +133,13 @@ function Test-Budget {
     if ($total -gt $SecondsBudget) {
         $slowest = $script:GateTable | Sort-Object Seconds -Descending | Select-Object -First 1
         $note = if ($slowest) { "slowest: $($slowest.Id) $($slowest.Name) $($slowest.Seconds)s" } else { '' }
-        Fail-Gate 'GB' 'time budget' "whole run < $SecondsBudget s" `
+        Fail-Gate 'TimeBudget' 'time budget' "whole run < $SecondsBudget s" `
             "$([Math]::Round($total,1)) s" `
             @("$note",
               'Over budget usually means a gate became nondeterministic (network,',
               'fresh full recompile, antivirus). Investigate that gate first.') 0
     }
-    Add-Gate 'GB' 'time budget' 'PASS' $total "under ${SecondsBudget}s"
+    Add-Gate 'TimeBudget' 'time budget' 'PASS' $total "under ${SecondsBudget}s"
 }
 
 function Finish([int]$code) {
@@ -539,24 +539,24 @@ if ($SkipAbiCheck) {
     Add-Gate 'Symbols' 'ABI fidelity' 'PASS' $dt `
         "modname $gotMatch/$gotTotal, extern-C $gotCapi/$gotCapi"
 
-    # ---- ProviderABI: SDK interface selection yield verification (R1/R2/R5 + N1-N4) ----
+    # ---- ProviderABI: SDK interface selection yield verification (ProviderSymbols/ProviderSlots/CompileMatrix + SDK negative controls) ----
     # uia_yield_verify.py compiles the CApi shape + 13 provider stubs +
     # ElementProvider/Schema/ElementProxy under /Zc:wchar_t-, proves
-    # every stub symbol exact-matches pinned exports (R1), checks all
+    # every stub symbol exact-matches pinned exports (ProviderSymbols), checks all
     # 13 primary vftable slot orders vs mi-tables.json fold-tolerantly
-    # (R2), and exercises the four tamper negative controls
-    # (N1 guard-removed C2011, N2 default-wchar C3668, N3 REQUIRED
-    # C1189, N4 wrong-guard C2011). Enforced: any red kills the run.
+    # (ProviderSlots), and exercises the four tamper negative controls
+    # (MissingGuard guard-removed C2011, NativeWchar default-wchar C3668, RequiredInterface REQUIRED
+    # C1189, WrongGuard wrong-guard C2011). Enforced: any red kills the run.
     $t0y = Get-Date
     $rY = Invoke-Tool $py @((Join-Path $PSScriptRoot 'uia_yield_verify.py'))
     $dty = ((Get-Date) - $t0y).TotalSeconds
     if ($rY.Rc -ne 0) {
         $tailY = @($rY.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 24)
         Fail-Gate 'ProviderABI' 'SDK interface selection yield verification' `
-            'R1 symbol-exactness + R2 slot order + R5 compile matrix + N1-N4 tamper controls all green' `
+            'ProviderSymbols symbol-exactness + ProviderSlots slot order + CompileMatrix compile matrix + SDK negative controls tamper controls all green' `
             "uia_yield_verify rc=$($rY.Rc)" $tailY $dty
     }
-    Write-Ok 'SDK interface selection yield: R1 13/13 symbol-exact, R2 13/13 fold-tolerant, R5 full matrix, N1-N4 fail as designed'
+    Write-Ok 'SDK interface selection yield: ProviderSymbols 13/13 symbol-exact, ProviderSlots 13/13 fold-tolerant, CompileMatrix full matrix, SDK negative controls fail as designed'
     Add-Gate 'ProviderABI' 'SDK interface selection yield verification' 'PASS' $dty
 }
 
@@ -642,7 +642,7 @@ if ($SkipVtableChecks) {
 
 # ----------------------------------------------------------- ClassInfo interface gate
 # IClassInfo interface contract gate (single-point, ENFORCED). Ground truth is
-# pinned/vtable-slots.json classes.ClassInfoBase (R3-protected): 19 slots =
+# pinned/vtable-slots.json classes.ClassInfoBase (reproduced): 19 slots =
 # business 0-17 + tail vdtor 18; slots 2/7 _purecall; slot 17 fold-tolerant.
 # The gate checks the generated Interfaces.h IClassInfo against that table
 # (declaration order == slot order; dtor LAST + protected; purecall slots
@@ -683,7 +683,7 @@ if ($SkipVtableChecks) {
     Write-Head 'SlotIdentity  slot-ABI identity (enforced: fail-closed rc dispatch)'
     $t0 = Get-Date
     $audit = Join-Path $PSScriptRoot 'slot_abi_audit.py'
-    $a1Json = Join-Path $WorkDir 'a1-report.json'
+    $identityReport = Join-Path $WorkDir 'identity-report.json'
     if (-not (Test-Path $audit)) {
         $dt = ((Get-Date) - $t0).TotalSeconds
         Fail-Gate 'SlotIdentity' 'slot-ABI identity' `
@@ -693,7 +693,7 @@ if ($SkipVtableChecks) {
         $rs = Invoke-Tool $py @($audit, '--pinned',
             (Join-Path $script:Repo 'pinned'), '--include',
             (Join-Path $script:Repo 'DirectUI/include'), '--workdir',
-            (Join-Path $WorkDir 'a1-selftest'), '--selftest') -Echo
+            (Join-Path $WorkDir 'identity-selftest'), '--selftest') -Echo
         $dts = ((Get-Date) - $t0).TotalSeconds
         if ($rs.Rc -ne 0) {
             $tail = ($rs.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
@@ -712,7 +712,7 @@ if ($SkipVtableChecks) {
         $ra = Invoke-Tool $py @($audit, '--pinned',
             (Join-Path $script:Repo 'pinned'), '--include',
             (Join-Path $script:Repo 'DirectUI/include'), '--workdir',
-            (Join-Path $WorkDir 'a1-audit'), '--json-out', $a1Json) -Echo
+            (Join-Path $WorkDir 'identity-audit'), '--json-out', $identityReport) -Echo
         $dta = ((Get-Date) - $t1).TotalSeconds
         if ($ra.Rc -ge 2) {
             $tail = ($ra.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
@@ -770,10 +770,10 @@ if ($SkipVtableChecks) {
         if ($rs.Rc -ne 0) {
             $tail = ($rs.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
             Fail-Gate 'VTableLayout' 'vtable shape/slot selftest' `
-                'review-item controls: T1-T6 non-vacuous' `
+                'layout controls executed' `
                 "selftest rc=$($rs.Rc)" $tail $dts
         } else {
-            Write-Ok 'selftest: review-item controls T1-T6 non-vacuous'
+            Write-Ok 'selftest: layout negative controls non-vacuous'
         }
         $t1 = Get-Date
         $ra = Invoke-Tool $py @($layout, '--pinned',
@@ -808,8 +808,8 @@ if ($SkipVtableChecks) {
 
     # ------------------------------------------- FailureControls failclosed controls
     # ENFORCED: paired negative controls for the fail-closed closing
-    # batch (C-I1 SlotIdentity preflight, C-I2 VTableLayout audited floor + PARTIAL,
-    # C-I4 capi-evidence conflict-only). rc 0 PASS / rc 1 FAIL /
+    # batch (InputChecks SlotIdentity preflight, CoverageChecks VTableLayout audited floor + PARTIAL,
+    # DeclarationChecks capi-evidence conflict-only). rc 0 PASS / rc 1 FAIL /
     # rc 2 NOT EXECUTED (missing cached DLL) = tooling error.
     Write-Head 'FailureControls  fail-closed controls (enforced)'
     $fcc = Join-Path $script:Repo 'tools/dui-pipeline/failclosed_controls.py'
@@ -821,21 +821,21 @@ if ($SkipVtableChecks) {
         $rf = Invoke-Tool $py @($fcc) -Echo
         $dtf = ((Get-Date) - $t0f).TotalSeconds
         $tailf = @($rf.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 8)
-        if ($rf.Rc -eq 0 -and ($rf.Out -match 'C-I1a: PASS') -and
-            ($rf.Out -match 'C-I1b: PASS') -and
-            ($rf.Out -match 'C-I2a: PASS') -and
-            ($rf.Out -match 'C-I2b: PASS') -and
-            ($rf.Out -match 'C-I4a: PASS') -and
-            ($rf.Out -match 'C-I4b: PASS')) {
-            Write-Ok 'controls C-I1a/b, C-I2a/b, C-I4a/b PASS'
-            Add-Gate 'FailureControls' 'failclosed controls' 'PASS' $dtf 'C-I1/I2/I4 all PASS'
+        if ($rf.Rc -eq 0 -and ($rf.Out -match 'MissingInput: PASS') -and
+            ($rf.Out -match 'ChangedImage: PASS') -and
+            ($rf.Out -match 'ReducedCoverage: PASS') -and
+            ($rf.Out -match 'BaselineCoverage: PASS') -and
+            ($rf.Out -match 'ParameterDrift: PASS') -and
+            ($rf.Out -match 'UnreviewedExport: PASS')) {
+            Write-Ok 'controls inputs, coverage and C declarations PASS'
+            Add-Gate 'FailureControls' 'failclosed controls' 'PASS' $dtf 'inputs, coverage and declarations all PASS'
         } elseif ($rf.Rc -eq 2) {
             Fail-Gate 'FailureControls' 'failclosed controls' `
                 'executed (cached DLL present)' `
                 'NOT EXECUTED rc=2 -- missing pinned DLL' $tailf $dtf
         } else {
             Fail-Gate 'FailureControls' 'failclosed controls' `
-                'C-I1a/b, C-I2a/b, C-I4a/b' `
+                'inputs, coverage and C declarations' `
                 "rc=$($rf.Rc)" $tailf $dtf
         }
     }
@@ -862,8 +862,8 @@ if ($SkipVtableChecks) {
 
     # ------------------------------------------- ArrayContracts dynarray-contract controls
     # ENFORCED: paired negative controls prove the tracked
-    # dynarray-contract chain is load-bearing (P1a hand-edit drift,
-    # P1b byte tamper, P1c law-inconsistency refusal). rc 0 PASS /
+    # dynarray-contract chain is load-bearing (ContractDrift hand-edit drift,
+    # ImageMismatch byte tamper, InvalidLayout law-inconsistency refusal). rc 0 PASS /
     # rc 1 FAIL / rc 2 NOT EXECUTED (missing cached DLL) = tooling
     # error -- never a silent pass.
     Write-Head 'ArrayContracts  dynarray-contract negative controls (enforced)'
@@ -876,18 +876,18 @@ if ($SkipVtableChecks) {
         $rd = Invoke-Tool $py @($dac) -Echo
         $dtd = ((Get-Date) - $t0d).TotalSeconds
         $taild = @($rd.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 8)
-        if ($rd.Rc -eq 0 -and ($rd.Out -match 'control P1a: PASS') -and
-            ($rd.Out -match 'control P1b: PASS') -and
-            ($rd.Out -match 'control P1c: PASS')) {
-            Write-Ok 'controls P1a+P1b+P1c PASS (contract chain live)'
-            Add-Gate 'ArrayContracts' 'dynarray-contract controls' 'PASS' $dtd 'P1a+P1b+P1c PASS'
+        if ($rd.Rc -eq 0 -and ($rd.Out -match 'control ContractDrift: PASS') -and
+            ($rd.Out -match 'control ImageMismatch: PASS') -and
+            ($rd.Out -match 'control InvalidLayout: PASS')) {
+            Write-Ok 'controls ContractDrift+ImageMismatch+InvalidLayout PASS (contract chain live)'
+            Add-Gate 'ArrayContracts' 'dynarray-contract controls' 'PASS' $dtd 'ContractDrift+ImageMismatch+InvalidLayout PASS'
         } elseif ($rd.Rc -eq 2) {
             Fail-Gate 'ArrayContracts' 'dynarray-contract controls' `
                 'executed (cached DLL present)' `
                 'NOT EXECUTED rc=2 -- missing pinned DLL' $taild $dtd
         } else {
             Fail-Gate 'ArrayContracts' 'dynarray-contract controls' `
-                'P1a drift, P1b tamper, P1c law-refusal' `
+                'ContractDrift drift, ImageMismatch tamper, InvalidLayout law-refusal' `
                 "rc=$($rd.Rc)" $taild $dtd
         }
     }
@@ -917,7 +917,7 @@ if ($SkipVtableChecks) {
     }
 
     # ------------------------------------------- LengthControls manual-length controls
-    # ENFORCED (N4): length_input_control negative controls prove the
+    # ENFORCED (WrongGuard): length_input_control negative controls prove the
     # manual interface-length inputs are LIVE (loosen recorded as
     # ignored-redundant, deny refused as manual-conflict). rc 0 PASS /
     # rc 1 FAIL / rc 2 NOT EXECUTED (missing cached DLL) = tooling

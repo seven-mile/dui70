@@ -26,7 +26,7 @@ dui-pipeline / symbols module -- 产物 2: pinned/symbols.json + pinned/classes.
   python model.py                     # 读 .local/build/extract-raw.json -> pinned/
   python model.py --pinned <dir>      # 指定 pinned 目录（默认 <repo>/pinned）
   python model.py --undname <path>    # 指定 llvm-undname 可执行文件
-  python model.py --inventory <csv>   # 指定类清单 CSV
+  python model.py --inventory <path>   # 指定类名清单
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BUILD = os.path.join(REPO, ".local", "build")
 HEADERS_DIR = os.path.join(REPO, "DirectUI")
 PINNED_DIR = os.path.join(REPO, "pinned")
-# pinned/ 是冻结输入：类名普查 CSV 与 exports/symbols/classes 同住于此
+# pinned/ 是冻结输入：类名清单 与 exports/symbols/classes 同住于此
 CLASS_INVENTORY = os.path.join(PINNED_DIR, "class-names.txt")
 
 # 契约 1.4: 引导种子（仅在 pinned/classes.json 缺失时使用；已存在 = 冻结输入，不覆盖）。

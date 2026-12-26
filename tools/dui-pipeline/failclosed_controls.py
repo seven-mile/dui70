@@ -1,23 +1,8 @@
-"""Negative controls for the fail-closed closing batch (I-1..I-4).
+"""Test missing evidence, reduced coverage and drift in the public C surface.
 
-Paired controls proving each new guard is LOAD-BEARING. All
-mutations live in temp dirs (scratch copies); the repo tree is
-never touched.
-
-  C-I1 (SlotIdentity preflight): a scratch pinned dir with a missing input,
-      and a sha-tampered DLL, must both exit rc 2 (tooling error),
-      never rc 0/1 and never a raw traceback.
-
-  C-I2 (VTableLayout audited-subset floor): a scratch include dir with one
-      audited class's header deleted must trip the floor (audited
-      32 < 33 -> rc 2), while the clean tree stays rc 0 with the
-      PARTIAL 33/324 marker printed.
-
-  C-I4 (capi-evidence conflict-only): a scratch DirectUI.h whose
-      DuiCreateObject decl drops a parameter (3 -> 2, STRONG
-      evidence) must FAIL rc 1; a scratch DirectUI.h whose
-      no-evidence void* decl changes shape must NOT fail (UNKNOWN
-      stays UNKNOWN).
+Every mutation is applied to a temporary copy. Missing evidence and
+reduced coverage must report tooling failure. A conflicting declaration
+or an unreviewed export must fail the declaration check.
 """
 import json
 import pathlib
@@ -53,10 +38,10 @@ def control_i1():
                  "--pinned", str(pin), "--include", str(INCLUDE),
                  "--workdir", str(root / "w")])
         if r.returncode == 2 and "missing" in (r.stdout + r.stderr):
-            print("control C-I1a: PASS (missing pinned input -> rc 2, "
+            print("control MissingInput: PASS (missing pinned input -> rc 2, "
                   "clean message)")
         else:
-            print(f"control C-I1a: FAIL (rc={r.returncode}) "
+            print(f"control MissingInput: FAIL (rc={r.returncode}) "
                   f"{(r.stderr or r.stdout)[-200:]}")
             ok = False
     with tempfile.TemporaryDirectory() as td:
@@ -70,10 +55,10 @@ def control_i1():
                  "--pinned", str(PINNED), "--include", str(INCLUDE),
                  "--workdir", str(root / "w"), "--dll", str(bad)])
         if r.returncode == 2 and "sha mismatch" in (r.stdout + r.stderr):
-            print("control C-I1b: PASS (sha-tampered DLL -> rc 2, "
+            print("control ChangedImage: PASS (sha-tampered DLL -> rc 2, "
                   "refused)")
         else:
-            print(f"control C-I1b: FAIL (rc={r.returncode}) "
+            print(f"control ChangedImage: FAIL (rc={r.returncode}) "
                   f"{(r.stderr or r.stdout)[-200:]}")
             ok = False
     return ok
@@ -110,7 +95,7 @@ def control_i2():
                 victim = cls
                 break
         if victim is None:
-            print("control C-I2: INCONCLUSIVE (no non-mandatory "
+            print("control CoverageChecks: INCONCLUSIVE (no non-mandatory "
                   "multi-table class found) -- non-rc0")
             return False
         (inc / f"{victim}.h").unlink()
@@ -118,10 +103,10 @@ def control_i2():
                  "--pinned", str(PINNED), "--include", str(inc),
                  "--workdir", str(root / "w")])
         if r.returncode == 2 and "shrank below floor" in (r.stdout + r.stderr):
-            print(f"control C-I2a: PASS (removed {victim}.h -> "
+            print(f"control ReducedCoverage: PASS (removed {victim}.h -> "
                   "audited 32 < floor 33 -> rc 2, not silent)")
         else:
-            print(f"control C-I2a: FAIL (rc={r.returncode}) "
+            print(f"control ReducedCoverage: FAIL (rc={r.returncode}) "
                   f"{(r.stderr or r.stdout)[-200:]}")
             ok = False
     # b: clean tree must PASS and print the PARTIAL marker
@@ -132,10 +117,10 @@ def control_i2():
                  "--workdir", str(root / "w")])
         if r.returncode == 0 and "PARTIAL 33/" in r.stdout and \
                 "audited subset: 33/" in r.stdout:
-            print("control C-I2b: PASS (clean tree rc 0 with PARTIAL "
+            print("control BaselineCoverage: PASS (clean tree rc 0 with PARTIAL "
                   "33/324 marker printed)")
         else:
-            print(f"control C-I2b: FAIL (rc={r.returncode})")
+            print(f"control BaselineCoverage: FAIL (rc={r.returncode})")
             ok = False
     return ok
 
@@ -156,38 +141,33 @@ def control_i4():
             "long WINAPI DuiCreateObject(struct _GUID const& clsid, "
             "void** out);")
         if mutated == txt:
-            print("control C-I4a: INCONCLUSIVE (decl text not found)")
+            print("control ParameterDrift: INCONCLUSIVE (decl text not found)")
             return False
         hdr.write_text(mutated, encoding="utf-8")
         r = run([PY, str(TOOLS / "ci_checks.py"), "capi-evidence",
                  "--include", str(inc)])
         if r.returncode == 1 and "DuiCreateObject" in (r.stdout + r.stderr):
-            print("control C-I4a: PASS (strong-evidence param-count "
+            print("control ParameterDrift: PASS (strong-evidence param-count "
                   "conflict -> rc 1)")
         else:
-            print(f"control C-I4a: FAIL (rc={r.returncode})")
+            print(f"control ParameterDrift: FAIL (rc={r.returncode})")
             ok = False
     with tempfile.TemporaryDirectory() as td:
         root = pathlib.Path(td)
         inc = root / "include"
         shutil.copytree(INCLUDE, inc)
-        # b: no-evidence decl shape change must NOT fail (UNKNOWN)
+        # Adding an export-table name without a reviewed prototype must fail.
         hdr = inc / "DirectUI.h"
-        txt = hdr.read_text(encoding="utf-8")
-        mutated = txt.replace(
-            "void WINAPI DUIStopPVLAnimation(void* element);",
-            "void WINAPI DUIStopPVLAnimation(int element, int extra);")
-        if mutated == txt:
-            print("control C-I4b: INCONCLUSIVE (decl text not found)")
-            return False
+        text = hdr.read_text(encoding="utf-8")
+        marker = '} // extern "C"'
+        mutated = text.replace(marker, "void* WINAPI CreateDUIWrapper(void);\n" + marker)
         hdr.write_text(mutated, encoding="utf-8")
         r = run([PY, str(TOOLS / "ci_checks.py"), "capi-evidence",
                  "--include", str(inc)])
-        if r.returncode == 0:
-            print("control C-I4b: PASS (no-evidence decl shape change "
-                  "stays UNKNOWN, never fails)")
+        if r.returncode == 1 and "reviewed list" in r.stdout + r.stderr:
+            print("control UnreviewedExport: PASS (unreviewed C declaration rejected)")
         else:
-            print(f"control C-I4b: FAIL (rc={r.returncode}) "
+            print(f"control UnreviewedExport: FAIL (rc={r.returncode}) "
                   f"{(r.stderr or r.stdout)[-200:]}")
             ok = False
     return ok
@@ -199,8 +179,8 @@ def main() -> int:
               "cached locally) -- rc 2, not a pass")
         return 2
     ok = True
-    for name, fn in (("C-I1", control_i1), ("C-I2", control_i2),
-                     ("C-I4", control_i4)):
+    for name, fn in (("InputChecks", control_i1), ("CoverageChecks", control_i2),
+                     ("DeclarationChecks", control_i4)):
         if not fn():
             ok = False
     print(f"failclosed controls: {'PASS' if ok else 'FAIL'}")

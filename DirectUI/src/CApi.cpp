@@ -18,6 +18,5 @@ long WINAPI InitThread(int flags) { return 0; }
 int WINAPI RegisterAllControls(void) { return 0; }
 unsigned short WINAPI StrToID(UCString resId) { return 0; }
 int WINAPI StartMessagePump(void) { return 0; }
-int WINAPI IsAnimationsEnabled(void) { return 0; }
-void WINAPI EnableAnimations(void) {}
+bool WINAPI IsAnimationsEnabled(void) { return 0; }
 long WINAPI RegisterPVLBehaviorFactory(void) { return 0; }

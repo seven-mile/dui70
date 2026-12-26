@@ -9,10 +9,10 @@
 #   script keeps the pin discipline out of the demo path.
 #
 # Pin discipline (see tests/childrenview/README.md for the measured reasons):
-#   * A1  loaded module path == the expected pinned directory
-#   * A2  sha256 of the LOADED .text == the anchor derived from the manifest-verified
+#   * ModulePath  loaded module path == the expected pinned directory
+#   * CodeDigest  sha256 of the LOADED .text == the anchor derived from the manifest-verified
 #         DLL (never a re-read of the file: that would be a TOCTOU check)
-#   * A3  the module was not loaded from System32/SysWOW64
+#   * SystemCopy  the module was not loaded from System32/SysWOW64
 #   The expected .text digest is DERIVED, not hardcoded: pe_digest.py asserts the
 #   source DLL's whole-file sha256 against pinned/manifest.json first, and refuses
 #   to emit an anchor whose .text is not rebase-invariant.
@@ -44,7 +44,7 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 # --- locate the PINNED dll ---------------------------------------------------
 # Default is where repro.ps1 leaves the DLL it downloaded and sha256-asserted.
 # Deliberately never falls back to C:\Windows\System32: silently accepting the OS
-# copy is exactly the failure mode A1/A3 exist to catch.
+# copy is exactly the failure mode ModulePath/SystemCopy exist to catch.
 if (-not $PinnedDll) {
     $PinnedDll = Join-Path $repo '.local\build\repro\dll-only\dui70.dll'
 }
@@ -97,16 +97,16 @@ if (-not $Lib) {
 }
 $libDir = Split-Path -Parent $Lib
 
-# --- derive the A2 anchor (asserts the manifest first) -----------------------
-# A1's expected directory is the STAGING dir, not the location the pinned DLL was
+# --- derive the CodeDigest anchor (asserts the manifest first) -----------------------
+# ModulePath's expected directory is the STAGING dir, not the location the pinned DLL was
 # downloaded to: the whole point is that we copy the pinned bytes next to the exe
 # and require the loader to pick that copy up. So:
-#   A1 -> the module came from the directory we control (staging)
-#   A2 -> the bytes in that copy are the pinned ones
-#   A3 -> it did not come from System32
-# Passing the download dir here instead would make A1 fail by construction.
+#   ModulePath -> the module came from the directory we control (staging)
+#   CodeDigest -> the bytes in that copy are the pinned ones
+#   SystemCopy -> it did not come from System32
+# Passing the download dir here instead would make ModulePath fail by construction.
 $anchor = Join-Path $WorkDir 'pin_anchor.h'
-Write-Host '==> derive A2 anchor from the manifest-verified DLL' -ForegroundColor Cyan
+Write-Host '==> derive CodeDigest anchor from the manifest-verified DLL' -ForegroundColor Cyan
 & $py (Join-Path $PSScriptRoot 'pe_digest.py') derive `
     --dll $PinnedDll `
     --manifest $manifest `
@@ -189,16 +189,16 @@ if ($LASTEXITCODE -eq 0) {
 }
 Write-Host '    NEGCTL correctly failed' -ForegroundColor Green
 
-# --- NOPIN: pinned DLL absent must FAIL (A1/A3) -----------------------------
-# Move the app-local DLL aside so the loader falls back to System32. The A2
-# digest must notice; A1/A3 must also fire. A PASS here would mean the fixture
+# --- NOPIN: pinned DLL absent must FAIL (ModulePath/SystemCopy) -----------------------------
+# Move the app-local DLL aside so the loader falls back to System32. The CodeDigest
+# digest must notice; ModulePath/SystemCopy must also fire. A PASS here would mean the fixture
 # cannot tell pinned from System32.
 $staged = Join-Path $OutDir 'dui70.dll'
 $aside = Join-Path $OutDir 'dui70.dll.pinned-aside'
 Move-Item $staged $aside -Force
 try {
     Write-Host '==> NOPIN (pinned DLL hidden; must exit non-zero)' -ForegroundColor Cyan
-    & $exe NOPIN 2>&1 | Select-String -Pattern 'A1|A2|A3|FAIL|LIVE-' | Select-Object -First 12
+    & $exe NOPIN 2>&1 | Select-String -Pattern 'ModulePath|CodeDigest|SystemCopy|FAIL|LIVE-' | Select-Object -First 12
     if ($LASTEXITCODE -eq 0) {
         throw "NOPIN passed: with the pinned DLL hidden the fixture still passed, so it cannot tell pinned from System32"
     }

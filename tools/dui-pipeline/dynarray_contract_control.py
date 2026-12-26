@@ -6,17 +6,17 @@ byte-compares it, and the CI G-lite gate compares ChildrenView.h's
 constants against it. These controls prove the chain is
 LOAD-BEARING in both directions:
 
-  P1a (hand-edit drift): a hand-edited sizeof (24 -> 25) in a copy
+  ContractDrift (hand-edit drift): a hand-edited sizeof (24 -> 25) in a copy
      of the committed contract must FAIL the R3''' comparison --
      there is no manual escape hatch; only re-derivation passes.
 
-  P1b (byte tamper): a tampered DLL copy (one Create body's
+  ImageMismatch (byte tamper): a tampered DLL copy (one Create body's
      allocation-request immediate rewritten) must CHANGE the
      extracted value (the extractor reads real bytes, it does not
      echo the committed file) and therefore also FAIL R3'''
      against the untampered committed contract.
 
-  P1c (law-inconsistency refusal): a tampered DLL copy whose
+  InvalidLayout (law-inconsistency refusal): a tampered DLL copy whose
      inline-gate immediate contradicts the allocation request (so
      8 + max(16, stride*gate) != sizeof) must have that instance
      DROPPED by the extractor (fail-closed), not emitted with a
@@ -61,7 +61,7 @@ def main() -> int:
         return 2
     ok = True
 
-    # ---- Control P1a: hand-edit drift must fail R3''' comparison ----
+    # ---- Control ContractDrift: hand-edit drift must fail R3''' comparison ----
     with tempfile.TemporaryDirectory() as td:
         root = pathlib.Path(td)
         # committed copy with one hand-edited value
@@ -75,22 +75,22 @@ def main() -> int:
         rebuilt = root / "rebuilt.json"
         r = _extract(DLL, PINNED / "symbols.json", rebuilt)
         if r.returncode != 0:
-            print("dynarray-contract control P1a: FAIL (extractor "
+            print("dynarray-contract control ContractDrift: FAIL (extractor "
                   f"rc={r.returncode})")
             ok = False
         else:
             a = rebuilt.read_bytes().replace(b"\r\n", b"\n")
             b = edited.read_bytes().replace(b"\r\n", b"\n")
             if a == b:
-                print("dynarray-contract control P1a: FAIL (hand edit "
+                print("dynarray-contract control ContractDrift: FAIL (hand edit "
                       "did NOT diverge from re-derivation)")
                 ok = False
             else:
-                print("dynarray-contract control P1a: PASS (hand-edited "
+                print("dynarray-contract control ContractDrift: PASS (hand-edited "
                       "sizeof diverges from re-derivation -> R3''' "
                       "must FAIL)")
 
-    # ---- Control P1b: byte tamper must change the extraction ----
+    # ---- Control ImageMismatch: byte tamper must change the extraction ----
     with tempfile.TemporaryDirectory() as td:
         root = pathlib.Path(td)
         blob = bytearray(DLL.read_bytes())
@@ -109,7 +109,7 @@ def main() -> int:
                 off = ra + (CREATE_RVA - va)
                 break
         if off is None:
-            print("dynarray-contract control P1b: INCONCLUSIVE "
+            print("dynarray-contract control ImageMismatch: INCONCLUSIVE "
                   "(Create RVA not in a section) -- non-rc0")
             ok = False
         else:
@@ -117,7 +117,7 @@ def main() -> int:
             body = bytes(blob[off:off + 96])
             pat = body.find(LEA_PATTERN)
             if pat < 0:
-                print("dynarray-contract control P1b: INCONCLUSIVE "
+                print("dynarray-contract control ImageMismatch: INCONCLUSIVE "
                       "(lea pattern not found in Create body) -- non-rc0")
                 ok = False
             else:
@@ -129,7 +129,7 @@ def main() -> int:
                 out = root / "tampered.json"
                 r = _extract(tampered, PINNED / "symbols.json", out)
                 if r.returncode != 0:
-                    print("dynarray-contract control P1b: FAIL (extractor "
+                    print("dynarray-contract control ImageMismatch: FAIL (extractor "
                           f"refused the tampered DLL rc={r.returncode})")
                     ok = False
                 else:
@@ -141,21 +141,21 @@ def main() -> int:
                     # 25 != 8 + max(16, 8*2) = 24: the law check drops
                     # it; if somehow kept, sizeof must differ
                     if tel is None:
-                        print("dynarray-contract control P1b: PASS "
+                        print("dynarray-contract control ImageMismatch: PASS "
                               "(tampered imm breaks the law -> instance "
                               "dropped fail-closed; value did not echo)")
                     elif tel["sizeof"] != cel["sizeof"]:
-                        print("dynarray-contract control P1b: PASS "
+                        print("dynarray-contract control ImageMismatch: PASS "
                               "(tampered byte changed the extracted sizeof "
                               f"{cel['sizeof']} -> {tel['sizeof']}; extractor "
                               "reads real bytes)")
                     else:
-                        print("dynarray-contract control P1b: FAIL "
+                        print("dynarray-contract control ImageMismatch: FAIL "
                               "(tampered byte changed NOTHING -- extractor "
                               "echoes the committed file?)")
                         ok = False
 
-    # ---- Control P1c: law-inconsistent instance must be dropped ----
+    # ---- Control InvalidLayout: law-inconsistent instance must be dropped ----
     with tempfile.TemporaryDirectory() as td:
         root = pathlib.Path(td)
         blob = bytearray(DLL.read_bytes())
@@ -180,7 +180,7 @@ def main() -> int:
                     gate_at = i
                     break
         if off is None or gate_at is None:
-            print("dynarray-contract control P1c: INCONCLUSIVE "
+            print("dynarray-contract control InvalidLayout: INCONCLUSIVE "
                   "(inline gate not found in Create body) -- non-rc0")
             ok = False
         else:
@@ -191,18 +191,18 @@ def main() -> int:
             out = root / "lawbreak.json"
             r = _extract(tampered, PINNED / "symbols.json", out)
             if r.returncode != 0:
-                print("dynarray-contract control P1c: FAIL (extractor "
+                print("dynarray-contract control InvalidLayout: FAIL (extractor "
                       f"rc={r.returncode})")
                 ok = False
             else:
                 tdoc = json.loads(out.read_text(encoding="utf-8"))
                 tel = tdoc["derived"].get("PEAVElement@DirectUI@@")
                 if tel is None:
-                    print("dynarray-contract control P1c: PASS "
+                    print("dynarray-contract control InvalidLayout: PASS "
                           "(law-inconsistent instance DROPPED "
                           "fail-closed, never emitted with a guess)")
                 else:
-                    print("dynarray-contract control P1c: FAIL "
+                    print("dynarray-contract control InvalidLayout: FAIL "
                           f"(law-inconsistent instance emitted: {tel})")
                     ok = False
 

@@ -787,7 +787,7 @@ def cmd_selftest(args: argparse.Namespace) -> int:
 #
 # Ground truth: pinned/vtable-slots.json -- a pure function of dui70.dll bytes
 # + pinned/symbols.json (see extract-vtable-slots.py), re-derived and
-# byte-compared by repro.py gate R3'. It is NOT a hand table.
+# byte-compared by repro.py. It is NOT a hand table.
 #
 # Judgement (alias-neutral, ICF-proof):
 #   slot_names[k] = every symbol member name whose rva equals slot k's pointer
@@ -810,7 +810,7 @@ def cmd_selftest(args: argparse.Namespace) -> int:
 # prototyped.
 #
 # Closure invariant (anti-tamper): the table's class set must EQUAL the set of
-# primary vftables in symbols.json. symbols.json is R3-protected, so the table
+# primary vftables in symbols.json. symbols.json is reproduced, so the table
 # cannot silently omit or invent classes.
 #
 # Exit codes: 0 PASS, 1 FAIL (real verdict), 2 input/usage error.
@@ -1005,7 +1005,7 @@ def _name_order_write_json(args, verdict: str, *, judged: int, total: int, same:
 #
 # Ground truth: pinned/vtable-slots.json classes.ClassInfoBase -- the
 # real dui70.dll ClassInfoBase primary vftable IS the IClassInfo
-# interface contract (R3-protected data; no hand table here).
+# interface contract (reproduced data; no hand table here).
 #
 # The gate checks the GENERATED Interfaces.h IClassInfo struct against
 # that table:
@@ -1022,7 +1022,7 @@ def _name_order_write_json(args, verdict: str, *, judged: int, total: int, same:
 #   * the dtor is declared LAST and protected
 #
 # Negative controls (documented; exercised before this gate shipped):
-# the pre-R1 header (dtor first) fails the slot-order check; a header
+# the old header (dtor first) fails the slot-order check; a header
 # with slot2/7 implemented (non-pure) fails the purecall check; moving
 # the dtor out of the protected tail breaks the dtor check.
 def _class_info_die(msg: str) -> int:
@@ -1315,7 +1315,7 @@ def main(argv: list[str] | None = None) -> int:
     ce = sub.add_parser(
         "capi-evidence",
         help="CDeclarations: C API declarations vs same-RVA strong evidence "
-             "(conflict-only FAIL; no-evidence stays UNKNOWN)")
+             "(reject declaration drift and inconsistent same-address evidence)")
     ce.add_argument("--include", type=Path, default=DEFAULT_OUT / "include")
     ce.add_argument("--exports", type=Path,
                     default=DEFAULT_PINNED / "exports.json")

@@ -1,24 +1,24 @@
 #!/usr/bin/env python
-"""SDK interface selection yield verification matrix (R1/R2/R5 + N1-N4).
+"""SDK interface selection yield verification matrix (ProviderSymbols/ProviderSlots/CompileMatrix + SDK negative controls).
 
 Runs against the CURRENT working tree's generated headers (DirectUI/include)
 and stub TUs (DirectUI/src). All checks are compile-time only; no dynamic
 probes. Exit 0 = all green; nonzero = a check failed.
 
-R1  per-member mangled exactness: every ?member@Provider@DirectUI@@UEAA*
+ProviderSymbols  per-member mangled exactness: every ?member@Provider@DirectUI@@UEAA*
     body symbol in the 13 provider stub objs must equal a pinned exported
     mangled symbol.
-R2  13/13 primary vftable slot order vs pinned mi-tables.json
+ProviderSlots  13/13 primary vftable slot order vs pinned mi-tables.json
     (fold-tolerant: fold slots accept any fold member; fold identity
     stays fold-UNKNOWN and is reported, never masked).
-R5  full matrix: CApi shape (DirectUI.h), 13 provider stubs,
+CompileMatrix  full matrix: CApi shape (DirectUI.h), 13 provider stubs,
     ElementProvider stub, Schema.h / ElementProxy.h self-compile -- all
     under /Zc:wchar_t-.
 N*  negative controls (tamper variants in a temp tree):
-    N1 yield guard removed -> C2011
-    N2 default wchar mode -> ValueProvider C3668
-    N3 REQUIRED state -> C1189
-    N4 wrong (uppercase) guard -> C2011
+    MissingGuard yield guard removed -> C2011
+    NativeWchar default wchar mode -> ValueProvider C3668
+    RequiredInterface REQUIRED state -> C1189
+    WrongGuard wrong (uppercase) guard -> C2011
 """
 import json
 import os
@@ -209,8 +209,8 @@ pinned = {s["mangled"] for s in
           if s.get("mangled")}
 mi = json.loads((REPO / "pinned" / "mi-tables.json").read_text(encoding="utf-8"))["derived"]
 
-# ---- R5: full compile matrix ---------------------------------------------
-print("\n== R5: full compile matrix (wchar-) ==")
+# ---- CompileMatrix: full compile matrix ---------------------------------------------
+print("\n== CompileMatrix: full compile matrix (wchar-) ==")
 r5_ok = True
 
 def r5_compile(name: str, tu_text: str, tree: pathlib.Path) -> bool:
@@ -229,14 +229,14 @@ def r5_compile(name: str, tu_text: str, tree: pathlib.Path) -> bool:
 if r5_compile("r5-capi", '#include "DirectUI.h"\nint main(){return 0;}\n', INC):
     print("  CApi shape (DirectUI.h): OK")
 else:
-    fails.append("R5 CApi shape")
+    fails.append("CompileMatrix CApi shape")
     r5_ok = False
 
 stub_ok = 0
 for p in PROVIDERS:
     src = SRC / f"{p}.cpp"
     if not src.is_file():
-        print(f"  stub {p}: MISSING"); fails.append(f"R5 stub {p} missing"); continue
+        print(f"  stub {p}: MISSING"); fails.append(f"CompileMatrix stub {p} missing"); continue
     obj = WORK / f"r5-stub-{p}.obj"
     r = compile_cl(src, obj, [INC])
     if r.returncode == 0:
@@ -244,10 +244,10 @@ for p in PROVIDERS:
     else:
         errs = errors_of(r)
         print(f"  stub {p}: FAIL -- {errs[0][:120] if errs else '?'}")
-        fails.append(f"R5 stub {p}")
+        fails.append(f"CompileMatrix stub {p}")
 print(f"  provider stubs: {stub_ok}/13")
 if stub_ok != 13:
-    fails.append(f"R5 stubs {stub_ok}/13")
+    fails.append(f"CompileMatrix stubs {stub_ok}/13")
 
 for extra in ["ElementProvider.cpp"]:
     src = SRC / extra
@@ -256,7 +256,7 @@ for extra in ["ElementProvider.cpp"]:
         r = compile_cl(src, obj, [INC])
         print(f"  {extra}: {'OK' if r.returncode == 0 else 'FAIL'}")
         if r.returncode:
-            fails.append(f"R5 {extra}")
+            fails.append(f"CompileMatrix {extra}")
             for l in errors_of(r)[:3]:
                 print("     ", l[:130])
 
@@ -280,7 +280,7 @@ for h in sdk_users:
     if r5_compile(f"r5-self-{h}", f'#include "{h}"\nint main(){{return 0;}}\n', INC):
         pass
     else:
-        fails.append(f"R5 SDK-user {h}")
+        fails.append(f"CompileMatrix SDK-user {h}")
 print(f"  SDK UIA consumers self-compile: {len(sdk_users)} headers"
       f" ({', '.join(sdk_users[:6])}{' ...' if len(sdk_users) > 6 else ''})")
 
@@ -288,10 +288,10 @@ for h in ["Schema.h", "ElementProxy.h"]:
     if r5_compile(f"r5-self-{h}", f'#include "{h}"\nint main(){{return 0;}}\n', INC):
         print(f"  {h} self-compile: OK")
     else:
-        fails.append(f"R5 self {h}")
+        fails.append(f"CompileMatrix self {h}")
 
-# ---- R1: per-member mangled exactness ------------------------------------
-print("\n== R1: stub symbols vs pinned exports ==")
+# ---- ProviderSymbols: per-member mangled exactness ------------------------------------
+print("\n== ProviderSymbols: stub symbols vs pinned exports ==")
 r1_ok = True
 for p in PROVIDERS:
     obj = WORK / f"r5-stub-{p}.obj"
@@ -301,14 +301,14 @@ for p in PROVIDERS:
     missing = sorted(s for s in stubs if s not in pinned)
     if missing:
         r1_ok = False
-        fails.append(f"R1 {p}: {len(missing)} symbol(s) not pinned")
+        fails.append(f"ProviderSymbols {p}: {len(missing)} symbol(s) not pinned")
         for m in missing[:3]:
             print(f"  {p}: NOT PINNED: {m[:100]}")
 print("  all 13 stubs' class symbols exact-match pinned" if r1_ok
-      else "  R1 FAILED")
+      else "  ProviderSymbols FAILED")
 
-# ---- R2: slot order --------------------------------------------------------
-print("\n== R2: primary vftable slot order vs mi-tables.json ==")
+# ---- ProviderSlots: slot order --------------------------------------------------------
+print("\n== ProviderSlots: primary vftable slot order vs mi-tables.json ==")
 r2_ok = True
 fold_slots = 0
 for p in PROVIDERS:
@@ -319,19 +319,19 @@ for p in PROVIDERS:
     truth = mi[p]["primary"]["slots"]
     if measured is None:
         r2_ok = False
-        fails.append(f"R2 {p}: vftable not isolated")
+        fails.append(f"ProviderSlots {p}: vftable not isolated")
         continue
     fold_slots += sum(1 for s in truth if isinstance(s, list))
     if not fold_tolerant(truth, measured):
         r2_ok = False
-        fails.append(f"R2 {p}: order mismatch")
+        fails.append(f"ProviderSlots {p}: order mismatch")
         print(f"  {p}: truth={truth}")
         print(f"        meas ={measured}")
 print(f"  13/13 fold-tolerant OK ({fold_slots} fold slots reported as "
-      f"fold-UNKNOWN)" if r2_ok else "  R2 FAILED")
+      f"fold-UNKNOWN)" if r2_ok else "  ProviderSlots FAILED")
 
-# ---- N1-N4: negative controls ---------------------------------------------
-print("\n== N1-N4: negative controls ==")
+# ---- SDK negative controls: negative controls ---------------------------------------------
+print("\n== SDK negative controls: negative controls ==")
 
 def tamper_tree(mutate) -> pathlib.Path:
     dst = WORK / f"nc{tamper_tree.n}"
@@ -344,7 +344,7 @@ def tamper_tree(mutate) -> pathlib.Path:
 
 tamper_tree.n = 1
 
-# N1: yield guard removed from IInvokeProvider.h
+# MissingGuard: yield guard removed from IInvokeProvider.h
 def n1_mut(d: pathlib.Path):
     f = d / "IInvokeProvider.h"
     c = f.read_text(encoding="utf-8")
@@ -357,11 +357,11 @@ tu = WORK / "nc1.cpp"
 tu.write_text('#include "IInvokeProvider.h"\nint main(){return 0;}\n', encoding="utf-8")
 r = compile_cl(tu, WORK / "nc1.obj", [tree])
 n1 = any("C2011" in l for l in errors_of(r))
-print(f"  N1 guard removed -> C2011: {'FAIL(expected)' if n1 else 'PASS(UNEXPECTED!)'}")
+print(f"  MissingGuard guard removed -> C2011: {'FAIL(expected)' if n1 else 'PASS(UNEXPECTED!)'}")
 if not n1:
-    fails.append("N1 did not fail")
+    fails.append("MissingGuard did not fail")
 
-# N2: default wchar (no /Zc:wchar_t-) on ValueProvider stub
+# NativeWchar: default wchar (no /Zc:wchar_t-) on ValueProvider stub
 tu = SRC / "ValueProvider.cpp"
 obj = WORK / "nc2.obj"
 r = subprocess.run([CL, "/nologo", "/std:c++20", "/c", "/Zc:wchar_t",
@@ -369,20 +369,20 @@ r = subprocess.run([CL, "/nologo", "/std:c++20", "/c", "/Zc:wchar_t",
                     "/I", SDK + r"\um", "/I", SDK + r"\shared", "/I", SDK + r"\ucrt",
                     f"/Fo{obj}", str(tu)], capture_output=True, text=True)
 n2 = any("C3668" in l for l in errors_of(r))
-print(f"  N2 default-wchar ValueProvider -> C3668: {'FAIL(expected)' if n2 else 'PASS(UNEXPECTED!)'}")
+print(f"  NativeWchar default-wchar ValueProvider -> C3668: {'FAIL(expected)' if n2 else 'PASS(UNEXPECTED!)'}")
 if not n2:
-    fails.append("N2 did not fail")
+    fails.append("NativeWchar did not fail")
 
-# N3: REQUIRED state fires C1189
+# RequiredInterface: REQUIRED state fires C1189
 tu = WORK / "nc3.cpp"
 tu.write_text('#include "IInvokeProvider.h"\nint main(){return 0;}\n', encoding="utf-8")
 r = compile_cl(tu, WORK / "nc3.obj", [INC], defines=("/DDUI_ABI_PROVIDER_ABI_REQUIRED=1",))
 n3 = any("C1189" in l for l in errors_of(r))
-print(f"  N3 REQUIRED -> C1189: {'FAIL(expected)' if n3 else 'PASS(UNEXPECTED!)'}")
+print(f"  RequiredInterface REQUIRED -> C1189: {'FAIL(expected)' if n3 else 'PASS(UNEXPECTED!)'}")
 if not n3:
-    fails.append("N3 did not fail")
+    fails.append("RequiredInterface did not fail")
 
-# N4: wrong (uppercase) guard -> guard misses -> C2011
+# WrongGuard: wrong (uppercase) guard -> guard misses -> C2011
 def n4_mut(d: pathlib.Path):
     f = d / "IInvokeProvider.h"
     c = f.read_text(encoding="utf-8")
@@ -394,9 +394,9 @@ tu = WORK / "nc4.cpp"
 tu.write_text('#include "IInvokeProvider.h"\nint main(){return 0;}\n', encoding="utf-8")
 r = compile_cl(tu, WORK / "nc4.obj", [tree])
 n4 = any("C2011" in l for l in errors_of(r))
-print(f"  N4 wrong guard -> C2011 (fail-visible): {'FAIL(expected)' if n4 else 'PASS(UNEXPECTED!)'}")
+print(f"  WrongGuard wrong guard -> C2011 (fail-visible): {'FAIL(expected)' if n4 else 'PASS(UNEXPECTED!)'}")
 if not n4:
-    fails.append("N4 did not fail")
+    fails.append("WrongGuard did not fail")
 
 # ---- verdict ----------------------------------------------------------------
 print("\n" + "=" * 60)
@@ -405,6 +405,6 @@ if fails:
     for f in fails:
         print("  -", f)
     sys.exit(1)
-print("VERIFY: ALL GREEN (R1, R2, R5, N1-N4)")
+print("VERIFY: ALL GREEN (ProviderSymbols, ProviderSlots, CompileMatrix, SDK negative controls)")
 shutil.rmtree(WORK, ignore_errors=True)
 sys.exit(0)

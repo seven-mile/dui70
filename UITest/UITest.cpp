@@ -5,7 +5,7 @@
 //   1. IElementListener implemented two ways (a logging listener and a
 //      std::function-based one) and attached to an element tree.
 //   2. DumpClassInfo, which walks IClassInfo reflection data. That is the same
-//      output as docs/duixml-classinfo/; HookClassFactoryRegister() below is how
+//      format as the class dumps in docs/; HookClassFactoryRegister() below is how
 //      it is regenerated.
 //   3. The animation system: SetAnimation() with a combined bit-field, plus a
 //      hover-driven alpha fade. See DirectUI/include/DuiEnums.h for the layout.

@@ -712,7 +712,7 @@ def build(args):
     if prev is None or args.new_pin or not ok:
         mf = build_manifest(pin_dir, dll, args.pdb, prev=prev, new_pin=args.new_pin)
         ensure_dir(pin_dir)
-        with open(os.path.join(pin_dir, "manifest.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(pin_dir, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(mf, f, ensure_ascii=False, indent=2)
             f.write("\n")
         pinned_report["manifest_written"] = os.path.join(pin_dir, "manifest.json")
@@ -721,7 +721,7 @@ def build(args):
                                 for e in exports]}
     ensure_dir(pin_dir)
     pin_out = os.path.join(pin_dir, "exports.json")
-    with open(pin_out, "w", encoding="utf-8") as f:
+    with open(pin_out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(export_table, f, ensure_ascii=False, indent=1)
         f.write("\n")
     pinned_report["out"] = pin_out

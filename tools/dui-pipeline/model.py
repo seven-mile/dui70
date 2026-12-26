@@ -855,7 +855,7 @@ def build(args):
     pin_dir = args.pinned
     ensure_dir(pin_dir)
     out_sym = os.path.join(pin_dir, "symbols.json")
-    with open(out_sym, "w", encoding="utf-8") as f:
+    with open(out_sym, "w", encoding="utf-8", newline="\n") as f:
         json.dump({"symbols": symbols}, f, ensure_ascii=False, indent=1)
         f.write("\n")
     # classes.json（契约 1.4）—— 生成范围的真实来源。
@@ -880,7 +880,7 @@ def build(args):
         report_classes_note = "kept existing pinned/classes.json (frozen input)"
     else:
         final_classes = SEED_CLASSES
-        with open(cpath, "w", encoding="utf-8") as f:
+        with open(cpath, "w", encoding="utf-8", newline="\n") as f:
             json.dump(SEED_CLASSES, f, ensure_ascii=False, indent=2)
             f.write("\n")
         report_classes_note = "bootstrapped classes.json from SEED_CLASSES (12-class seed)"

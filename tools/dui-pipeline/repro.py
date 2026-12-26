@@ -633,14 +633,8 @@ def compare_vtable_slots(args, dll: pathlib.Path) -> int:
              f"rc={p.returncode}", (p.stdout or "")[-800:] + (p.stderr or "")[-800:])
         return 1
 
-    # LF-canonical comparison (same rule as G1/pinned.sha256): a fresh
-    # checkout on Windows CRLF-converts text files (.gitattributes `* text=auto`),
-    # and R2/R3 pass only because extract.py writes with the platform newline
-    # (CRLF on Windows) while extract-vtable-slots.py pins newline="n". A raw
-    # byte compare is therefore newline-mode-inconsistent across runners.
-    # Comparing after CRLF -> LF normalisation keeps the assertion
-    # content-exact and checkout-independent. (First CI run of this gate,
-    # PR #3, failed exactly here: 39224 CRLF pairs, 0 content diffs.)
+    # Keep the historical R3' LF normalization for older source trees.
+    # Fresh checkouts and the R2/R3 JSON writers now explicitly use LF.
     rb = rebuilt.read_bytes().replace(b"\r\n", b"\n")
     cb = committed.read_bytes().replace(b"\r\n", b"\n")
     if rb == cb:

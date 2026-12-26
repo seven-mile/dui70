@@ -1,0 +1,9 @@
+{
+  "dll_sha256": "2080e43f5d997a3bd9827f38d8f3029d88f77a7f301966fba10ec0acad9aa556",
+  "pdb_sha256": "198608e557573d8242a50c2313caf3dd95323053fb99cefdb08bb3c5e014033f",
+  "scanner_sha256": "bdd2361b3e10d51e581c53af878a49106a3f9753b7bb5a147415da45d9bfa04e",
+  "symbol_reader_sha256": "be42140f10935731359495fc310ddafb79446a052f990e300c0102c2272ecf0c",
+  "code.json": "df1eb77a39514627434c9a582cc8fedc11bc267fbf74cad90e1fb8f3f3aca2af",
+  "predictions.json": "e11f79da786cef0917b31ba1becc93937dea349f3d47611306791a336fdbab3d",
+  "scoring": "Compare highest observed argument slot with parameter count, including zeros. Treat as a candidate, never as proof. Report local and two-call summaries separately. Public-symbol pass abstains on aliases or unsupported types. Check last return-register write width separately, excluding void. No tuning after freeze."
+}

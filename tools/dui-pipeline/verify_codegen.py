@@ -33,8 +33,6 @@ Toolchain discovery (first hit wins):
 Requires Visual Studio 2022 (or newer) with MSVC v143 and the Windows 10
 SDK (ucrt/shared/um/winrt include trees).
 
-Module-level self-check; the pipeline-level end-to-end check (verify.py)
-re-validates independently.
 """
 
 from __future__ import annotations
@@ -166,7 +164,7 @@ def run(cmd: list, **kw) -> subprocess.CompletedProcess:
 # PEBG/PEAPEAG -- identical to the pinned dui70.dll exports -- ONLY in
 # this mode (default wchar_t diverges: PEB_W). compile_tu asserts the
 # flag's presence so a refactor cannot silently drop it (fail-closed,
-# per Option D PR requirements).
+# per SDK interface selection PR requirements).
 PROVIDER_ABI_FLAGS = ("/std:c++20", "/Zc:wchar_t-", "/EHsc", "/W0")
 
 
@@ -174,7 +172,7 @@ def compile_tu(tc: Toolchain, src: Path, obj_dir: Path, inc: Path) -> tuple[int,
     obj_dir.mkdir(parents=True, exist_ok=True)
     obj = obj_dir / (src.stem + ".obj")
     assert "/Zc:wchar_t-" in PROVIDER_ABI_FLAGS, \
-        "provider ABI compile flags lost /Zc:wchar_t- (Option D invariant)"
+        "provider ABI compile flags lost /Zc:wchar_t- (SDK interface selection invariant)"
     cmd = [
         tc.cl, "/nologo", "/c", *PROVIDER_ABI_FLAGS,
         f"/I{tc.vcinc}", f"/I{tc.sdkinc / 'ucrt'}", f"/I{tc.sdkinc / 'shared'}",

@@ -4,11 +4,11 @@ Paired controls proving each new guard is LOAD-BEARING. All
 mutations live in temp dirs (scratch copies); the repo tree is
 never touched.
 
-  C-I1 (A1 preflight): a scratch pinned dir with a missing input,
+  C-I1 (SlotIdentity preflight): a scratch pinned dir with a missing input,
       and a sha-tampered DLL, must both exit rc 2 (tooling error),
       never rc 0/1 and never a raw traceback.
 
-  C-I2 (R6 audited-subset floor): a scratch include dir with one
+  C-I2 (VTableLayout audited-subset floor): a scratch include dir with one
       audited class's header deleted must trip the floor (audited
       32 < 33 -> rc 2), while the clean tree stays rc 0 with the
       PARTIAL 33/324 marker printed.

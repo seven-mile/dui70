@@ -2,7 +2,7 @@
 
 // DirectUI::HWNDElementProvider -- declarations derived from the real
 // dui70.dll export table + PDB publics.
-// W5 stage-2 MI emission (HWNDElementProvider family): base-subobject
+// Multiple inheritance (HWNDElementProvider family): base-subobject
 // vftables verified against pinned mi-tables.json (schema 2).
 // Primary table (unsuffixed ??_7): 5 slots whose tail is
 // IRawElementProviderFragmentRoot's method pair --

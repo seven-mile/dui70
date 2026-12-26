@@ -55,7 +55,6 @@ if (-not $VcpkgRoot) {
     $candidates = @($env:VCPKG_ROOT, $env:VCPKG_INSTALLATION,
                     (Join-Path $env:LOCALAPPDATA 'vcpkg'),
                     (Join-Path $env:USERPROFILE 'vcpkg'),
-                    'C:\Local\Tools\vcpkg',
                     'C:\vcpkg')
     foreach ($cand in $candidates) {
         if ($cand -and (Test-Path (Join-Path $cand $probe))) { $VcpkgRoot = $cand; break }

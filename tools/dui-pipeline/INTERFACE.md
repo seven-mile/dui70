@@ -29,7 +29,7 @@ pinned/
   symbols.json          符号模型（emit_headers/emit_stub 的唯一输入）
   classes.json          目标类清单 + 继承表（覆盖成本显式化）
   class-inventory.csv   类名普查（来自旧 build 的白名单，供 model.py 分类用）
-  vtable-slots.json     虚表槽位真值（J1 门禁输入；DLL+symbols 纯函数）
+  vtable-slots.json     虚表槽位真值（NameOrder 门禁输入；DLL+symbols 纯函数）
 ```
 
 ### 1.0 `class-inventory.csv` 是什么（不是生成依据，是分类 hint）
@@ -39,17 +39,17 @@ pinned/
 代码生成逻辑的一部分，也**不是**契约：
 
 - **谁定契约**：`classes.json`（195 类，人工策展、作为冻结输入）才是。改它才会改变
-  生成结果（G3/G4 的 `modname_total` 就由它推导）。
+  生成结果（Structure/Symbols 的 `modname_total` 就由它推导）。
 - **改了 `class-inventory.csv` 会怎样**：只影响 `model.py` 把某些符号归到哪个类名下
   （分类 hint），不会凭空增删导出或改 ABI；若与 `classes.json` 冲突，以
   `classes.json` 为准。它**不是自动生成**的，也没有随 DLL 刷新而重建——它记录的是
   当时那份 build 的观测。
-- **它参与 `repro.py` 的 R2→R3 链，只是不作为独立产物被比较**。R2 调 `model.py` 时
+- **它参与 `repro.py` 的 Exports→Symbols 链，只是不作为独立产物被比较**。Exports 调 `model.py` 时
   用 `--inventory` 把 `pinned/class-inventory.csv` 传进去；`model.py` 只读它的
   `Class` 列作**类名白名单**（`MethodCount` 列明确不读，见 `load_class_inventory`），
-  R2 由此产出的 `symbols.json` 再由 R3 **逐字节**比较（该比较的 docstring 即写
+  Exports 由此产出的 `symbols.json` 再由 Symbols **逐字节**比较（该比较的 docstring 即写
   "BYTE-IDENTICAL"）。所以它不参与的是"独立比对"，不是"整条断言链"。
-- **改动它可能让 R3 失败**：把行删空或只留一半，实测 `symbols.json` 的字节会变
+- **改动它可能让 Symbols 失败**：把行删空或只留一半，实测 `symbols.json` 的字节会变
   （11983 行不变，但有 15 个类的归属丢失：`BehaviorStore`、`BinaryFile`、`ByteCode`、
   `CLocalClasses`、`ClassData`、`DUIParsePlayer`、`HandleCache`、`Impl`、`Internal`、
   `PropNotify`、`PropertyData`、`SinkProvider`、`SmoothDot`、`TouchEditAccessible`、
@@ -157,7 +157,7 @@ pinned/
 
 生成器为无状态纯函数。扩类 = 改此文件 + regen（覆盖成本显式化、可 review）。
 
-### 1.5 vtable-slots.json（J1 门禁的真值；**DLL bytes + symbols.json 的纯函数**）
+### 1.5 vtable-slots.json（NameOrder 门禁的真值；**DLL bytes + symbols.json 的纯函数**）
 
 ```json
 {
@@ -181,17 +181,17 @@ pinned/
 - **纯函数、可重推导**：输出 = `dui70.dll 字节` + `pinned/symbols.json` 的
   纯函数（`extract-vtable-slots.py`）。**不读** `DirectUI/include/**`
   （读了自己要检测的排序 bug 就继承 bug）、**不读** `classes.json`
-  （hand-curated、不可重推导）。它**不是手写真值表**：repro 门禁 **R3'**
-  重推导并**逐字节比对**——手改表再重签 `pinned.sha256` 也逃不过 R3'
-  （G1 只证"与签名一致"，无外部真值；原型实测过这条攻击路径）。
+  （hand-curated、不可重推导）。它**不是手写真值表**：repro 门禁 **VirtualSlots**
+  重推导并**逐字节比对**——手改表再重签 `pinned.sha256` 也逃不过 VirtualSlots
+  （Inputs 只证"与签名一致"，无外部真值；原型实测过这条攻击路径）。
 - **每槽恰一个元素，位置 == slot 序号**：`"Name"`（唯一解析）/
   `["N1",...]`（ICF 多候选，**取并集**，绝不取 `[0]`）/
   `[]`（未解析：thunk/int3/unknown）。`len(slots)` 恒等于真实槽数，
   结构上不可能发生序列位移。
 - **icf_groups 是派生不是声明**：按 `rva` 等值分组（当前 4 组 / 9 类）。
   **没有 icf-groups.json 豁免表**——门禁读一张不受重推导约束的手写豁免表
-  是新漏洞（把 103 类全写进去就能让 J1 空过）。改 rva 伪造共享关系会被
-  R3' 抓住。
+  是新漏洞（把 103 类全写进去就能让 NameOrder 空过）。改 rva 伪造共享关系会被
+  VirtualSlots 抓住。
 - **规模**（26100 pin）：175 类 / 4645 槽 / 830,595 B；ModernProgressBar
   超 400 槽上限会**截断并打印告警**（绝不静默）。
 - **刷新流程**：换 DLL 版本后 `extract-vtable-slots.py --slots
@@ -226,7 +226,7 @@ DirectUI/
 | `emit_stub.py` | 同上 → DirectUI/src/ | 纯 Python |
 | `regen.py` | 一键 pinned → DirectUI/ | 纯 Python |
 | `run.ps1` | 端到端：regen + 自建 lib + UITest + 建窗断言 | MSVC |
-| `verify.py` | A1-A6 独立验证（读 pinned/） | MSVC(部分) |
+| `verify.py` | SlotIdentity-A6 独立验证（读 pinned/） | MSVC(部分) |
 | `verify_codegen.py` | modname 保真 | MSVC |
 
 **路径解耦**：脚本支持 `--pinned <dir>` / `--out <dir>`，默认仓库根的 `pinned/` `DirectUI/`。
@@ -238,10 +238,10 @@ DirectUI/
 
 | job | runner | 触发 | 断言 |
 |---|---|---|---|
-| golden | ubuntu | push / PR | `ci.ps1 -GoldenOnly`：G1 pinned 完整性 + G2 regen 逐字节可复现 |
-| abi | windows-latest | push / PR | `ci.ps1` 全量：G3/G4/G5（双向类相等、modname/extern-C 保真、头文件编译） |
+| golden | ubuntu | push / PR | `ci.ps1 -GoldenOnly`：Inputs pinned 完整性 + Regeneration regen 逐字节可复现 |
+| abi | windows-latest | push / PR | `ci.ps1` 全量：Structure/Symbols/Headers（双向类相等、modname/extern-C 保真、头文件编译） |
 | smoke | windows-latest | push / PR | `run.ps1` 全流程，窗口标题 + SYSTEM32 断言 |
-| repro | windows-latest | PR / 手动 | `repro.ps1`：从 msdl 重下 DLL+PDB → 重推 pinned/ → **逐字节**比对（R1/R2/R3） |
+| repro | windows-latest | PR / 手动 | `repro.ps1`：从 msdl 重下 DLL+PDB → 重推 pinned/ → **逐字节**比对（Sources/Exports/Symbols） |
 
 `repro` 故意**不**在 push 上跑：它联网且耗时，开着 PR 的 push 会重复触发。
 
@@ -255,8 +255,8 @@ verify.py 的 mtime 守卫会拦截）。`gen_uitest_proj.ps1 -Lib` 必须传绝
 根本不存在 vcxproj**——`DirectUI/` 是 `emit_headers.py`/`emit_stub.py` 的产物，随
 `regen.py` 只会重写它生成的
 那些文件（`dui70.def`、`include/*.h`、`src/*.cpp`），**不会删除**目录里别的东西
-——往 `DirectUI/` 放一个 vcxproj 它不会抹掉你，但会被 G2 的"regen 前工作树必须干净"
-预检拦下（未跟踪文件同样触发），而放进 `include/` 的额外头还会被 G3 的精确相等
+——往 `DirectUI/` 放一个 vcxproj 它不会抹掉你，但会被 Regeneration 的"regen 前工作树必须干净"
+预检拦下（未跟踪文件同样触发），而放进 `include/` 的额外头还会被 Structure 的精确相等
 判为 extra。真正的护栏是这两道门禁，不是 regen 的删除行为。
 
 所以迁移后正确的形态只有一个：把 `DirectUI\include` 放进
@@ -320,7 +320,7 @@ pinned/symbols.json --lengths pinned/mi-interface-lengths.json`.
 Two sections:
 
 - `derived` -- a function of DLL bytes + symbols.json + the manual
-  lengths input. repro.py gate R3'' proves CONDITIONAL
+  lengths input. repro.py gate BaseTables proves CONDITIONAL
   re-derivability (same committed manual input -> byte-identical
   derived section) and asserts manual == committed lengths input
   verbatim + schema == 3; it is NOT an independent proof of the
@@ -341,13 +341,13 @@ Two sections:
   (`$$QEAV` by-value&& parameter) count as constructors when a class
   has no other ctor.
 - `manual` -- verbatim copy of mi-interface-lengths.json: human ABI
-  inputs (G1-locked). Family-wide `interface_lengths` apply only
+  inputs (Inputs-locked). Family-wide `interface_lengths` apply only
   where no `class_interface_lengths` entry exists. A manual value
   SHORTER than an in-binary visible bound is a CONFLICT: the table is
   emitted with its visible slots and `length_provenance:
-  manual-conflict`, and consumers (R6, emitter) must refuse the class
+  manual-conflict`, and consumers (VTableLayout, emitter) must refuse the class
   -- a human input may tighten an unobservable tail, never deny
   visible slots.
 
-Consumers: `uia_order_verify.py` (R6 gate), the stage-2 MI emission
+Consumers: `uia_order_verify.py` (VTableLayout gate), the stage-2 MI emission
 track (PR #15 branch), length_input_control.py (negative controls).

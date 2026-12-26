@@ -8,7 +8,7 @@
 # Regenerate ONLY when intentionally re-pinning:
 #   python tools/dui-pipeline/ci_checks.py hash --write
 # Format: <sha256>  <path relative to pinned/>  (sorted, LF, lowercase hex)
-e4c6d33987b97e9fcae32fa8e8e07f891f8c34a7de82d170fb54eebd7a8820c8  class-inventory.csv
+7df85ac9e1b613fde9fbd63aaeded4693e5aa4ca8fa751758111f520fd2b355a  class-names.txt
 d4f47f936fee5595436dee78223791436c0d87dd18eebb1eea95508530878df1  classes.json
 5e0c1a67d662ab2d9fc8ce677822c02933a55f4fa51d1c9749171d8ee32e4941  dynarray-contracts.json
 3634ee413550ceb75b204ead44da7d5e462256eb2d5b43cde2e30381d4690e81  exports.json

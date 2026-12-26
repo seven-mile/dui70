@@ -1,4 +1,4 @@
-// w1-childrenview-probe.cpp -- end-to-end check of ChildrenView against a REAL
+// childrenview.cpp -- end-to-end check of ChildrenView against a REAL
 // element tree built by dui70's own XML parser, PLUS a pin check that proves
 // WHICH dui70.dll was actually exercised.
 //
@@ -38,7 +38,7 @@
 //     * it DIFFERS between the pinned DLL and the System32 DLL, so it
 //       discriminates -- which is the entire point of the check.
 //   The expected value is derived from a manifest-verified DLL by
-//   tools/dui-pipeline/pe-digest.py and pasted in as W1_EXPECTED_TEXT_SHA256.
+//   tests/childrenview/pe_digest.py and pasted in as CHILDREN_EXPECTED_TEXT_SHA256.
 //   This probe NEVER re-reads the DLL from disk (that would be a TOCTOU check
 //   that could pass on bytes other than the ones actually loaded).
 //
@@ -75,7 +75,7 @@
 #include <DirectUI.h>
 #include <ChildrenView.h>
 
-#include "w1-pin-anchor.h"
+#include "pin_anchor.h"
 
 #pragma comment(lib, "dui70.lib")
 #pragma comment(lib, "bcrypt.lib")
@@ -165,7 +165,7 @@ static void PinCheck(bool expectPinned) {
   wchar_t path[MAX_PATH] = {};
   DWORD n = GetModuleFileNameW(hm, path, MAX_PATH);
   printf("  loaded path          : %ls\n", (n ? path : L"<unavailable>"));
-  printf("  expected dir         : %ls\n", W1_EXPECTED_DLL_DIR);
+  printf("  expected dir         : %ls\n", CHILDREN_EXPECTED_DLL_DIR);
 
   bool pathOk = false;
   if (n == 0) {
@@ -174,7 +174,7 @@ static void PinCheck(bool expectPinned) {
     std::wstring full(path);
     size_t slash = full.find_last_of(L'\\');
     std::wstring dir = (slash == std::wstring::npos) ? L"" : full.substr(0, slash);
-    std::wstring want = W1_EXPECTED_DLL_DIR;
+    std::wstring want = CHILDREN_EXPECTED_DLL_DIR;
     // case-insensitive compare: Windows paths are case-insensitive
     pathOk = (dir.size() == want.size());
     if (pathOk) {
@@ -254,13 +254,13 @@ static void PinCheck(bool expectPinned) {
     char got[65];
     Hex(digest, got);
     printf("  loaded .text sha256  : %s\n", got);
-    printf("  expected (pinned)    : %s\n", W1_EXPECTED_TEXT_SHA256);
+    printf("  expected (pinned)    : %s\n", CHILDREN_EXPECTED_TEXT_SHA256);
 
     // A2 must also be NON-VACUOUS: if the anchor were empty or the digest could
     // not distinguish anything, "match" would be meaningless. Require a real
     // 64-hex-char anchor and require that the anchor is not a degenerate value.
-    bool anchorWellFormed = (strlen(W1_EXPECTED_TEXT_SHA256) == 64);
-    for (const char *p = W1_EXPECTED_TEXT_SHA256; anchorWellFormed && *p; ++p) {
+    bool anchorWellFormed = (strlen(CHILDREN_EXPECTED_TEXT_SHA256) == 64);
+    for (const char *p = CHILDREN_EXPECTED_TEXT_SHA256; anchorWellFormed && *p; ++p) {
       if (!isxdigit((unsigned char)*p))
         anchorWellFormed = false;
     }
@@ -270,7 +270,7 @@ static void PinCheck(bool expectPinned) {
       ++g_fails;
     }
 
-    bool match = (_stricmp(got, W1_EXPECTED_TEXT_SHA256) == 0);
+    bool match = (_stricmp(got, CHILDREN_EXPECTED_TEXT_SHA256) == 0);
     if (expectPinned) {
       if (match) {
         printf("  A2 ok   : loaded .text IS the pinned DLL's .text\n");
@@ -588,7 +588,7 @@ int main(int argc, char **argv) {
     else if (strcmp(argv[i], "NOPIN") == 0)
       nopin = true;
   }
-  printf("=== W1 ChildrenView end-to-end probe%s%s ===\n",
+  printf("=== ChildrenView end-to-end probe%s%s ===\n",
          negctl ? " [NEGATIVE CONTROL: must FAIL]" : "",
          nopin ? " [NOPIN: pinned DLL expected absent]" : "");
 
@@ -606,6 +606,13 @@ int main(int argc, char **argv) {
   // the engine successfully initialising -- otherwise a wrong-DLL run could
   // fail for an unrelated reason and look like a pin failure.
   PinCheck(!nopin);
+  if (g_fails) return 1;
+
+  // An ordinary function thunk would give the address of code, not storage.
+  const auto property = GetProcAddress(before, "?AcceleratorKeyProperty@Schema@DirectUI@@2HA");
+  Expect(property && reinterpret_cast<void*>(property) ==
+             static_cast<void*>(&Schema::AcceleratorKeyProperty),
+         "imported data address matches the DLL export");
 
   // Real initialisation, copied from UITest.cpp -- no fabricated engine state.
   HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);

@@ -17,7 +17,7 @@ dui-pipeline / symbols module -- 产物 2: pinned/symbols.json + pinned/classes.
 
 输入:
   --raw          extract.py 的交接文件（导出表 + PDB publics + pub_flags）
-  --inventory    pinned/class-inventory.csv —— 来自旧 build 的类名普查，
+  --inventory    pinned/class-names.txt —— 来自旧 build 的类名普查，
                  作类名白名单用。少数类只导出普通成员函数，没有
                  ctor/dtor/vftable 可供自举，只能靠它。该文件已随
                  pinned/ 提交，缺失时报错（不静默降级）。
@@ -33,7 +33,6 @@ from __future__ import annotations
 
 import argparse
 import collections
-import csv
 import json
 import os
 import re
@@ -46,7 +45,7 @@ BUILD = os.path.join(REPO, ".local", "build")
 HEADERS_DIR = os.path.join(REPO, "DirectUI")
 PINNED_DIR = os.path.join(REPO, "pinned")
 # pinned/ 是冻结输入：类名普查 CSV 与 exports/symbols/classes 同住于此
-CLASS_INVENTORY = os.path.join(PINNED_DIR, "class-inventory.csv")
+CLASS_INVENTORY = os.path.join(PINNED_DIR, "class-names.txt")
 
 # 契约 1.4: 引导种子（仅在 pinned/classes.json 缺失时使用；已存在 = 冻结输入，不覆盖）。
 # 改此表 = 改生成范围 —— 现在的正确途径是直接编辑 pinned/classes.json（195 类）。
@@ -626,28 +625,15 @@ def _finish_kind(out, mangled):
 # ==========================================================================
 
 def load_class_inventory(path):
-    """读取类清单 CSV（列: Class, MethodCount）。
-
-    这是 pinned/ 冻结输入之一：来自旧 build 的类名普查，作为类名白名单使用。
-    它覆盖仅凭修饰名无法反推的类（例如 BehaviorStore：只有普通成员函数，
-    没有任何 ctor/dtor/vftable 可供自举）；MethodCount 列是那份普查的产物，
-    精度不可靠，本模块不读。
-
-    该文件随 pinned/ 一起提交，缺失即无法复现 pinned/symbols.json 的
-    class 字段，因此按错误处理而不是静默降级。
+    """Names from the historical class inventory, including classes with
+    no constructor, destructor or vftable symbol to infer membership from.
+    The curated generation scope is defined separately in classes.json.
     """
-    if not path or not os.path.isfile(path):
-        raise SystemExit(
-            "class inventory CSV not found: %s\n"
-            "它是 pinned/ 的冻结输入之一（来自旧 build 的类名普查）；"
-            "用 --inventory <path> 指定其它位置。" % path)
-    classes = set()
-    with open(path, encoding="utf-8", errors="replace") as f:
-        for row in csv.DictReader(f):
-            n = (row.get("Class") or "").strip()
-            if n:
-                classes.add(n)
-    return classes
+    with open(path, encoding="utf-8") as source:
+        names = [line.strip() for line in source if line.strip()]
+    if not names or len(set(names)) != len(names):
+        raise ValueError(f"empty or duplicate class inventory: {path}")
+    return set(names)
 
 
 def load_namespaces():
@@ -674,7 +660,7 @@ def discover_classes(und, header_text, inventory_path):
     the pinned class inventory.
 
     Sources, in decreasing authority:
-      1. the class inventory CSV from pinned/ (see load_class_inventory) — the
+      1. the class inventory from pinned/ (see load_class_inventory) — the
          only source able to name classes that leave no ctor/dtor/vftable
          residue;
       2. `class X` / `struct X` declarations in the generated headers;
@@ -743,7 +729,7 @@ def build(args):
     # 先校验 pinned 输入，避免在跑完上万符号的反修饰之后才发现缺文件
     if not args.inventory or not os.path.isfile(args.inventory):
         raise SystemExit(
-            "class inventory CSV not found: %s\n"
+            "class inventory not found: %s\n"
             "它是 pinned/ 的冻结输入之一（来自旧 build 的类名普查）；"
             "用 --inventory <path> 指定其它位置。" % args.inventory)
     with open(raw_path, encoding="utf-8") as f:
@@ -978,8 +964,8 @@ def main(argv=None):
                     help="llvm-undname 可执行文件路径（默认从 PATH 查找，"
                          "也可用环境变量 LLVM_UNDNAME）")
     ap.add_argument("--inventory", default=CLASS_INVENTORY,
-                    help="类名普查 CSV（列 Class,MethodCount）；默认 "
-                         "<repo>/pinned/class-inventory.csv。"
+                    help="类名清单（每行一个类名）；默认 "
+                         "<repo>/pinned/class-names.txt。"
                          "它是 pinned/ 的冻结输入之一，缺失时报错。")
     ap.add_argument("--self-check", action="store_true", default=True)
     args = ap.parse_args(argv)

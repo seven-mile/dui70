@@ -11,7 +11,7 @@ Subcommands
     totals    derive the expected modname / extern-C totals FROM pinned data
     headers   sample N generated headers and syntax-check them with cl.exe
     selftest  self-verification of this script's own verdict logic
-    j1        vtable slot-order diagnostic (report-only, permanently)
+    name_order        vtable slot-order diagnostic (report-only, permanently)
 
 Exit codes: 0 = green, 1 = gate failed, 2 = usage / environment error.
 All failure detail goes to stderr in the form
@@ -160,16 +160,16 @@ def cmd_capi_evidence(args: argparse.Namespace) -> int:
     inc: Path = args.include
     hdr = inc / "DirectUI.h"
     if not exports_p.is_file():
-        fail("G-capi", f"{exports_p}", "missing")
+        fail("CDeclarations", f"{exports_p}", "missing")
         return 2
     if not hdr.is_file():
-        fail("G-capi", f"{hdr}", "missing")
+        fail("CDeclarations", f"{hdr}", "missing")
         return 2
     try:
         exports = json.loads(exports_p.read_text(encoding="utf-8"))["exports"]
         src = hdr.read_text(encoding="utf-8")
     except (json.JSONDecodeError, OSError) as exc:
-        fail("G-capi", "inputs parse", f"{exc}")
+        fail("CDeclarations", "inputs parse", f"{exc}")
         return 2
 
     # plain-name exports and their RVAs
@@ -189,7 +189,7 @@ def cmd_capi_evidence(args: argparse.Namespace) -> int:
     # extract the extern-C decl block from DirectUI.h
     m = re.search(r'extern "C" \{(.*?)\} // extern "C"', src, re.S)
     if not m:
-        fail("G-capi", "DirectUI.h extern-C block found", "absent")
+        fail("CDeclarations", "DirectUI.h extern-C block found", "absent")
         return 2
     block = m.group(1)
     decls = {}
@@ -245,12 +245,12 @@ def cmd_capi_evidence(args: argparse.Namespace) -> int:
     n_total = len(decls)
     if problems:
         detail = "\n".join(f"  - {p}" for p in problems)
-        fail("G-capi",
+        fail("CDeclarations",
              f"{checked} strong-evidence decls consistent; "
              f"{unknown} UNKNOWN (no evidence, counted not failed)",
              f"{len(problems)} problem(s)", detail)
         return 1
-    ok("G-capi", f"C API decl-evidence: {checked}/{checked} strong-"
+    ok("CDeclarations", f"C API decl-evidence: {checked}/{checked} strong-"
                  f"evidence decls consistent; {unknown}/{n_total} "
                  f"decls UNKNOWN (no same-RVA signature evidence -- "
                  f"counted, never failed); {n_total} total decls")
@@ -267,7 +267,7 @@ def pinned_files(pinned: Path) -> list[Path]:
 def cmd_hash(args: argparse.Namespace) -> int:
     pinned: Path = args.pinned
     if not pinned.is_dir():
-        fail("G1", "pinned/ exists", f"missing: {pinned}")
+        fail("Inputs", "pinned/ exists", f"missing: {pinned}")
         return 2
     files = pinned_files(pinned)
 
@@ -281,7 +281,7 @@ def cmd_hash(args: argparse.Namespace) -> int:
         return 0
 
     if not args.manifest.is_file():
-        fail("G1", f"manifest exists: {args.manifest}", "missing",
+        fail("Inputs", f"manifest exists: {args.manifest}", "missing",
              "        fix: python tools/dui-pipeline/ci_checks.py hash --write")
         return 2
 
@@ -292,7 +292,7 @@ def cmd_hash(args: argparse.Namespace) -> int:
             continue
         parts = line.split(None, 1)
         if len(parts) != 2:
-            fail("G1", "parseable manifest line", f"bad line: {raw!r}")
+            fail("Inputs", "parseable manifest line", f"bad line: {raw!r}")
             return 2
         recorded[parts[1].strip().lstrip("*")] = parts[0].lower()
 
@@ -312,12 +312,12 @@ def cmd_hash(args: argparse.Namespace) -> int:
         mismatched.append(f"  UNTRACKED  {rel}  (present but not in manifest)")
 
     if mismatched:
-        fail("G1", f"{len(files)} pinned files match the sha256 manifest",
+        fail("Inputs", f"{len(files)} pinned files match the sha256 manifest",
              f"{len(mismatched)} discrepanc{'y' if len(mismatched) == 1 else 'ies'}",
              "\n".join(mismatched))
         return 1
 
-    print(f"G1 OK  {len(files)} pinned files match {args.manifest.name} "
+    print(f"Inputs OK  {len(files)} pinned files match {args.manifest.name} "
           f"(sha256, LF-canonical)")
     for p in files:
         print(f"        {recorded[p.relative_to(pinned).as_posix()][:16]}  "
@@ -332,7 +332,7 @@ def load_pinned(pinned: Path) -> tuple[list, list, dict]:
         symbols = json.loads((pinned / "symbols.json").read_text(encoding="utf-8"))["symbols"]
         classes = json.loads((pinned / "classes.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError, KeyError) as exc:
-        raise SystemExit(f"G3/G4: cannot read pinned contract data ({exc})")
+        raise SystemExit(f"Structure/Symbols: cannot read pinned contract data ({exc})")
     return exports, symbols, classes
 
 
@@ -406,12 +406,12 @@ def cmd_totals(args: argparse.Namespace) -> int:
 #   GENERATED_EXTRA -- written by emit_headers.py next to the per-class headers.
 #       Reproducible from pinned/, so regen must produce them.
 #   HANDWRITTEN     -- maintained by hand and NOT derivable from pinned/: dui70's
-#       runtime reflection is the only source. Being in this set means G3 demands
-#       the file EXISTS and G5 compiles it -- an entry added here is a deliberate
+#       runtime reflection is the only source. Being in this set means Structure demands
+#       the file EXISTS and Headers compiles it -- an entry added here is a deliberate
 #       widening of what "the generated tree" contains and must be reviewed as one.
 #
-# Kept at module scope so G3 (existence) and G5 (compile) read one registry.
-# W5 stage-2: the 13 synthesized UIA pattern interface headers
+# Kept at module scope so Structure (existence) and Headers (compile) read one registry.
+# Vtable layout: the 13 synthesized UIA pattern interface headers
 # (IInvokeProvider.h etc.) are GENERATED from pinned mi-tables.json
 # (schema 2) by the provider-MI emission path -- reproducible from
 # pinned/, exactly like the other GENERATED_EXTRA entries. The set is
@@ -428,7 +428,7 @@ def _mi_pattern_interfaces() -> set:
     superset of schema 2 for everything this validator reads (same
     derived structure, same provenance values). Rejecting schema 3
     here would desynchronize this registry from the emitter (which
-    accepts both) and redden G3 while the emitter is healthy."""
+    accepts both) and redden Structure while the emitter is healthy."""
     import json
     pinned = Path(__file__).resolve().parent.parent.parent / "pinned"
     doc_path = pinned / "mi-tables.json"
@@ -470,13 +470,13 @@ GENERATED_EXTRA = {"DirectUI", "Interfaces", "dui_abi_types"} | _mi_pattern_inte
 # derived from pinned/. It encodes the measured DynamicArray<Element*,0> borrow
 # contract (GetChildren returns a Value* the caller must Release) as a type, so
 # the raw Value*/DynamicArray* never reach a caller. Adding it here is a
-# deliberate widening of "the generated tree" and G3/G5 both read this one
-# registry (G5 force-compiles it so it cannot silently rot).
+# deliberate widening of "the generated tree" and Structure/Headers both read this one
+# registry (Headers force-compiles it so it cannot silently rot).
 HANDWRITTEN = {"DuiEnums", "ChildrenView"}
 
 
 def cmd_struct(args: argparse.Namespace) -> int:
-    """G3: the generated tree must agree with the pinned contract on class count.
+    """Structure: the generated tree must agree with the pinned contract on class count.
 
     The expected count is READ from classes.json, never hardcoded -- this is the
     regression guard for the `model.py` overwrote-classes.json incident.
@@ -497,10 +497,10 @@ def cmd_struct(args: argparse.Namespace) -> int:
     inc = out / "include"
     src = out / "src"
     if not inc.is_dir():
-        fail("G3", f"generated include dir {inc}", "missing")
+        fail("Structure", f"generated include dir {inc}", "missing")
         return 2
     if not src.is_dir():
-        fail("G3", f"generated src dir {src}", "missing")
+        fail("Structure", f"generated src dir {src}", "missing")
         return 2
 
     try:
@@ -508,7 +508,7 @@ def cmd_struct(args: argparse.Namespace) -> int:
         from emit_headers import (is_duixml_nested, is_nested_pseudo_class,  # noqa: PLC0415
                                   nested_host_of, safe_name)
     except Exception as exc:  # pragma: no cover
-        fail("G3", "import emit_headers helpers", f"{exc}")
+        fail("Structure", "import emit_headers helpers", f"{exc}")
         return 2
 
     headers = {p.stem for p in inc.glob("*.h")}
@@ -567,7 +567,7 @@ def cmd_struct(args: argparse.Namespace) -> int:
     if expected != t["class_count"]:
         problems.append("internal: class_count drift")
 
-    print(f"G3      classes.json declares {expected} classes "
+    print(f"Structure      classes.json declares {expected} classes "
           f"({t['inheritance_count']} inheritance edges)")
     print(f"        standalone classes      : {len(standalone)} "
           f"-> expect {len(standalone)} headers + {len(standalone)} TUs")
@@ -578,11 +578,11 @@ def cmd_struct(args: argparse.Namespace) -> int:
           f"{len(class_tus)} class .cpp (+CApi)")
 
     if problems:
-        fail("G3", f"generated tree == classes.json exactly "
+        fail("Structure", f"generated tree == classes.json exactly "
                    f"({len(standalone)} standalone + {len(nested)} nested)",
              "; ".join(problems))
         return 1
-    print(f"G3 OK   {expected} classes = {len(standalone)} standalone "
+    print(f"Structure OK   {expected} classes = {len(standalone)} standalone "
           f"(header+TU each) + {len(nested)} nested (host-embedded); "
           f"no stale/extra artefacts")
     return 0
@@ -596,7 +596,7 @@ def _run(cmd: list[str], cwd: Path | None = None) -> tuple[int, str]:
 
 
 def cmd_headers(args: argparse.Namespace) -> int:
-    """G5: syntax-check a *reproducible random sample* of generated headers.
+    """Headers: syntax-check a *reproducible random sample* of generated headers.
 
     A fixed seed keeps CI deterministic while still sampling rather than
     compiling all ~192 headers. The aggregate DirectUI.h is always included
@@ -604,16 +604,16 @@ def cmd_headers(args: argparse.Namespace) -> int:
     """
     inc: Path = args.include
     if not inc.is_dir():
-        fail("G5", f"include dir {inc}", "missing")
+        fail("Headers", f"include dir {inc}", "missing")
         return 2
     cl = Path(args.cl)
     if not cl.is_file():
-        fail("G5", f"cl.exe at {cl}", "missing")
+        fail("Headers", f"cl.exe at {cl}", "missing")
         return 2
 
     all_h = sorted(p.name for p in inc.glob("*.h"))
     if not all_h:
-        fail("G5", "at least one generated header", "0 headers found")
+        fail("Headers", "at least one generated header", "0 headers found")
         return 1
 
     rng = random.Random(args.seed)
@@ -623,7 +623,7 @@ def cmd_headers(args: argparse.Namespace) -> int:
     # sample, so leaving them to the draw means they would usually NOT be
     # compiled -- and these are the files most likely to drift.
     #
-    # HANDWRITTEN holds header STEMS (G3 compares `p.stem`); `all_h` holds file
+    # HANDWRITTEN holds header STEMS (Structure compares `p.stem`); `all_h` holds file
     # NAMES, so the suffix must be added here. Without it the membership test is
     # silently always false and this loop adds nothing.
     for must in ("dui_abi_types.h", *(f"{h}.h" for h in sorted(HANDWRITTEN))):
@@ -631,14 +631,14 @@ def cmd_headers(args: argparse.Namespace) -> int:
             sample.add(must)
     # A rename/move would make the membership test above silently false: the
     # force-add would vanish, these files would fall back into a 12-of-194 draw,
-    # and the gate would report OK while never compiling them. G3 catches a
+    # and the gate would report OK while never compiling them. Structure catches a
     # registered header that was DELETED; this catches one that is still in the
     # registry but no longer matches any real file name. Assert only -- no extra
     # compilation, so the sample set is unchanged.
     missing_reg = sorted(m for m in (f"{h}.h" for h in HANDWRITTEN)
                          if m not in all_h)
     if missing_reg:
-        fail("G5", "every registered hand-written header is present in include/",
+        fail("Headers", "every registered hand-written header is present in include/",
              f"registry/file mismatch: {missing_reg}")
         return 1
     sample = sorted(sample)
@@ -671,7 +671,7 @@ def cmd_headers(args: argparse.Namespace) -> int:
     for name in sample:
         tu = tmp / f"hdrcheck_{name.replace('.', '_')}.cpp"
         tu.write_text(f"#include <{name}>\n", encoding="ascii", newline="\n")
-        # /Zc:wchar_t- matches the provider ABI compile mode (Option D:
+        # /Zc:wchar_t- matches the provider ABI compile mode (SDK interface selection:
         # the SDK UIA interfaces' wchar_t params mangle PEBG == the
         # pinned exports only in this mode; default wchar_t diverges
         # and ValueProvider.h C3668s on SetValue/get_Value).
@@ -682,16 +682,16 @@ def cmd_headers(args: argparse.Namespace) -> int:
             first = "\n".join(out.strip().splitlines()[:12])
             bad.append(f"  {name}  (cl rc={rc})\n{first}")
 
-    print(f"G5      sample {len(sample)}/{len(all_h)} headers "
+    print(f"Headers      sample {len(sample)}/{len(all_h)} headers "
           f"(seed={args.seed}, +DirectUI.h always), cl /Zs syntax-only")
     print(f"        warnings seen: {warn_total} (non-fatal)")
     for name in sample:
         print(f"        ok   {name}")
     if bad:
-        fail("G5", f"all {len(sample)} sampled headers parse (cl /Zs rc=0)",
+        fail("Headers", f"all {len(sample)} sampled headers parse (cl /Zs rc=0)",
              f"{len(bad)} failed", "\n".join(bad))
         return 1
-    print(f"G5 OK   {len(sample)} sampled headers parse cleanly")
+    print(f"Headers OK   {len(sample)} sampled headers parse cleanly")
     return 0
 
 
@@ -782,8 +782,8 @@ def cmd_selftest(args: argparse.Namespace) -> int:
         return 0
 
 
-# ------------------------------------------------------------------------ j1
-# J1: vtable slot-order gate (report-only in CI for now).
+# ------------------------------------------------------------------------ name_order
+# NameOrder: vtable slot-order gate (report-only in CI for now).
 #
 # Ground truth: pinned/vtable-slots.json -- a pure function of dui70.dll bytes
 # + pinned/symbols.json (see extract-vtable-slots.py), re-derived and
@@ -815,60 +815,60 @@ def cmd_selftest(args: argparse.Namespace) -> int:
 #
 # Exit codes: 0 PASS, 1 FAIL (real verdict), 2 input/usage error.
 # --report-only: keep the true verdict in output/JSON but always exit 0. This is
-# the PERMANENT mode for J1 (lead ruling): the first-occurrence name heuristic
+# the PERMANENT mode for NameOrder: the first-occurrence name heuristic
 # cannot resolve ICF folds, so its disagreements are diagnostic only; identity
-# is adjudicated by the full-mangled A1/R6 gates. The FAIL is printed as
+# is adjudicated by the full-mangled SlotIdentity/VTableLayout gates. The FAIL is printed as
 # "REPORT-ONLY: FAIL", never as PASS.
-VRE_J1 = re.compile(r"^\s*virtual\s+[^;{]*?([~]?\w+)\s*\(", re.M)
-PRIM_RE_J1 = re.compile(r"^\?\?_7([A-Za-z_]\w*)@DirectUI@@6B@$")
+VRE_NameOrder = re.compile(r"^\s*virtual\s+[^;{]*?([~]?\w+)\s*\(", re.M)
+PRIM_RE_NameOrder = re.compile(r"^\?\?_7([A-Za-z_]\w*)@DirectUI@@6B@$")
 
 
-def _j1_die(msg: str) -> int:
-    print(f"J1: ERROR  {msg}", file=sys.stderr)
+def _name_order_die(msg: str) -> int:
+    print(f"NameOrder: ERROR  {msg}", file=sys.stderr)
     return 2
 
 
-def cmd_j1(args: argparse.Namespace) -> int:
+def cmd_name_order(args: argparse.Namespace) -> int:
     slots_path: Path = args.slots
     inc: Path = args.include
     for p, what in ((slots_path, "slots table"), (args.symbols, "symbols.json")):
         if not p.is_file():
-            return _j1_die(f"{what} missing: {p}")
+            return _name_order_die(f"{what} missing: {p}")
     if not inc.is_dir():
-        return _j1_die(f"include dir missing: {inc}")
+        return _name_order_die(f"include dir missing: {inc}")
 
     try:
         doc = json.loads(slots_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
-        return _j1_die(f"slots table is not valid JSON: {exc}")
+        return _name_order_die(f"slots table is not valid JSON: {exc}")
     try:
         sym = json.loads(args.symbols.read_text(encoding="utf-8"))["symbols"]
     except (json.JSONDecodeError, KeyError, TypeError) as exc:
-        return _j1_die(f"symbols.json unusable: {exc}")
+        return _name_order_die(f"symbols.json unusable: {exc}")
 
     classes = doc.get("classes")
     if not isinstance(classes, dict):
-        return _j1_die('slots table has no "classes" object')
+        return _name_order_die('slots table has no "classes" object')
 
     # ---- closure invariant: table covers EXACTLY the primary vftables
     truth = set()
     for s in sym:
         if s.get("kind") == "vftable":
-            m = PRIM_RE_J1.match(s.get("mangled") or "")
+            m = PRIM_RE_NameOrder.match(s.get("mangled") or "")
             if m:
                 truth.add(m.group(1))
     got = set(classes)
     missing = sorted(truth - got)
     extra = sorted(got - truth)
     if missing or extra:
-        print("J1      FAIL  table/symbols mismatch")
+        print("NameOrder      FAIL  table/symbols mismatch")
         if missing:
             print(f"        missing from table ({len(missing)}): {missing[:10]}")
         if extra:
             print(f"        not a primary vftable ({len(extra)}): {extra[:10]}")
-        print("GATE J1: FAIL")
+        print("GATE NameOrder: FAIL")
         if args.json_out:
-            _j1_write_json(args, "FAIL", judged=0, total=len(classes), same=0,
+            _name_order_write_json(args, "FAIL", judged=0, total=len(classes), same=0,
                            differ=0, icf=0, no_header=0, lowvirt=0,
                            dropped_total=0,
                            problems=["table/symbols mismatch"], diffs=[],
@@ -880,7 +880,7 @@ def cmd_j1(args: argparse.Namespace) -> int:
     for c, v in classes.items():
         rva = v.get("rva")
         if not isinstance(rva, str):
-            return _j1_die(f"class {c} has no rva string")
+            return _name_order_die(f"class {c} has no rva string")
         by_rva.setdefault(rva, []).append(c)
     icf_classes = {c for v in by_rva.values() if len(v) > 1 for c in v}
 
@@ -898,12 +898,12 @@ def cmd_j1(args: argparse.Namespace) -> int:
         if cls in icf_classes:
             icf += 1
             continue
-        hdr = [m.group(1) for m in VRE_J1.finditer(hp.read_text(encoding="utf-8"))]
+        hdr = [m.group(1) for m in VRE_NameOrder.finditer(hp.read_text(encoding="utf-8"))]
         own = [x for x in hdr if not x.startswith("~") and x != cls]
 
         slot_lists = classes[cls]["slots"]
         if not isinstance(slot_lists, list):
-            return _j1_die(f"class {cls}: slots is not a list")
+            return _name_order_die(f"class {cls}: slots is not a list")
         allnames: set[str] = set()
         for s in slot_lists:
             if isinstance(s, str):
@@ -911,7 +911,7 @@ def cmd_j1(args: argparse.Namespace) -> int:
             elif isinstance(s, list):
                 allnames.update(s)
             else:
-                return _j1_die(f"class {cls}: bad slot entry {s!r}")
+                return _name_order_die(f"class {cls}: bad slot entry {s!r}")
 
         kept = [x for x in own if x in allnames]
         if len(kept) < len(own) and len(dropped_detail) < 12:
@@ -951,7 +951,7 @@ def cmd_j1(args: argparse.Namespace) -> int:
 
     funnel = {"total": total, "no_header": no_header, "icf": icf,
               "lowvirt": lowvirt, "judged": judged}
-    print(f"J1      judged {judged}/{total}  (icf-excluded {icf}, "
+    print(f"NameOrder      judged {judged}/{total}  (icf-excluded {icf}, "
           f"no-header {no_header}, <2-own {lowvirt})")
     print(f"        funnel: {total} primary vftables - {no_header} no-header "
           f"-> {total - no_header} - {icf} icf -> {total - no_header - icf} "
@@ -973,25 +973,25 @@ def cmd_j1(args: argparse.Namespace) -> int:
 
     verdict = "PASS" if (differ == 0 and not problems) else "FAIL"
     if args.json_out:
-        _j1_write_json(args, verdict, judged=judged, total=total, same=same,
+        _name_order_write_json(args, verdict, judged=judged, total=total, same=same,
                        differ=differ, icf=icf, no_header=no_header,
                        lowvirt=lowvirt, dropped_total=dropped_total,
                        problems=problems, diffs=diffs, funnel=funnel)
     if args.report_only:
-        # Permanent diagnostic mode (lead ruling): record the verdict, never
+        # Permanent diagnostic mode: record the verdict, never
         # mask it as PASS, never fail the run.
-        print(f"GATE J1: REPORT-ONLY: {verdict}")
+        print(f"GATE NameOrder: REPORT-ONLY: {verdict}")
         return 0
-    print(f"GATE J1: {verdict}")
+    print(f"GATE NameOrder: {verdict}")
     return 0 if verdict == "PASS" else 1
 
 
-def _j1_write_json(args, verdict: str, *, judged: int, total: int, same: int,
+def _name_order_write_json(args, verdict: str, *, judged: int, total: int, same: int,
                    differ: int, icf: int, no_header: int, lowvirt: int,
                    dropped_total: int, problems: list, diffs: list,
                    funnel) -> None:
     Path(args.json_out).write_text(
-        json.dumps({"gate": "J1", "mode": "report-only" if args.report_only
+        json.dumps({"gate": "NameOrder", "mode": "report-only" if args.report_only
                     else "enforced", "verdict": verdict, "judged": judged,
                    "total": total, "same": same, "differ": differ, "icf": icf,
                    "no_header": no_header, "lowvirt": lowvirt,
@@ -1001,7 +1001,7 @@ def _j1_write_json(args, verdict: str, *, judged: int, total: int, same: int,
         encoding="utf-8", newline="\n")
 
 
-# J1-IF: IClassInfo interface contract gate (single-point, ENFORCED).
+# ClassInfo: IClassInfo interface contract gate (single-point, ENFORCED).
 #
 # Ground truth: pinned/vtable-slots.json classes.ClassInfoBase -- the
 # real dui70.dll ClassInfoBase primary vftable IS the IClassInfo
@@ -1025,8 +1025,8 @@ def _j1_write_json(args, verdict: str, *, judged: int, total: int, same: int,
 # the pre-R1 header (dtor first) fails the slot-order check; a header
 # with slot2/7 implemented (non-pure) fails the purecall check; moving
 # the dtor out of the protected tail breaks the dtor check.
-def _j1if_die(msg: str) -> int:
-    print(f"J1-IF: ERROR  {msg}", file=sys.stderr)
+def _class_info_die(msg: str) -> int:
+    print(f"ClassInfo: ERROR  {msg}", file=sys.stderr)
     return 2
 
 
@@ -1047,28 +1047,28 @@ def _if_decl_name(sig: str) -> str:
     return ids[-1] if ids else "?"
 
 
-def cmd_j1if(args: argparse.Namespace) -> int:
+def cmd_class_info(args: argparse.Namespace) -> int:
     slots_path: Path = args.slots
     if not slots_path.is_file():
-        return _j1if_die(f"slots table missing: {slots_path}")
+        return _class_info_die(f"slots table missing: {slots_path}")
     hdr_path: Path = args.include / "Interfaces.h"
     if not hdr_path.is_file():
-        return _j1if_die(f"Interfaces.h missing: {hdr_path}")
+        return _class_info_die(f"Interfaces.h missing: {hdr_path}")
 
     try:
         doc = json.loads(slots_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
-        return _j1if_die(f"slots table is not valid JSON: {exc}")
+        return _class_info_die(f"slots table is not valid JSON: {exc}")
     entry = (doc.get("classes") or {}).get("ClassInfoBase")
     if not isinstance(entry, dict) or not isinstance(entry.get("slots"), list):
-        return _j1if_die("slots table has no ClassInfoBase entry")
+        return _class_info_die("slots table has no ClassInfoBase entry")
 
     text = hdr_path.read_text(encoding="utf-8")
     m = re.search(
         r"struct\s+__declspec\(novtable\)\s+IClassInfo\s*\{(.*?)\n\s*\};",
         text, re.S)
     if not m:
-        return _j1if_die("Interfaces.h has no IClassInfo struct")
+        return _class_info_die("Interfaces.h has no IClassInfo struct")
     body = m.group(1)
 
     problems: list[str] = []
@@ -1097,7 +1097,7 @@ def cmd_j1if(args: argparse.Namespace) -> int:
         decls.append((fname, sig, g.group(2), g.group(3), int(g.group(4))))
 
     if not decls:
-        return _j1if_die("no slot-annotated pure virtuals found in IClassInfo")
+        return _class_info_die("no slot-annotated pure virtuals found in IClassInfo")
 
     table = entry["slots"]
 
@@ -1138,24 +1138,24 @@ def cmd_j1if(args: argparse.Namespace) -> int:
                             f"marker: {table[18]!r}")
 
     verdict = "PASS" if not problems else "FAIL"
-    print("J1-IF   IClassInfo interface contract "
+    print("ClassInfo   IClassInfo interface contract "
           f"(ClassInfoBase table, {len(table)} slots)")
     print(f"        business pure-virtuals annotated: {len(decls)}")
     for p in problems:
         print(f"        PROBLEM: {p}")
     if args.json_out:
         Path(args.json_out).write_text(
-            json.dumps({"gate": "J1-IF", "verdict": verdict,
+            json.dumps({"gate": "ClassInfo", "verdict": verdict,
                         "problems": problems, "slots": len(table),
                         "business_decls": len(decls)},
                        ensure_ascii=False, indent=1) + "\n",
             encoding="utf-8", newline="\n")
-    print(f"GATE J1-IF: {verdict}")
+    print(f"GATE ClassInfo: {verdict}")
     return 0 if verdict == "PASS" else 1
 
 
 def cmd_dynarray(args: argparse.Namespace) -> int:
-    """G-lite: machine-compare ChildrenView.h source constants against
+    """ChildrenLayout: machine-compare ChildrenView.h source constants against
     the tracked DynamicArray contract (pinned/dynarray-contracts.json).
 
     ChildrenView is HANDWRITTEN and stays that way (it encodes the
@@ -1179,16 +1179,16 @@ def cmd_dynarray(args: argparse.Namespace) -> int:
     contract_p: Path = args.contract
     hdr = inc / "ChildrenView.h"
     if not hdr.is_file():
-        fail("G-lite", f"{hdr}", "missing")
+        fail("ChildrenLayout", f"{hdr}", "missing")
         return 2
     if not contract_p.is_file():
-        fail("G-lite", f"{contract_p}", "missing",
+        fail("ChildrenLayout", f"{contract_p}", "missing",
              "regenerate with extract-dynarray-contracts.py")
         return 2
     try:
         doc = json.loads(contract_p.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError) as exc:
-        fail("G-lite", "dynarray-contracts.json parses", f"{exc}")
+        fail("ChildrenLayout", "dynarray-contracts.json parses", f"{exc}")
         return 2
     derived = doc.get("derived") or {}
     el = None
@@ -1197,7 +1197,7 @@ def cmd_dynarray(args: argparse.Namespace) -> int:
             el = entry
             break
     if el is None:
-        fail("G-lite",
+        fail("ChildrenLayout",
              "contract carries the DynamicArray<Element*,0> instance",
              "instance absent from derived set",
              "the extractor dropped it -- re-run with the pinned DLL "
@@ -1209,7 +1209,7 @@ def cmd_dynarray(args: argparse.Namespace) -> int:
     def const(name: str) -> str:
         m = re.search(rf"constexpr\s+unsigned\s+{name}\s*=\s*(0x[0-9A-Fa-f]+|\d+)u?", src)
         if not m:
-            fail("G-lite", f"ChildrenView.h declares {name}",
+            fail("ChildrenLayout", f"ChildrenView.h declares {name}",
                  "constant not found (source parse failed -- parser or "
                  "header shape drifted)")
             raise SystemExit(2)
@@ -1240,7 +1240,7 @@ def cmd_dynarray(args: argparse.Namespace) -> int:
     # header sizeof reference in the static_assert message
     m = re.search(r"sizeof\(DynamicArray<Element\*,0>\)\s*==\s*(\d+)", src)
     if not m:
-        fail("G-lite",
+        fail("ChildrenLayout",
              "ChildrenView.h static_assert cites the DynamicArray sizeof",
              "citation not found (source parse failed)")
         return 2
@@ -1248,7 +1248,7 @@ def cmd_dynarray(args: argparse.Namespace) -> int:
         checks.append(("static_assert cited sizeof", int(m.group(1)), size))
     m = re.search(r"inline capacity (\d+)", src)
     if not m:
-        fail("G-lite",
+        fail("ChildrenLayout",
              "ChildrenView.h static_assert cites the inline capacity",
              "citation not found (source parse failed)")
         return 2
@@ -1258,12 +1258,12 @@ def cmd_dynarray(args: argparse.Namespace) -> int:
     bad = [(n, a, b) for n, a, b in checks if a != b]
     if bad:
         detail = "; ".join(f"{n}: source={a} contract={b}" for n, a, b in bad)
-        fail("G-lite",
+        fail("ChildrenLayout",
              "ChildrenView.h constants match dynarray-contracts.json",
              "drift", detail)
         return 1
     n_all = len(derived)
-    ok("G-lite", f"ChildrenView.h constants match the tracked contract "
+    ok("ChildrenLayout", f"ChildrenView.h constants match the tracked contract "
                  f"(Element* instance: sizeof={size}, cap={cap}, "
                  f"stride={stride}; {n_all} instances tracked)")
     return 0
@@ -1306,7 +1306,7 @@ def main(argv: list[str] | None = None) -> int:
 
     da = sub.add_parser(
         "dynarray",
-        help="G-lite: ChildrenView.h constants vs pinned/dynarray-contracts.json")
+        help="ChildrenLayout: ChildrenView.h constants vs pinned/dynarray-contracts.json")
     da.add_argument("--include", type=Path, default=DEFAULT_OUT / "include")
     da.add_argument("--contract", type=Path,
                     default=DEFAULT_PINNED / "dynarray-contracts.json")
@@ -1314,7 +1314,7 @@ def main(argv: list[str] | None = None) -> int:
 
     ce = sub.add_parser(
         "capi-evidence",
-        help="G-capi: C API declarations vs same-RVA strong evidence "
+        help="CDeclarations: C API declarations vs same-RVA strong evidence "
              "(conflict-only FAIL; no-evidence stays UNKNOWN)")
     ce.add_argument("--include", type=Path, default=DEFAULT_OUT / "include")
     ce.add_argument("--exports", type=Path,
@@ -1322,31 +1322,31 @@ def main(argv: list[str] | None = None) -> int:
     ce.add_argument("--pinned", type=Path, default=DEFAULT_PINNED)
     ce.set_defaults(func=cmd_capi_evidence)
 
-    j1 = sub.add_parser(
-        "j1", help="vtable slot-order diagnostic (report-only, permanently)")
-    j1.add_argument("--slots", type=Path, default=DEFAULT_PINNED / "vtable-slots.json",
+    name_order = sub.add_parser(
+        "name_order", help="vtable slot-order diagnostic (report-only, permanently)")
+    name_order.add_argument("--slots", type=Path, default=DEFAULT_PINNED / "vtable-slots.json",
                     help="ground-truth table (pinned/vtable-slots.json)")
-    j1.add_argument("--symbols", type=Path, default=DEFAULT_PINNED / "symbols.json")
-    j1.add_argument("--include", type=Path, default=DEFAULT_OUT / "include")
-    j1.add_argument("--min-judged", type=int, default=103,
+    name_order.add_argument("--symbols", type=Path, default=DEFAULT_PINNED / "symbols.json")
+    name_order.add_argument("--include", type=Path, default=DEFAULT_OUT / "include")
+    name_order.add_argument("--min-judged", type=int, default=103,
                     help="coverage floor; a drop means the table shrank")
-    j1.add_argument("--max-report", type=int, default=25,
+    name_order.add_argument("--max-report", type=int, default=25,
                     help="cap on per-class divergence entries in the report")
-    j1.add_argument("--report-only", action="store_true",
+    name_order.add_argument("--report-only", action="store_true",
                     help="diagnostic mode: print REPORT-ONLY: <verdict> and "
                          "always exit 0 (the FAIL is recorded, never masked)")
-    j1.add_argument("--json-out", default=None,
+    name_order.add_argument("--json-out", default=None,
                     help="write the full report (funnel, ICF, divergences) as JSON")
-    j1.set_defaults(func=cmd_j1)
+    name_order.set_defaults(func=cmd_name_order)
 
-    j1if = sub.add_parser(
-        "j1-if", help="IClassInfo interface contract gate (single-point, enforced)")
-    j1if.add_argument("--slots", type=Path,
+    class_info = sub.add_parser(
+        "class-info", help="IClassInfo interface contract gate (single-point, enforced)")
+    class_info.add_argument("--slots", type=Path,
                       default=DEFAULT_PINNED / "vtable-slots.json",
                       help="ground-truth table (pinned/vtable-slots.json)")
-    j1if.add_argument("--include", type=Path, default=DEFAULT_OUT / "include")
-    j1if.add_argument("--json-out", default=None)
-    j1if.set_defaults(func=cmd_j1if)
+    class_info.add_argument("--include", type=Path, default=DEFAULT_OUT / "include")
+    class_info.add_argument("--json-out", default=None)
+    class_info.set_defaults(func=cmd_class_info)
 
     args = ap.parse_args(argv)
     return args.func(args)

@@ -25,7 +25,7 @@ static_assert(std::is_same_v<wchar_t, unsigned short>, "DirectUI requires /Zc:wc
 #include <windows.h>
 #include <commctrl.h>       // _TREEITEM, tagNMCUSTOMDRAWINFO, _PSP
 #include <commdlg.h>        // _PROPSHEETPAGEW
-// Option D quarantine (measured, .local/audit/uia-exp): the
+// SDK isolation: the
 // SDK UIA headers are NOT included here anymore. The only
 // references in this prelude are comment-level; the real
 // consumers include the SDK headers directly: the 13 pattern
@@ -150,7 +150,7 @@ namespace DirectUI
     };
 
     // IXBaby: the X-family content-host interface. Evidence
-    // (batch 1, triage r6-xbaby-primary-triage.md): the DLL
+    // (IXBaby primary table): the DLL
     // carries an unsuffixed ??_7XBaby@@6B@ vftable (13 slots,
     // 0x00115D08) stored at this+296 in the ctor -- the table
     // XBaby introduces for its LAST base subobject. TouchXBaby's

@@ -1,4 +1,4 @@
-# Builds and runs the W1 ChildrenView fixture -- a tracked test that PROVES which
+# Builds and runs the ChildrenView fixture -- a tracked test that PROVES which
 # dui70.dll it exercised, instead of implicitly depending on the OS copy.
 #
 # Why this script exists rather than reusing run.ps1:
@@ -8,19 +8,19 @@
 #   and not about whatever System32 happens to contain. Making that a separate
 #   script keeps the pin discipline out of the demo path.
 #
-# Pin discipline (see tests/w1-childrenview/README.md for the measured reasons):
+# Pin discipline (see tests/childrenview/README.md for the measured reasons):
 #   * A1  loaded module path == the expected pinned directory
 #   * A2  sha256 of the LOADED .text == the anchor derived from the manifest-verified
 #         DLL (never a re-read of the file: that would be a TOCTOU check)
 #   * A3  the module was not loaded from System32/SysWOW64
-#   The expected .text digest is DERIVED, not hardcoded: pe-digest.py asserts the
+#   The expected .text digest is DERIVED, not hardcoded: pe_digest.py asserts the
 #   source DLL's whole-file sha256 against pinned/manifest.json first, and refuses
 #   to emit an anchor whose .text is not rebase-invariant.
 #
 # Usage:
-#   pwsh -File gen_childrenview_probe.ps1                       # uses .local/build/repro
-#   pwsh -File gen_childrenview_probe.ps1 -PinnedDll <path>      # explicit pinned DLL
-#   pwsh -File gen_childrenview_probe.ps1 -RunNegative           # also run NEGCTL + NOPIN
+#   pwsh -File run.ps1                       # uses .local/build/repro
+#   pwsh -File run.ps1 -PinnedDll <path>      # explicit pinned DLL
+#   pwsh -File run.ps1 -RunNegative           # also run NEGCTL + NOPIN
 param(
     [string]$PinnedDll,
     [string]$Lib,
@@ -35,9 +35,9 @@ $py = (Get-Command python -ErrorAction SilentlyContinue |
        Select-Object -First 1).Source
 if (-not $py) { throw "python not found on PATH; pass it via PATH" }
 
-$testDir = Join-Path $repo 'tests\w1-childrenview'
+$testDir = Join-Path $repo 'tests\childrenview'
 $manifest = Join-Path $repo 'pinned\manifest.json'
-if (-not $WorkDir) { $WorkDir = Join-Path $repo '.local\build\w1-childrenview' }
+if (-not $WorkDir) { $WorkDir = Join-Path $repo '.local\build\childrenview' }
 if (-not $OutDir) { $OutDir = Join-Path $WorkDir 'x64' }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
@@ -105,14 +105,14 @@ $libDir = Split-Path -Parent $Lib
 #   A2 -> the bytes in that copy are the pinned ones
 #   A3 -> it did not come from System32
 # Passing the download dir here instead would make A1 fail by construction.
-$anchor = Join-Path $WorkDir 'w1-pin-anchor.h'
+$anchor = Join-Path $WorkDir 'pin_anchor.h'
 Write-Host '==> derive A2 anchor from the manifest-verified DLL' -ForegroundColor Cyan
-& $py (Join-Path $PSScriptRoot 'pe-digest.py') derive `
+& $py (Join-Path $PSScriptRoot 'pe_digest.py') derive `
     --dll $PinnedDll `
     --manifest $manifest `
     --out-header $anchor `
     --expect-dir $OutDir
-if ($LASTEXITCODE -ne 0) { throw "pe-digest.py derive failed: refusing to emit an anchor" }
+if ($LASTEXITCODE -ne 0) { throw "pe_digest.py derive failed: refusing to emit an anchor" }
 
 # --- build ------------------------------------------------------------------
 $env:PATH = "$vcBin;$sdkBin;$env:PATH"
@@ -122,8 +122,8 @@ $env:INCLUDE = "$vcruntimeInc;$includeDir;$sdkInc\ucrt;$sdkInc\shared;$sdkInc\um
 $env:LIB = "$(Join-Path $vsRoot 'lib\x64');$(Join-Path $sdkLib 'ucrt\x64');$(Join-Path $sdkLib 'um\x64')"
 
 Write-Host "==> build fixture against $Lib" -ForegroundColor Cyan
-$exe = Join-Path $OutDir 'w1-childrenview.exe'
-# /Zc:wchar_t- is the DirectUI consumer ABI mode (Option D): the SDK UIA
+$exe = Join-Path $OutDir 'childrenview.exe'
+# /Zc:wchar_t- is the DirectUI consumer ABI mode (SDK interface selection): the SDK UIA
 # interfaces pulled in via the generated headers declare wchar_t params;
 # under this flag they mangle PEBG/PEAPEAG == the pinned dui70.dll
 # exports. The default wchar_t mode diverges (PEB_W) and the
@@ -131,8 +131,8 @@ $exe = Join-Path $OutDir 'w1-childrenview.exe'
 $clArgs = @(
     '/nologo', '/W3', '/O2', '/EHsc', '/std:c++17', '/Zc:wchar_t-',
     "/I$includeDir", "/I$WorkDir",
-    "/Fo$OutDir\\", "/Fe:$exe", "/Fd$OutDir\w1-childrenview.pdb",
-    (Join-Path $testDir 'w1-childrenview-probe.cpp'),
+    "/Fo$OutDir\\", "/Fe:$exe", "/Fd$OutDir\childrenview.pdb",
+    (Join-Path $testDir 'childrenview.cpp'),
     $Lib, 'ole32.lib', 'bcrypt.lib',
     '/link', '/SUBSYSTEM:CONSOLE'
 )
@@ -208,4 +208,4 @@ try {
 }
 
 Write-Host ''
-Write-Host 'W1 ChildrenView fixture: PASS (pinned) + negative controls correctly failed' -ForegroundColor Green
+Write-Host 'ChildrenView fixture: PASS (pinned) + negative controls correctly failed' -ForegroundColor Green

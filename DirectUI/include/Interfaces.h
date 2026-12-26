@@ -175,9 +175,9 @@ namespace DirectUI
     // (vftable) for the base subobject that XProvider's ctor
     // initializes; with an implicit public ctor it emits
     // ??0IXProvider...QEAA as a COMDAT. Neither exists in the real DLL
-    // (A4 precision target). The protected ctor is DECLARED but NOT
+    // (symbol comparison). The protected ctor is DECLARED but NOT
     // DEFINED: the stub obj then carries only an UNDEF reference to it
-    // (never linked; A4 judges defined symbols only). 'struct' matches
+    // (never linked; only defined symbols are compared). 'struct' matches
     // the real mangling -- the DLL refers to IXProvider as PEAU
     // (struct), e.g. ?GetProvider@XElement@DirectUI@@QEAAPEAUIXProvider@2@XZ,
     // while IXProviderCP/IXElementCP mangle as PEAV (class) and stay 'class'.

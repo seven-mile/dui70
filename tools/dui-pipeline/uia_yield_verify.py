@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Option D yield verification matrix (R1/R2/R5 + N1-N4).
+"""SDK interface selection yield verification matrix (R1/R2/R5 + N1-N4).
 
 Runs against the CURRENT working tree's generated headers (DirectUI/include)
 and stub TUs (DirectUI/src). All checks are compile-time only; no dynamic

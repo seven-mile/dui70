@@ -1,16 +1,16 @@
-"""MI-specific A1 negative controls (paired tamper tests for the
+"""MI-specific SlotIdentity negative controls (paired tamper tests for the
 per-base vftable split in slot_abi_audit.py).
 
 Resolve the repository from this script so another checkout cannot affect the gate.
 
-Run standalone (python tools/dui-pipeline/a1_mi_controls.py) after
+Run standalone (python tests/abi/provider_controls.py) after
 changing the audit's probe logic: every control must print CAUGHT.
 Validated design (v4); see the v2/v3 learnings below for why the other
 mutation points are not load-bearing.
 
 v2/v3 learnings (recorded for the audit trail):
   * Mutating the generated pattern-IFACE decl order (mi-tables primary
-    slots 3+) is not load-bearing: under Option D the SDK
+    slots 3+) is not load-bearing: under SDK interface selection the SDK
     UIAutomationCore.h interface owns the name and the vtable order.
   * Mutating the concrete class's base-list order is not load-bearing:
     MSVC canonicalizes the primary subobject for this family (probe
@@ -46,7 +46,7 @@ import tempfile
 # exercise THIS tree's emitter/audit, not a stale external worktree
 REPO = pathlib.Path(__file__).resolve().parents[2]
 PY = sys.executable
-W = pathlib.Path(tempfile.mkdtemp(prefix="a1-mi-ctl4-"))
+W = pathlib.Path(tempfile.mkdtemp(prefix="provider-controls-"))
 
 
 def setup(mut_name: str) -> pathlib.Path:
@@ -74,7 +74,7 @@ def run_audit(mut: pathlib.Path, cls: str) -> dict:
     return json.loads((mut / "a1.json").read_text(encoding="utf-8"))
 
 
-print("MI A1 negative controls v4 (probe-fix cannot false-PASS):")
+print("MI SlotIdentity negative controls v4 (probe-fix cannot false-PASS):")
 
 # ---- MI-1: template Init removal (secondary table content) -----------
 mut = setup("ctl-mi1")

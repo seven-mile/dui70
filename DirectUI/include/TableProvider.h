@@ -2,7 +2,7 @@
 
 // DirectUI::TableProvider -- declarations derived from the real
 // dui70.dll export table + PDB publics.
-// W5 stage-2 MI emission: base-subobject vftables verified
+// Multiple inheritance: base-subobject vftables verified
 // against pinned mi-tables.json (schema 2).
 #pragma once
 

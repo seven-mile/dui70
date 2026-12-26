@@ -1,4 +1,4 @@
-"""W5 v2 full-repo slot-ABI audit (tracked tool).
+"""Vtable v2 full-repo slot-ABI audit (tracked tool).
 
 For every class with a contract table in pinned/vtable-slots.json and a
 generated header, compile a probe TU that forces the class's vftable to be
@@ -447,7 +447,7 @@ def main():
             continue
         txt = hp.read_text(encoding="utf-8")
         phs = [(int(m.group(3)), m.group(1)) for m in PHRE.finditer(txt)]
-        rej = "W5 CONTRACT: REJECTED" in txt or "L2 IClassInfo" in txt
+        rej = "Contract: REJECTED" in txt or "L2 IClassInfo" in txt
         if rej:
             rejected_classes += 1
             continue  # canonical-order classes are outside slot truth
@@ -720,7 +720,7 @@ def main():
             base = None
         if any(c == cls for c, _ in failed):
             continue
-        # Batch-1 (IXBaby alias, mirrors R6): when the class's own
+        # Batch-1 (IXBaby alias, mirrors VTableLayout): when the class's own
         # unsuffixed table was not produced (an introduced base view
         # carries those slots instead), alias the primary to the
         # base-suffixed table whose length equals the schema-1
@@ -821,7 +821,7 @@ def main():
         # Fold slots in the SECONDARY truth are lists (fold pairs).
 
         def _same_member_and_class_a1(s_obj: str, s_dll: str, cls: str) -> bool:
-            """Batch-1 (NEG-X3 hardening, mirrors R6): True when probe and
+            """Batch-1 (NEG-X3 hardening, mirrors VTableLayout): True when probe and
             DLL symbols denote the SAME member of the SAME class AND the
             same overload (signature part after the class qualifier
             matches; only the access/adjustor skin may differ: UEAA vs
@@ -971,7 +971,7 @@ def main():
                         continue
                     # fold pair in the secondary truth: any member
                     # accepted (member identity not provable).
-                    # Batch-1 (NEG-X3 hardening, mirrors R6): the
+                    # Batch-1 (NEG-X3 hardening, mirrors VTableLayout): the
                     # name-shape fallback must not pass a CROSS-CLASS
                     # same-name body (?X@OtherCls@ vs ?X@ThisCls@) --
                     # that would be a semantic false binding. The
@@ -1110,7 +1110,7 @@ def main():
         print(f"  FAIL {c}: {e}")
     if args.json_out:
         artifact = {
-            "gate": "A1 slot-ABI identity (full-mangled)",
+            "gate": "SlotIdentity slot-ABI identity (full-mangled)",
             "checked": checked,
             "failed": len(failed),
             "failed_detail": [{"class": c, "errors": e} for c, e in failed],

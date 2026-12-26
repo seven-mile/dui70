@@ -12,19 +12,19 @@
     toolchain, so the same logic is runnable by a human and by CI.
 
     Gates (see CI.md 7 and INTERFACE.md 6):
-      R1  both source_urls well-formed; downloads byte-identical to manifest
+      Sources  both source_urls well-formed; downloads byte-identical to manifest
           (sha256+size); PE-derived dll slot and RSDS-derived pdb slot both
           equal the slot stored in source_url.
-      R2  no PDB beside the DLL (it changes dumpbin's output); llvm-pdbutil
+      Exports  no PDB beside the DLL (it changes dumpbin's output); llvm-pdbutil
           produces publics; exports.json byte-identical; manifest
           sha256/size/arch/guid/age match.
-      R3  symbols.json byte-identical (11983 rows). No exemptions.
+      Symbols  symbols.json byte-identical (11983 rows). No exemptions.
 
     DLL and PDB are downloaded into SEPARATE directories on purpose -- see the
     trap documented in repro.py and CI.md 7.3.
 
 .PARAMETER Python
-    Python interpreter. Defaults to DSH_CI_PYTHON/PATH/well-known locations.
+    Python interpreter. Defaults to DUI_PIPELINE_PYTHON/PATH/well-known locations.
 
 .PARAMETER Dumpbin
     dumpbin.exe. Defaults to DUMPBIN/PATH/vswhere-discovered MSVC.
@@ -93,7 +93,7 @@ function Resolve-Python {
         if (-not (Test-Path $Python)) { throw "-Python '$Python' does not exist" }
         return (Resolve-Path $Python).Path
     }
-    foreach ($ev in @('DSH_CI_PYTHON', 'DUI_PIPELINE_PYTHON')) {
+    foreach ($ev in @('DUI_PIPELINE_PYTHON')) {
         $v = [Environment]::GetEnvironmentVariable($ev)
         if ($v -and (Test-Path $v)) { return (Resolve-Path $v).Path }
     }
@@ -129,7 +129,7 @@ function Resolve-Python {
     foreach ($c in $candidates) {
         if ($c -and (Test-Path $c)) { return $c }
     }
-    throw "Python interpreter not found. Pass -Python <path> or set DSH_CI_PYTHON."
+    throw "Python interpreter not found. Pass -Python <path> or set DUI_PIPELINE_PYTHON."
 }
 
 function Resolve-Dumpbin {
@@ -139,7 +139,7 @@ function Resolve-Dumpbin {
     }
     # extract.py honours the DUMPBIN environment variable first, so a resolved
     # path here is exported for the child process as well.
-    foreach ($ev in @('DUMPBIN', 'DSH_CI_DUMPBIN')) {
+    foreach ($ev in @('DUMPBIN', 'DUI_PIPELINE_DUMPBIN')) {
         $v = [Environment]::GetEnvironmentVariable($ev)
         if ($v -and (Test-Path $v)) { return (Resolve-Path $v).Path }
     }
@@ -220,5 +220,5 @@ if ($elapsed -gt $SecondsBudget) {
 }
 
 Write-Head 'SUMMARY'
-Write-Ok ("R1+R2+R3 PASS   ({0:N1}s of {1}s budget)" -f $elapsed, $SecondsBudget)
+Write-Ok ("Sources+Exports+Symbols PASS   ({0:N1}s of {1}s budget)" -f $elapsed, $SecondsBudget)
 exit 0

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""uia_order_verify.py -- R6: multi-vtable shape/slot checker.
+"""uia_order_verify.py -- VTableLayout: multi-vtable shape/slot checker.
 
 WHAT THIS GATES (stage2 order-contract track, Lead rulings e18ca202
 and 131ca2bb)
@@ -49,7 +49,7 @@ EVIDENCE GRADES (schema 3, stated not implied)
 USAGE
     python tools/dui-pipeline/uia_order_verify.py \
         --pinned pinned --include DirectUI/include \
-        --workdir <dir> [--json-out r6.json] [--dll <dui70.dll>] \
+        --workdir <dir> [--json-out layout.json] [--dll <dui70.dll>] \
         [--selftest]
 
     Exit codes: 0 PASS (all classes verified or UNKNOWN-reported,
@@ -58,7 +58,7 @@ USAGE
 """
 from __future__ import annotations
 
-from mi_schema import MI_R6_SCHEMA_OK
+from mi_schema import MI_LAYOUT_SCHEMA_OK
 
 import argparse
 import json
@@ -315,11 +315,11 @@ def _selftest(pinned: pathlib.Path, inc: pathlib.Path,
 
     T6 (manual-conflict refusal): tampering the manual RefcountBase
     length to deny a visible bound (2 to 1) must make the extractor
-    emit manual-conflict (not truncation), and R6 must REJECT the
+    emit manual-conflict (not truncation), and VTableLayout must REJECT the
     affected class.
 
     T7 (schema2 input refused): a mi-tables.json whose schema is
-    downgraded to 2 (R6 requires schema-3-only fields: identity,
+    downgraded to 2 (VTableLayout requires schema-3-only fields: identity,
     ctor_vftable_references, provenance honesty) must be REFUSED as
     a structural rc 2 -- never audited on narrowed inputs.
     """
@@ -563,7 +563,7 @@ def _selftest(pinned: pathlib.Path, inc: pathlib.Path,
 
     # ---- T4/T5: run the gate on ONE class and inspect the artifact --
     cls = "InvokeProvider"
-    art = root / "r6-one.json"
+    art = root / "layout-one.json"
     r = subprocess.run(
         [sys.executable, str(here / "uia_order_verify.py"),
          "--pinned", str(pinned), "--include", str(inc),
@@ -667,7 +667,7 @@ def _selftest(pinned: pathlib.Path, inc: pathlib.Path,
             print("selftest T6: FAIL (silent truncation)")
             ok = False
         else:
-            r6 = subprocess.run(
+            layout = subprocess.run(
                 [sys.executable,
                  str(here / "uia_order_verify.py"),
                  "--pinned", str(mut / "pinned"),
@@ -676,12 +676,12 @@ def _selftest(pinned: pathlib.Path, inc: pathlib.Path,
                  "--dll", str(dll), "--classes",
                  "InvokeProvider,ElementProvider"],
                 capture_output=True, text=True)
-            inv_ok = "manual-conflict" in (r6.stdout + r6.stderr)
-            if r6.returncode == 1 and inv_ok:
+            inv_ok = "manual-conflict" in (layout.stdout + layout.stderr)
+            if layout.returncode == 1 and inv_ok:
                 print("selftest T6: PASS (deny -> manual-conflict, "
-                      "visible slots kept, R6 REJECTs)")
+                      "visible slots kept, VTableLayout REJECTs)")
             else:
-                print("selftest T6: FAIL (R6 did not reject with "
+                print("selftest T6: FAIL (VTableLayout did not reject with "
                       "manual-conflict attribution)")
                 ok = False
 
@@ -704,7 +704,7 @@ def _selftest(pinned: pathlib.Path, inc: pathlib.Path,
          "--classes", "InvokeProvider"],
         capture_output=True, text=True)
     if r7.returncode == 2:
-        print("selftest T7: PASS (schema2 input refused rc 2 -- R6 "
+        print("selftest T7: PASS (schema2 input refused rc 2 -- VTableLayout "
               "keeps its stricter schema set)")
     else:
         print(f"selftest T7: FAIL (schema2 input rc={r7.returncode}, "
@@ -927,9 +927,9 @@ def main(argv: list[str] | None = None) -> int:
               "(run extract-mi-tables.py first)", file=sys.stderr)
         return 2
     mi_doc = json.loads(mi_path.read_text(encoding="utf-8"))
-    if mi_doc.get("schema") not in MI_R6_SCHEMA_OK:
+    if mi_doc.get("schema") not in MI_LAYOUT_SCHEMA_OK:
         print(f"uia_order_verify: ERROR mi-tables schema "
-              f"{mi_doc.get('schema')} not in {MI_R6_SCHEMA_OK} "
+              f"{mi_doc.get('schema')} not in {MI_LAYOUT_SCHEMA_OK} "
               f"(the shape/slot checker "
               "consumes schema 3: ctor_vftable_references + identity "
               "fields + fail-closed manual conflicts)", file=sys.stderr)
@@ -1013,12 +1013,12 @@ def main(argv: list[str] | None = None) -> int:
         #      __Probe name; the subclass adds NO slots (its dtor
         #      overrides the base vdtor slot), so slot-for-slot
         #      comparison against the class's DLL tables remains
-        #      valid (A1 semantics).
-        cpp_d = work / f"r6d_{cls}.cpp"
+        #      valid (SlotIdentity semantics).
+        cpp_d = work / f"layoutd_{cls}.cpp"
         cpp_d.write_text(
             f'#include "{cls}.h"\nnamespace DirectUI {{\n'
             f"    {cls}::~{cls}(void) {{}}\n}}\n", encoding="utf-8")
-        obj = work / f"r6_{cls}.obj"
+        obj = work / f"layout_{cls}.obj"
         r = subprocess.run(
             [CL, "/nologo", "/std:c++20", "/EHsc", "/Od",
              "/Zc:wchar_t-", "/c",
@@ -1028,7 +1028,7 @@ def main(argv: list[str] | None = None) -> int:
         used_tu = "dtor"
         if r.returncode != 0:
             phs = _harvest_placeholder_pures(txt, inc)
-            cpp = work / f"r6_{cls}.cpp"
+            cpp = work / f"layout_{cls}.cpp"
             lines = [f'#include "{cls}.h"', "namespace DirectUI {"]
             lines.append(f"    struct __Probe{cls} : {cls} {{")
             for _, pn in phs:
@@ -1135,7 +1135,7 @@ def main(argv: list[str] | None = None) -> int:
                          for k in tables_expected}
         if used_tu == "dtor" and not expected_keys <= set(probe_tables):
             phs = _harvest_placeholder_pures(txt, inc)
-            cpp = work / f"r6_{cls}.cpp"
+            cpp = work / f"layout_{cls}.cpp"
             lines = [f'#include "{cls}.h"', "namespace DirectUI {"]
             lines.append(f"    struct __Probe{cls} : {cls} {{")
             for _, pn in phs:
@@ -1148,7 +1148,7 @@ def main(argv: list[str] | None = None) -> int:
             lines.append(f"    __Probe{cls} __g_probe_{cls};")
             lines.append("}")
             cpp.write_text("\n".join(lines), encoding="utf-8")
-            obj2 = work / f"r6s_{cls}.obj"
+            obj2 = work / f"layouts_{cls}.obj"
             rs = subprocess.run(
                 [CL, "/nologo", "/std:c++20", "/EHsc", "/Od",
                  "/Zc:wchar_t-", "/c",
@@ -1445,7 +1445,7 @@ def main(argv: list[str] | None = None) -> int:
                 for t_ in r["tables"].values())
     tot_f = sum(len(t_["fail_slots"]) for r in audited.values()
                 for t_ in r["tables"].values())
-    print(f"R6 uia-order-verify: audited {len(audited)} classes -- "
+    print(f"VTableLayout uia-order-verify: audited {len(audited)} classes -- "
           f"{n_ver} VERIFIED (clean), "
           f"{n_unk} VERIFIED-UNKNOWN-SLOTS, "
           f"{n_rej} REJECTED"
@@ -1554,7 +1554,7 @@ def main(argv: list[str] | None = None) -> int:
             "coverage_claim": cov_claim,
         }
         pathlib.Path(args.json_out).write_text(
-            json.dumps({"gate": "R6 multi-vtable shape/slot checker",
+            json.dumps({"gate": "VTableLayout multi-vtable shape/slot checker",
                         "mandatory": MANDATORY,
                         "mandatory_missing": mandatory_missing,
                         "coverage": cov,

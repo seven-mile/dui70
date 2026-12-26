@@ -9,7 +9,7 @@
 
 #include "dui_abi_types.h"
 
-// Mode semantics (Option D):
+// Mode semantics (SDK interface selection):
 //   default (provider-only / SDK-first alike): this header
 //     includes the SDK UIAutomationCore.h and the SDK MIDL
 //     interface of this name is THE base in the TU; the
@@ -28,7 +28,7 @@
 #error "DUI_ABI_PROVIDER_ABI_REQUIRED: pattern interface headers are SDK-coupled by signature; a provider-ABI-required TU must not include this header (the SDK UIAutomationCore.h interfaces are mandatory here)"
 #endif
 
-// Option D: this interface's methods use SDK UIA types
+// SDK interface selection: this interface's methods use SDK UIA types
 // (IRawElementProviderSimple*, ScrollAmount, ...). The SDK
 // header is therefore pulled HERE, before the yield check --
 // the SDK MIDL interface is the base in every TU.

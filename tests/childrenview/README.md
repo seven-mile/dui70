@@ -1,16 +1,16 @@
-# W1 ChildrenView fixture
+# ChildrenView fixture
 
 A tracked, CI-managed test for `DirectUI/include/ChildrenView.h` — the read-only
 view over `DynamicArray<Element*, 0>` — that **also proves which `dui70.dll` it
 actually exercised**.
 
 ```
-tests/w1-childrenview/
-    w1-childrenview-probe.cpp        # the fixture
+tests/childrenview/
+    childrenview.cpp        # the fixture
     README.md                        # this file
 tools/dui-pipeline/
-    gen_childrenview_probe.ps1       # build + stage pinned DLL + run (+ negatives)
-    pe-digest.py                     # derives the A2 pin anchor from the DLL
+    run.ps1       # build + stage pinned DLL + run (+ negatives)
+    pe_digest.py                     # derives the A2 pin anchor from the DLL
 ```
 
 Run it:
@@ -18,7 +18,7 @@ Run it:
 ```powershell
 # requires the repro stage to have downloaded the pinned DLL first:
 pwsh -File tools/dui-pipeline/repro.ps1
-pwsh -File tools/dui-pipeline/gen_childrenview_probe.ps1 -RunNegative
+pwsh -File tests/childrenview/run.ps1 -RunNegative
 ```
 
 ---
@@ -76,7 +76,7 @@ That check is **unsatisfiable by any implementation**. Measured on the pinned DL
 `.text` is a sound anchor for measured reasons:
 
 * **rebase-invariant** — of the 11619 relocation entries, **none** target `.text`
-  (`pe-digest.py` re-checks this and *refuses to emit an anchor* if any do);
+  (`pe_digest.py` re-checks this and *refuses to emit an anchor* if any do);
 * the loader never writes to it;
 * it **differs** between the pinned DLL and System32, so it *discriminates*:
 
@@ -86,7 +86,7 @@ That check is **unsatisfiable by any implementation**. Measured on the pinned DL
   ```
 
 The expected value is **derived, never hardcoded**:
-`pe-digest.py derive` first asserts the source DLL's whole-file sha256 equals
+`pe_digest.py derive` first asserts the source DLL's whole-file sha256 equals
 `pinned/manifest.json`, then emits the anchor. So the anchor cannot be hand-edited
 into blessing the wrong file without also failing the manifest assertion.
 
@@ -99,7 +99,7 @@ bounded by that image's own section header.
 
 ## 3. Why app-local staging pins the DLL
 
-`gen_childrenview_probe.ps1` copies the pinned DLL **next to the exe**. The loader
+`run.ps1` copies the pinned DLL **next to the exe**. The loader
 searches the application directory before `System32`, and `dui70.dll` is **not** a
 `KnownDLL` (verified: 37 `KnownDLLs` entries, none of them `dui70`), so the local
 copy wins.

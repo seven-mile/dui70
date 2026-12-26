@@ -14,7 +14,7 @@ SCHEMA 4 ADDS (over schema 3)
       semantics; [] where slots is []). This is the owner-contract
       evidence: slot ownership is decided from the mangled class
       component, which unqualified names cannot carry. Consumers
-      must treat mangles as DERIVED evidence (re-proven by R3''),
+      must treat mangles as DERIVED evidence (re-proven by BaseTables),
       exactly like slots.
 
 SCHEMA 3 ADDS (over schema 2)
@@ -40,7 +40,7 @@ TWO-SECTION SCHEMA (deliberate; see "length provenance")
     }
 
     The `derived` section is a function of the DLL bytes, symbols.json
-    AND the manual-length input; repro.py gate R3'' proves CONDITIONAL
+    AND the manual-length input; repro.py gate BaseTables proves CONDITIONAL
     re-derivability: given the same committed manual input, the derived
     section re-derives byte-identically. That is NOT an independent
     proof of the manual values themselves -- the manual section is
@@ -117,7 +117,7 @@ USAGE
     --lengths (optional) points at the MANUAL interface-length JSON.
     The manual file is the human-ABI-input source of truth; it is
     copied verbatim into the output's "manual" section so G1 (which
-    locks pinned/) covers it, while R3'' re-derives and compares ONLY
+    locks pinned/) covers it, while BaseTables re-derives and compares ONLY
     the "derived" section.
 
     Exit codes: 0 ok; 2 input/structural error.

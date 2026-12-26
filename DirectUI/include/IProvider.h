@@ -13,7 +13,7 @@ namespace DirectUI
     {
     public:
     public:
-        // W5 stage-2 schema-2: the real single
+        // Vtable layout schema-2: the real single
         // interface method (pinned mi-tables.json:
         // IProvider secondary length 1, manual input).
         // Return type: the fn-pointer shape comes from the

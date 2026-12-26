@@ -8,56 +8,22 @@
     executable gate. Consumer only: this script NEVER edits pinned/ or
     DirectUI/, and never touches the pipeline's core logic.
 
-    Gates, run in order, first failure stops:
-      G1  input integrity   pinned/ matches tools/dui-pipeline/pinned.sha256
-      G2  golden regen      regen.py is byte-stable: git diff --exit-code
-      G3  structure         classes.json class count == generated tree
-      G4  ABI fidelity      modname N/N + extern-C N/N (compile-derived)
-      G4-Y Option D yield   R1 symbol-exactness + R2 slot order + R5
-                            compile matrix + N1-N4 tamper controls
-      G5  headers           random sample syntax-checked with cl /Zs
-      J1  vtable slots      report-only FOREVER (lead ruling): the
-                            first-occurrence name heuristic is
-                            diagnostic only; verdict recorded, exit 0
-      R6  vtable shape/slot enforced: multi-vtable shape/slot checker
-                            (enforced T1-T10 selftest first); rc0 PASS /
-                            rc1 divergence = HARD FAIL / rc2 tooling =
-                            fatal; fail-closed on missing schema input,
-                            manual-conflict tables, missing mandatory-17
-                            coverage, and audited-subset shrink (floor
-                            33, PARTIAL 33/324 by design)
-      A1  slot-ABI identity enforced: input preflight (missing pinned/
-                            DLL or sha mismatch -> rc2) then full audit;
-                            rc0 PASS / rc1 divergence = HARD FAIL / rc2
-                            tooling = fatal; fold-UNKNOWN (657) is
-                            counted honest debt, never a failure
-      LIC manual-length ctl enforced negative controls: A loosen =
-                            ignored-redundant recorded, B deny =
-                            manual-conflict refused; rc2 NOT EXECUTED
-                            = tooling error
-
-    Exit code 0 = all green. Non-zero = the first failing gate; the message
-    names the gate, what was expected, and what was actually observed.
-    (J1 is diagnostic: it records its verdict into the log and a JSON
-    artifact without failing the run. Its disagreement count is derived from
-    the tree at run time (never hard-coded here -- the number moves as the
-    emitter improves). The heuristic compares FIRST-OCCURRENCE names, so ICF
-    folds it cannot resolve show up as differences even when the emitted
-    order is the DLL-proven one; identity is established by A1/R6, not J1.
-    The printed verdict is "REPORT-ONLY: FAIL", never a masked PASS.)
+    See CI.md for the coverage and prerequisites of each check.
+    Vtable identity and layout are enforced on the audited subset.
+    The name-order heuristic reports discrepancies separately.
 
 .PARAMETER SkipHeaderCheck
-    Skip G5 (useful on a machine without MSVC; G4 still needs it).
+    Skip Headers (useful on a machine without MSVC; Symbols still needs it).
 
-.PARAMETER SkipJ1
-    Skip J1 (the report-only vtable slot-order gate).
+.PARAMETER SkipVtableChecks
+    Skip the vtable diagnostics, interface checks and slot audits.
 
 .PARAMETER GoldenOnly
-    Run G1+G2 only -- the fast (<20s) subset that needs neither MSVC nor a
+    Run Inputs+Regeneration only -- the fast (<20s) subset that needs neither MSVC nor a
     compiler. This is what the ubuntu GitHub job can run.
 
 .PARAMETER AllowDirty
-    Skip G2's "tree must be clean" precheck. regen.py rewrites the files it
+    Skip Regeneration's "tree must be clean" precheck. regen.py rewrites the files it
     generates, so running the gates on a tree with uncommitted edits would
     silently destroy them; the precheck refuses by default. Set this only when
     you accept that (e.g. to inspect the golden diff of a generator change).
@@ -83,7 +49,7 @@ param(
     [string]$SdkVersion,
     [switch]$SkipHeaderCheck,
     [switch]$SkipAbiCheck,
-    [switch]$SkipJ1,
+    [switch]$SkipVtableChecks,
     [switch]$GoldenOnly,
     [switch]$AllowDirty,
     [switch]$SelfTest,
@@ -199,7 +165,7 @@ function Resolve-Python {
         return $Python
     }
     # explicit env override beats PATH
-    foreach ($ev in @('DSH_CI_PYTHON', 'DUI_PIPELINE_PYTHON', 'PYTHON')) {
+    foreach ($ev in @('DUI_PIPELINE_PYTHON', 'PYTHON')) {
         $v = [Environment]::GetEnvironmentVariable($ev)
         if ($v -and (Test-Path $v)) { return $v }
     }
@@ -240,7 +206,7 @@ function Resolve-Python {
     foreach ($c in $candidates) {
         if ($c -and (Test-Path $c)) { return $c }
     }
-    throw "Python interpreter not found. Pass -Python <path> or set DSH_CI_PYTHON."
+    throw "Python interpreter not found. Pass -Python <path> or set DUI_PIPELINE_PYTHON."
 }
 
 function Resolve-VcRoot {
@@ -255,7 +221,7 @@ function Resolve-VcRoot {
         return $explicit
     }
     # env override: a VS developer prompt sets VCToolsInstallDir
-    foreach ($ev in @('DSH_CI_VCROOT', 'DUI_PIPELINE_VCROOT')) {
+    foreach ($ev in @('DUI_PIPELINE_VCROOT')) {
         $v = [Environment]::GetEnvironmentVariable($ev)
         if ($v -and (Test-Path (Join-Path $v 'bin\Hostx64\x64\cl.exe'))) { return $v }
     }
@@ -303,7 +269,7 @@ function Resolve-VcRoot {
             }
         }
     }
-    throw "MSVC (x64) not found. Pass -VcRoot <...\VC\Tools\MSVC\<ver>> or set DSH_CI_VCROOT."
+    throw "MSVC (x64) not found. Pass -VcRoot <...\VC\Tools\MSVC\<ver>> or set DUI_PIPELINE_VCROOT."
 }
 
 function Resolve-SdkVersion {
@@ -315,7 +281,7 @@ function Resolve-SdkVersion {
         }
         return $SdkVersion
     }
-    foreach ($ev in @('DSH_CI_SDKVERSION', 'DUI_PIPELINE_SDKVERSION')) {
+    foreach ($ev in @('DUI_PIPELINE_SDKVERSION')) {
         $v = [Environment]::GetEnvironmentVariable($ev)
         if ($v -and ($p = Join-Base $sdkRoot $v) -and (Test-Path $p)) {
             return $v
@@ -334,7 +300,7 @@ function Resolve-SdkVersion {
             Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
         if ($cand) { return $cand.Name }
     }
-    throw "Windows SDK not found. Pass -SdkVersion <10.0.xxxxx.0> or set DSH_CI_SDKVERSION."
+    throw "Windows SDK not found. Pass -SdkVersion <10.0.xxxxx.0> or set DUI_PIPELINE_SDKVERSION."
 }
 
 # ------------------------------------------------------------------ run helper
@@ -368,7 +334,7 @@ $py = Resolve-Python
 Write-Info "python : $py"
 $env:PYTHONUTF8 = '1'   # generated trees are UTF-8; keep stdout/io deterministic
 
-# G2 is git-based, so fail fast with a clear message rather than letting a
+# Regeneration is git-based, so fail fast with a clear message rather than letting a
 # missing git surface as a confusing "clean tree" or empty diff.
 #
 # `Get-Command git -CommandType Application` can return SEVERAL matches -- on the
@@ -382,13 +348,13 @@ $gitCmd = @(Get-Command git -CommandType Application -ErrorAction SilentlyContin
     Select-Object -First 1
 if (-not $gitCmd -or -not $gitCmd.Source -or -not (Test-Path -LiteralPath $gitCmd.Source)) {
     [Console]::Error.WriteLine('GATE G0: FAIL  expected=git on PATH  actual=git not found')
-    Write-Bad 'git is required by G2 (golden diff) but was not found on PATH'
+    Write-Bad 'git is required by Regeneration (golden diff) but was not found on PATH'
     exit 2
 }
 $script:Git = $gitCmd.Source
 Write-Info "git    : $script:Git"
 
-$needMsvc = -not $GoldenOnly -and (-not $SkipAbiCheck -or -not $SkipHeaderCheck -or -not $SkipJ1)
+$needMsvc = -not $GoldenOnly -and (-not $SkipAbiCheck -or -not $SkipHeaderCheck -or -not $SkipVtableChecks)
 # NOTE: PowerShell variable names are case-INSENSITIVE, so a local here must not
 # be named $vcToolsRoot/$sdkversion etc. -- that would silently clobber the
 # corresponding -VcRoot/-SdkVersion parameter and make explicit overrides be
@@ -405,13 +371,13 @@ if ($needMsvc) {
 }
 if (-not (Test-Path $WorkDir)) { $null = New-Item -ItemType Directory -Force -Path $WorkDir }
 
-# ---------------------------------------------------------------- G1 integrity
-Write-Head 'G1  input integrity (pinned/ sha256)'
+# ---------------------------------------------------------------- Inputs integrity
+Write-Head 'Inputs  input integrity (pinned/ sha256)'
 $t0 = Get-Date
 $r = Invoke-Tool $py @($script:Checks, 'hash') -Echo
 $dt = ((Get-Date) - $t0).TotalSeconds
 if ($r.Rc -ne 0) {
-    Fail-Gate 'G1' 'input integrity' `
+    Fail-Gate 'Inputs' 'input integrity' `
         'every pinned/ file matches tools/dui-pipeline/pinned.sha256' `
         "hash mismatch or manifest unreadable (rc=$($r.Rc))" `
         @('', 'pinned/ is the frozen contract input. If the change was intentional,',
@@ -420,10 +386,10 @@ if ($r.Rc -ne 0) {
 }
 Write-Ok 'pinned/ matches the sha256 manifest (LF-canonical, checkout-independent)'
 $env:DUI_G1_DONE = '1'
-Add-Gate 'G1' 'input integrity' 'PASS' $dt
+Add-Gate 'Inputs' 'input integrity' 'PASS' $dt
 
-# ------------------------------------------------------------------- G2 golden
-Write-Head 'G2  golden regen (pinned/ -> DirectUI/ must be byte-stable)'
+# ------------------------------------------------------------------- Regeneration golden
+Write-Head 'Regeneration  golden regen (pinned/ -> DirectUI/ must be byte-stable)'
 $t0 = Get-Date
 
 # Record the pre-regen dirty state.
@@ -437,7 +403,7 @@ $t0 = Get-Date
 $preStatus = @(& $script:Git -C $script:Repo status --porcelain -- DirectUI pinned)
 if ($preStatus.Count -gt 0 -and -not $AllowDirty) {
     $dt = ((Get-Date) - $t0).TotalSeconds
-    Fail-Gate 'G2' 'golden regen' `
+    Fail-Gate 'Regeneration' 'golden regen' `
         'a clean DirectUI/ + pinned/ working tree before regenerating' `
         "$($preStatus.Count) path(s) already modified/untracked" `
         (@('', 'regen.py rewrites each file it generates: an uncommitted hand-edit',
@@ -451,7 +417,7 @@ $r = Invoke-Tool $py @((Join-Path $PSScriptRoot 'regen.py'))
 if ($r.Rc -ne 0) {
     $dt = ((Get-Date) - $t0).TotalSeconds
     $tail = ($r.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 12)
-    Fail-Gate 'G2' 'golden regen' 'regen.py exits 0' "rc=$($r.Rc)" $tail $dt
+    Fail-Gate 'Regeneration' 'golden regen' 'regen.py exits 0' "rc=$($r.Rc)" $tail $dt
 }
 
 # Two complementary checks, neither of which mutates the index:
@@ -473,46 +439,46 @@ if ($diffRc -ne 0 -or $untracked.Count -gt 0) {
         $detail += ($untracked | Select-Object -First 10 | ForEach-Object { "    $_" })
     }
     if ($nFiles -gt 0) { $detail += @('', 'Diff:') + $lines }
-    Fail-Gate 'G2' 'golden regen' `
+    Fail-Gate 'Regeneration' 'golden regen' `
         'git diff --exit-code DirectUI/ pinned/ empty AND no new untracked files' `
         "$nFiles modified + $($untracked.Count) untracked file(s) differ from golden" `
         $detail $dt
 }
 Write-Ok 'regen.py reproduced the committed tree byte-for-byte (git diff empty)'
-Add-Gate 'G2' 'golden regen' 'PASS' $dt
+Add-Gate 'Regeneration' 'golden regen' 'PASS' $dt
 
 if ($GoldenOnly) {
-    Write-Info '(-GoldenOnly: skipping G3/G4/G5)'
+    Write-Info '(-GoldenOnly: skipping Structure/Symbols/Headers)'
     Finish 0
 }
 
-# ---------------------------------------------------------------- G3 structure
-Write-Head 'G3  structural assertions (classes.json vs generated tree)'
+# ---------------------------------------------------------------- Structure structure
+Write-Head 'Structure  structural assertions (classes.json vs generated tree)'
 $t0 = Get-Date
 $r = Invoke-Tool $py @($script:Checks, 'struct') -Echo
 $dt = ((Get-Date) - $t0).TotalSeconds
 if ($r.Rc -ne 0) {
     $tail = ($r.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 14)
-    Fail-Gate 'G3' 'structure' `
+    Fail-Gate 'Structure' 'structure' `
         'class count == classes.json (read from file, never hardcoded)' `
         "structural mismatch (rc=$($r.Rc))" $tail $dt
 }
 Write-Ok 'class count and per-class artefacts agree with classes.json'
-Add-Gate 'G3' 'structure' 'PASS' $dt
+Add-Gate 'Structure' 'structure' 'PASS' $dt
 
-# ------------------------------------------------------------- G4 ABI fidelity
+# ------------------------------------------------------------- Symbols ABI fidelity
 if ($SkipAbiCheck) {
-    Write-Head 'G4  ABI fidelity (skipped: -SkipAbiCheck)'
-    Add-Gate 'G4' 'ABI fidelity' 'SKIP' 0 'via -SkipAbiCheck'
+    Write-Head 'Symbols  ABI fidelity (skipped: -SkipAbiCheck)'
+    Add-Gate 'Symbols' 'ABI fidelity' 'SKIP' 0 'via -SkipAbiCheck'
 } else {
-    Write-Head 'G4  ABI fidelity (modname + extern-C, compile-derived)'
+    Write-Head 'Symbols  ABI fidelity (modname + extern-C, compile-derived)'
     $t0 = Get-Date
 
     # Derive the expected totals from pinned data (never hardcoded).
     $rt = Invoke-Tool $py @($script:Checks, 'totals', '--json')
     if ($rt.Rc -ne 0) {
         $dt = ((Get-Date) - $t0).TotalSeconds
-        Fail-Gate 'G4' 'ABI fidelity' 'pinned totals derivable' `
+        Fail-Gate 'Symbols' 'ABI fidelity' 'pinned totals derivable' `
             "ci_checks.py totals failed (rc=$($rt.Rc))" @($rt.Out) $dt
     }
     $tot = $rt.Out | ConvertFrom-Json
@@ -536,12 +502,12 @@ if ($SkipAbiCheck) {
     $tail = @($out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
 
     if ($r.Rc -ne 0) {
-        Fail-Gate 'G4' 'ABI fidelity' `
+        Fail-Gate 'Symbols' 'ABI fidelity' `
             "verify_codegen rc=0 (modname $($tot.modname_total)/$($tot.modname_total), extern-C $($tot.capi_total)/$($tot.capi_total))" `
             "verify_codegen rc=$($r.Rc) -- see $report" $tail $dt
     }
     if (-not $m.Success) {
-        Fail-Gate 'G4' 'ABI fidelity' `
+        Fail-Gate 'Symbols' 'ABI fidelity' `
             'a "TOTAL real-export match: N/N" line' 'not found in verify_codegen output' `
             ($tail + @('', "full report: $report")) $dt
     }
@@ -549,7 +515,7 @@ if ($SkipAbiCheck) {
     $gotTotal = [int]$m.Groups[2].Value
     $expTotal = [int]$tot.modname_total
     if ($gotMatch -ne $gotTotal -or $gotTotal -ne $expTotal) {
-        Fail-Gate 'G4' 'ABI fidelity' `
+        Fail-Gate 'Symbols' 'ABI fidelity' `
             "modname $expTotal/$expTotal (derived from pinned/classes.json)" `
             "verify_codegen reported $gotMatch/$gotTotal" `
             ($tail + @('', "full report: $report")) $dt
@@ -558,22 +524,22 @@ if ($SkipAbiCheck) {
 
     $expCapi = [int]$tot.capi_total
     if (-not $capi.Success) {
-        Fail-Gate 'G4' 'ABI fidelity' `
+        Fail-Gate 'Symbols' 'ABI fidelity' `
             "extern-C purity OK with all $expCapi plain-name exports defined" `
             'extern-C check line not found' ($tail + @('', "full report: $report")) $dt
     }
     $gotCapi = [int]$capi.Groups[1].Value
     if ($gotCapi -ne $expCapi) {
-        Fail-Gate 'G4' 'ABI fidelity' `
+        Fail-Gate 'Symbols' 'ABI fidelity' `
             "extern-C $expCapi/$expCapi (public declarations in c_api.py)" `
             "verify_codegen reported $gotCapi/$gotCapi" `
             ($tail + @('', "full report: $report")) $dt
     }
     Write-Ok "extern-C fidelity $gotCapi/$gotCapi (plain-name exports, undecorated)"
-    Add-Gate 'G4' 'ABI fidelity' 'PASS' $dt `
+    Add-Gate 'Symbols' 'ABI fidelity' 'PASS' $dt `
         "modname $gotMatch/$gotTotal, extern-C $gotCapi/$gotCapi"
 
-    # ---- G4-Y: Option D yield verification (R1/R2/R5 + N1-N4) ----
+    # ---- ProviderABI: SDK interface selection yield verification (R1/R2/R5 + N1-N4) ----
     # uia_yield_verify.py compiles the CApi shape + 13 provider stubs +
     # ElementProvider/Schema/ElementProxy under /Zc:wchar_t-, proves
     # every stub symbol exact-matches pinned exports (R1), checks all
@@ -586,20 +552,20 @@ if ($SkipAbiCheck) {
     $dty = ((Get-Date) - $t0y).TotalSeconds
     if ($rY.Rc -ne 0) {
         $tailY = @($rY.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 24)
-        Fail-Gate 'G4-Y' 'Option D yield verification' `
+        Fail-Gate 'ProviderABI' 'SDK interface selection yield verification' `
             'R1 symbol-exactness + R2 slot order + R5 compile matrix + N1-N4 tamper controls all green' `
             "uia_yield_verify rc=$($rY.Rc)" $tailY $dty
     }
-    Write-Ok 'Option D yield: R1 13/13 symbol-exact, R2 13/13 fold-tolerant, R5 full matrix, N1-N4 fail as designed'
-    Add-Gate 'G4-Y' 'Option D yield verification' 'PASS' $dty
+    Write-Ok 'SDK interface selection yield: R1 13/13 symbol-exact, R2 13/13 fold-tolerant, R5 full matrix, N1-N4 fail as designed'
+    Add-Gate 'ProviderABI' 'SDK interface selection yield verification' 'PASS' $dty
 }
 
-# ------------------------------------------------------------------- G5 headers
+# ------------------------------------------------------------------- Headers headers
 if ($SkipHeaderCheck) {
-    Write-Head 'G5  header compile (skipped: -SkipHeaderCheck)'
-    Add-Gate 'G5' 'headers' 'SKIP' 0 'via -SkipHeaderCheck'
+    Write-Head 'Headers  header compile (skipped: -SkipHeaderCheck)'
+    Add-Gate 'Headers' 'headers' 'SKIP' 0 'via -SkipHeaderCheck'
 } else {
-    Write-Head "G5  header compile (sample of $HeaderSample, cl /Zs)"
+    Write-Head "Headers  header compile (sample of $HeaderSample, cl /Zs)"
     $t0 = Get-Date
     $vcInc  = Join-Path $vcToolsRoot 'include'
     $sdkInc = Join-Base ${env:ProgramFiles(x86)} "Windows Kits/10/Include/$sdkVer"
@@ -611,125 +577,116 @@ if ($SkipHeaderCheck) {
     $dt = ((Get-Date) - $t0).TotalSeconds
     if ($r.Rc -ne 0) {
         $tail = ($r.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
-        Fail-Gate 'G5' 'headers' `
+        Fail-Gate 'Headers' 'headers' `
             "all $HeaderSample sampled headers parse with cl /Zs" `
             "compile error(s) (rc=$($r.Rc))" $tail $dt
     }
     Write-Ok 'sampled headers compile (syntax-only)'
-    Add-Gate 'G5' 'headers' 'PASS' $dt
+    Add-Gate 'Headers' 'headers' 'PASS' $dt
 }
 
-# --------------------------------------------------------------------- J1 vtable
+# --------------------------------------------------------------------- NameOrder vtable
 # Report-only diagnostic mode: the vtable slot-order gate records its verdict
 # into the CI log and a JSON artifact, but exits 0. Its disagreement count is
 # tree-derived at run time and is deliberately NOT restated as a literal here
 # (it moves whenever the emitter improves; a stale constant would be a lie).
 # The verdict is printed as "REPORT-ONLY: FAIL" and never masked as PASS.
-# Note: J1's "real" order uses FIRST OCCURRENCE of a name in
+# Note: NameOrder's "real" order uses FIRST OCCURRENCE of a name in
 # the contract table, which is a heuristic -- when a name appears both in an
 # early inherited fold and as a later own singleton (e.g. PostCreate in
 # fold@7/27 + singleton@59; OnMessage/OnNotify in fold@2 + slots 46/47), the
 # first-occurrence order can disagree with the DLL-proven header order. The
 # full-mangled identity gate (object probe vs pinned DLL deref) is the
-# authority for those cases; J1 remains report-only. Switching to enforced
+# authority for those cases; NameOrder remains report-only. Switching to enforced
 # mode is a separate, deliberate decision after the ordering fix.
-if ($SkipJ1) {
-    Write-Head 'J1  vtable slot-order (skipped: -SkipJ1)'
-    Add-Gate 'J1' 'vtable slot-order' 'SKIP' 0 'via -SkipJ1'
+if ($SkipVtableChecks) {
+    Write-Head 'NameOrder  vtable slot-order (skipped: -SkipVtableChecks)'
+    Add-Gate 'NameOrder' 'vtable slot-order' 'SKIP' 0 'via -SkipVtableChecks'
 } else {
-    Write-Head 'J1  vtable slot-order (report-only)'
+    Write-Head 'NameOrder  vtable slot-order (report-only)'
     $t0 = Get-Date
     $slots = Join-Path $script:Repo 'pinned/vtable-slots.json'
-    $j1Json = Join-Path $WorkDir 'j1-report.json'
+    $name_orderJson = Join-Path $WorkDir 'name_order-report.json'
     if (-not (Test-Path $slots)) {
         $dt = ((Get-Date) - $t0).TotalSeconds
         # Report-only still requires its INPUT to exist; a missing ground-truth
         # table is a tooling error (exit 2 semantics), not a verdict.
-        Fail-Gate 'J1' 'vtable slot-order' `
+        Fail-Gate 'NameOrder' 'vtable slot-order' `
             'pinned/vtable-slots.json exists (derive: extract-vtable-slots.py)' `
             'missing' @(
                 'The table is a pure function of the pinned DLL + symbols.json;',
                 'regenerate: python tools/dui-pipeline/extract-vtable-slots.py',
                 "  --dll <pinned dui70.dll> --symbols pinned/symbols.json --slots $slots") $dt
     }
-    $r = Invoke-Tool $py @($script:Checks, 'j1',
-        '--slots', $slots, '--report-only', '--json-out', $j1Json) -Echo
+    $r = Invoke-Tool $py @($script:Checks, 'name_order',
+        '--slots', $slots, '--report-only', '--json-out', $name_orderJson) -Echo
     $dt = ((Get-Date) - $t0).TotalSeconds
     if ($r.Rc -ne 0) {
         $tail = ($r.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
         # rc != 0 in report-only mode means a tooling/input error (exit 2), not
         # a verdict -- that still fails the run.
-        Fail-Gate 'J1' 'vtable slot-order' `
+        Fail-Gate 'NameOrder' 'vtable slot-order' `
             'report-only gate runs (tooling rc=0; verdict recorded, not enforced)' `
             "tooling error (rc=$($r.Rc))" $tail $dt
     }
-    $line = @($r.Out -split "`r?`n" | Where-Object { $_ -match '^GATE J1:' } | Select-Object -First 1)
-    $verdict = if ($line) { ($line -replace '^GATE J1:\s*','').Trim() } else { 'NO VERDICT LINE' }
+    $line = @($r.Out -split "`r?`n" | Where-Object { $_ -match '^GATE NameOrder:' } | Select-Object -First 1)
+    $verdict = if ($line) { ($line -replace '^GATE NameOrder:\s*','').Trim() } else { 'NO VERDICT LINE' }
     if ($verdict -notmatch 'REPORT-ONLY: (PASS|FAIL)') {
-        Fail-Gate 'J1' 'vtable slot-order' `
-            'a "GATE J1: REPORT-ONLY: <verdict>" line' "got: $verdict" `
+        Fail-Gate 'NameOrder' 'vtable slot-order' `
+            'a "GATE NameOrder: REPORT-ONLY: <verdict>" line' "got: $verdict" `
             @('report-only mode must print the true verdict, never mask it as PASS') $dt
     }
-    Write-Info "verdict recorded: $verdict (artifact: $j1Json)"
-    Add-Gate 'J1' 'vtable slot-order' 'REPORT' $dt "$verdict (report-only)"
+    Write-Info "verdict recorded: $verdict (artifact: $name_orderJson)"
+    Add-Gate 'NameOrder' 'vtable slot-order' 'REPORT' $dt "$verdict (report-only)"
 }
 
-# ----------------------------------------------------------- J1-IF interface gate
+# ----------------------------------------------------------- ClassInfo interface gate
 # IClassInfo interface contract gate (single-point, ENFORCED). Ground truth is
 # pinned/vtable-slots.json classes.ClassInfoBase (R3-protected): 19 slots =
 # business 0-17 + tail vdtor 18; slots 2/7 _purecall; slot 17 fold-tolerant.
 # The gate checks the generated Interfaces.h IClassInfo against that table
 # (declaration order == slot order; dtor LAST + protected; purecall slots
 # stay pure). Negative controls exercised before shipping: dtor-first FAIL,
-# slot2 non-pure FAIL, slot order swap FAIL (see .local/audit).
-if ($SkipJ1) {
-    Write-Head 'J1-IF  IClassInfo contract (skipped: -SkipJ1)'
-    Add-Gate 'J1-IF' 'IClassInfo contract' 'SKIP' 0 'via -SkipJ1'
+# slot2 non-pure FAIL, slot order swap FAIL.
+if ($SkipVtableChecks) {
+    Write-Head 'ClassInfo  IClassInfo contract (skipped: -SkipVtableChecks)'
+    Add-Gate 'ClassInfo' 'IClassInfo contract' 'SKIP' 0 'via -SkipVtableChecks'
 } else {
-    Write-Head 'J1-IF  IClassInfo interface contract (enforced)'
+    Write-Head 'ClassInfo  IClassInfo interface contract (enforced)'
     $t0 = Get-Date
     $slots = Join-Path $script:Repo 'pinned/vtable-slots.json'
-    $j1ifJson = Join-Path $WorkDir 'j1if-report.json'
+    $class_infoJson = Join-Path $WorkDir 'class_info-report.json'
     if (-not (Test-Path $slots)) {
         $dt = ((Get-Date) - $t0).TotalSeconds
-        Fail-Gate 'J1-IF' 'IClassInfo contract' `
+        Fail-Gate 'ClassInfo' 'IClassInfo contract' `
             'pinned/vtable-slots.json exists' 'missing' @() $dt
     }
-    $r = Invoke-Tool $py @($script:Checks, 'j1-if',
-        '--slots', $slots, '--json-out', $j1ifJson) -Echo
+    $r = Invoke-Tool $py @($script:Checks, 'class-info',
+        '--slots', $slots, '--json-out', $class_infoJson) -Echo
     $dt = ((Get-Date) - $t0).TotalSeconds
     if ($r.Rc -ne 0) {
         $tail = ($r.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
-        Fail-Gate 'J1-IF' 'IClassInfo contract' `
+        Fail-Gate 'ClassInfo' 'IClassInfo contract' `
             'Interfaces.h IClassInfo == ClassInfoBase table contract' `
             "gate rc=$($r.Rc)" $tail $dt
     }
     Write-Ok 'IClassInfo interface matches the pinned ClassInfoBase contract'
-    Add-Gate 'J1-IF' 'IClassInfo contract' 'PASS' $dt
+    Add-Gate 'ClassInfo' 'IClassInfo contract' 'PASS' $dt
 }
 
-# ------------------------------------------------------- A1 slot-ABI identity
-# Full-mangled vtable slot-identity audit (tracked tool
-# tools/dui-pipeline/slot_abi_audit.py). REPORT-ONLY for now: the real
-# verdict (N failed / N fold-UNKNOWN) is recorded into the log and a
-# JSON artifact, exit 0 -- the known residual failures (check-family
-# intermediate-class debt, foreign-class bodies) must not redden PRs
-# until adjudicated, but they are NEVER masked as PASS. Enforced mode
-# is a separate deliberate decision. The selftest (paired negative
-# controls: own-virtual swap + overload swap, each FAIL on the mutated
-# side and PASS on the clean side -- never vacuous) IS enforced: a
-# vacuous or failing control reddens the run.
-if ($SkipJ1) {
-    Write-Head 'A1  slot-ABI identity (skipped: -SkipJ1)'
-    Add-Gate 'A1' 'slot-ABI identity' 'SKIP' 0 'via -SkipJ1'
+# ------------------------------------------------------- SlotIdentity slot-ABI identity
+# Same-address folds can remain unknown. Contradictions are fatal.
+if ($SkipVtableChecks) {
+    Write-Head 'SlotIdentity  slot-ABI identity (skipped: -SkipVtableChecks)'
+    Add-Gate 'SlotIdentity' 'slot-ABI identity' 'SKIP' 0 'via -SkipVtableChecks'
 } else {
-    Write-Head 'A1  slot-ABI identity (enforced: fail-closed rc dispatch)'
+    Write-Head 'SlotIdentity  slot-ABI identity (enforced: fail-closed rc dispatch)'
     $t0 = Get-Date
     $audit = Join-Path $PSScriptRoot 'slot_abi_audit.py'
     $a1Json = Join-Path $WorkDir 'a1-report.json'
     if (-not (Test-Path $audit)) {
         $dt = ((Get-Date) - $t0).TotalSeconds
-        Fail-Gate 'A1' 'slot-ABI identity' `
+        Fail-Gate 'SlotIdentity' 'slot-ABI identity' `
             'tools/dui-pipeline/slot_abi_audit.py exists' 'missing' @() $dt
     } else {
         # 1) selftest: PAIRED negative controls (ENFORCED)
@@ -740,7 +697,7 @@ if ($SkipJ1) {
         $dts = ((Get-Date) - $t0).TotalSeconds
         if ($rs.Rc -ne 0) {
             $tail = ($rs.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
-            Fail-Gate 'A1' 'slot-ABI selftest' `
+            Fail-Gate 'SlotIdentity' 'slot-ABI selftest' `
                 'paired negative controls: swap FAILs, clean PASSes (non-vacuous)' `
                 "selftest rc=$($rs.Rc)" $tail $dts
         } else {
@@ -748,7 +705,7 @@ if ($SkipJ1) {
         }
         # 2) full audit: ENFORCED verdict. rc 0 = PASS (UNKNOWN slots
         # allowed, counted, never passed); rc 1 = real ABI divergence
-        # -- HARD FAIL (lead ruling: the audit's true-ABI criteria are
+        # -- HARD FAIL (the audit's true-ABI criteria are
         # now blocking; the 657 fold-UNKNOWN debt stays UNKNOWN, it is
         # not a divergence); rc >= 2 = tooling error (fatal).
         $t1 = Get-Date
@@ -759,12 +716,12 @@ if ($SkipJ1) {
         $dta = ((Get-Date) - $t1).TotalSeconds
         if ($ra.Rc -ge 2) {
             $tail = ($ra.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
-            Fail-Gate 'A1' 'slot-ABI identity' `
+            Fail-Gate 'SlotIdentity' 'slot-ABI identity' `
                 'audit runs (rc 0 = pass; rc 1 = divergence; rc>=2 = tooling error)' `
                 "tooling error (rc=$($ra.Rc))" $tail $dta
         } elseif ($ra.Rc -eq 1) {
             $tail = ($ra.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
-            Fail-Gate 'A1' 'slot-ABI identity' `
+            Fail-Gate 'SlotIdentity' 'slot-ABI identity' `
                 '0 failed classes (fold-UNKNOWN is counted debt, not failure)' `
                 "real divergence (rc=1)" $tail $dta
         } else {
@@ -772,49 +729,31 @@ if ($SkipJ1) {
                 Where-Object { $_ -match 'checked \d+ classes' } |
                 Select-Object -First 1)
             Write-Info "verdict: PASS -- $summary"
-            Add-Gate 'A1' 'slot-ABI identity' 'PASS' $dta "$summary"
+            Add-Gate 'SlotIdentity' 'slot-ABI identity' 'PASS' $dta "$summary"
         }
     }
 }
 
-# ------------------------------------------------ R6 multi-vtable shape/slot
+# ------------------------------------------------ VTableLayout multi-vtable shape/slot
 # Multi-vtable shape/slot checker (tracked tool
-# tools/dui-pipeline/uia_order_verify.py; pinned input
-# pinned/mi-tables.json schema 3, produced by extract-mi-tables.py).
-# REPORT-ONLY on the current integration shape: the probe mismatches
-# (slot counts, mangled identity divergences, missing probe tables,
-# manual-conflict) surface as REJECTED verdicts, each attributed to
-# its actual mismatch. The verdict is recorded into the log and a
-# JSON artifact (exit 0 in report-only mode), NEVER masked as PASS.
-# This gate does NOT compare or validate any base ORDER at this
-# stage: ctor_vftable_references is reference-only (ORDER-UNKNOWN)
-# evidence context. The fail-closed STRUCTURE rules are enforced even
-# in report-only mode:
-#   * pinned/mi-tables.json must exist at schema 3 (missing/older
-#     schema = tooling error, fails the run);
-#   * manual-conflict tables (manual length denying in-binary visible
-#     slots) are reported as REJECTED, never truncated;
-#   * the mandatory 17-class coverage is asserted (a mandatory class
-#     silently absent = tooling error).
-# Enforced mode (table truth for every audited class) is a separate
-# deliberate decision after the emission-order fix lands.
-if ($SkipJ1) {
-    Write-Head 'R6  multi-vtable shape/slot checker (skipped: -SkipJ1)'
-    Add-Gate 'R6' 'vtable shape/slot' 'SKIP' 0 'via -SkipJ1'
+# Validate the shape of each audited base subobject independently.
+if ($SkipVtableChecks) {
+    Write-Head 'VTableLayout  multi-vtable shape/slot checker (skipped: -SkipVtableChecks)'
+    Add-Gate 'VTableLayout' 'vtable shape/slot' 'SKIP' 0 'via -SkipVtableChecks'
 } else {
-    Write-Head 'R6  multi-vtable shape/slot checker (enforced, fail-closed structure)'
+    Write-Head 'VTableLayout  multi-vtable shape/slot checker (enforced, fail-closed structure)'
     $t0 = Get-Date
-    $r6 = Join-Path $PSScriptRoot 'uia_order_verify.py'
+    $layout = Join-Path $PSScriptRoot 'uia_order_verify.py'
     $miTables = Join-Path $script:Repo 'pinned/mi-tables.json'
-    $r6Json = Join-Path $WorkDir 'r6-report.json'
-    if (-not (Test-Path $r6)) {
+    $layoutJson = Join-Path $WorkDir 'layout-report.json'
+    if (-not (Test-Path $layout)) {
         $dt = ((Get-Date) - $t0).TotalSeconds
-        Fail-Gate 'R6' 'MI order + tables' `
+        Fail-Gate 'VTableLayout' 'MI order + tables' `
             'tools/dui-pipeline/uia_order_verify.py exists' 'missing' @() $dt
     }
     if (-not (Test-Path $miTables)) {
         $dt = ((Get-Date) - $t0).TotalSeconds
-        Fail-Gate 'R6' 'MI order + tables' `
+        Fail-Gate 'VTableLayout' 'MI order + tables' `
             'pinned/mi-tables.json exists (derive: extract-mi-tables.py)' 'missing' @(
                 'regenerate: python tools/dui-pipeline/extract-mi-tables.py',
                 "  --dll <pinned dui70.dll> --symbols pinned/symbols.json",
@@ -823,26 +762,26 @@ if ($SkipJ1) {
         # selftest: review-BLOCK items as paired negative controls
         # (ENFORCED -- a vacuous or failing control reddens the run)
         $t0s = Get-Date
-        $rs = Invoke-Tool $py @($r6, '--selftest', '--pinned',
+        $rs = Invoke-Tool $py @($layout, '--selftest', '--pinned',
             (Join-Path $script:Repo 'pinned'), '--include',
             (Join-Path $script:Repo 'DirectUI/include'), '--workdir',
-            (Join-Path $WorkDir 'r6-selftest')) -Echo
+            (Join-Path $WorkDir 'layout-selftest')) -Echo
         $dts = ((Get-Date) - $t0s).TotalSeconds
         if ($rs.Rc -ne 0) {
             $tail = ($rs.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
-            Fail-Gate 'R6' 'vtable shape/slot selftest' `
+            Fail-Gate 'VTableLayout' 'vtable shape/slot selftest' `
                 'review-item controls: T1-T6 non-vacuous' `
                 "selftest rc=$($rs.Rc)" $tail $dts
         } else {
             Write-Ok 'selftest: review-item controls T1-T6 non-vacuous'
         }
         $t1 = Get-Date
-        $ra = Invoke-Tool $py @($r6, '--pinned',
+        $ra = Invoke-Tool $py @($layout, '--pinned',
             (Join-Path $script:Repo 'pinned'), '--include',
             (Join-Path $script:Repo 'DirectUI/include'), '--workdir',
-            (Join-Path $WorkDir 'r6-audit'), '--json-out', $r6Json) -Echo
+            (Join-Path $WorkDir 'layout-audit'), '--json-out', $layoutJson) -Echo
         $dta = ((Get-Date) - $t1).TotalSeconds
-        # ENFORCED verdict (lead ruling): rc 0 = PASS (UNKNOWN slots
+        # ENFORCED verdict: rc 0 = PASS (UNKNOWN slots
         # allowed, counted, never passed -- the 368 fold / 8 thunk
         # UNKNOWN debt is honest, not a divergence); rc 1 = real
         # probe/table divergence -- HARD FAIL; rc 2 = tooling/schema/
@@ -850,12 +789,12 @@ if ($SkipJ1) {
         # (33/324) and the tool itself asserts the subset + floor.
         if ($ra.Rc -ge 2) {
             $tail = ($ra.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
-            Fail-Gate 'R6' 'MI order + tables' `
+            Fail-Gate 'VTableLayout' 'MI order + tables' `
                 'gate runs (rc 0 = pass; rc 1 = divergence; rc>=2 = tooling error)' `
                 "tooling error (rc=$($ra.Rc))" $tail $dta
         } elseif ($ra.Rc -eq 1) {
             $tail = ($ra.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 20)
-            Fail-Gate 'R6' 'MI order + tables' `
+            Fail-Gate 'VTableLayout' 'MI order + tables' `
                 '0 rejected classes, 0 fail slots (UNKNOWN is counted debt, not failure)' `
                 "real divergence (rc=1)" $tail $dta
         } else {
@@ -863,19 +802,19 @@ if ($SkipJ1) {
                 Where-Object { $_ -match 'audited \d+ classes' } |
                 Select-Object -First 1)
             Write-Info "verdict: PASS -- $summary"
-            Add-Gate 'R6' 'vtable shape/slot' 'PASS' $dta "$summary"
+            Add-Gate 'VTableLayout' 'vtable shape/slot' 'PASS' $dta "$summary"
         }
     }
 
-    # ------------------------------------------- FCC failclosed controls
+    # ------------------------------------------- FailureControls failclosed controls
     # ENFORCED: paired negative controls for the fail-closed closing
-    # batch (C-I1 A1 preflight, C-I2 R6 audited floor + PARTIAL,
+    # batch (C-I1 SlotIdentity preflight, C-I2 VTableLayout audited floor + PARTIAL,
     # C-I4 capi-evidence conflict-only). rc 0 PASS / rc 1 FAIL /
     # rc 2 NOT EXECUTED (missing cached DLL) = tooling error.
-    Write-Head 'FCC  fail-closed controls (enforced)'
+    Write-Head 'FailureControls  fail-closed controls (enforced)'
     $fcc = Join-Path $script:Repo 'tools/dui-pipeline/failclosed_controls.py'
     if (-not (Test-Path $fcc)) {
-        Fail-Gate 'FCC' 'failclosed controls' `
+        Fail-Gate 'FailureControls' 'failclosed controls' `
             'tool present' 'missing' @() 0
     } else {
         $t0f = Get-Date
@@ -889,48 +828,48 @@ if ($SkipJ1) {
             ($rf.Out -match 'C-I4a: PASS') -and
             ($rf.Out -match 'C-I4b: PASS')) {
             Write-Ok 'controls C-I1a/b, C-I2a/b, C-I4a/b PASS'
-            Add-Gate 'FCC' 'failclosed controls' 'PASS' $dtf 'C-I1/I2/I4 all PASS'
+            Add-Gate 'FailureControls' 'failclosed controls' 'PASS' $dtf 'C-I1/I2/I4 all PASS'
         } elseif ($rf.Rc -eq 2) {
-            Fail-Gate 'FCC' 'failclosed controls' `
+            Fail-Gate 'FailureControls' 'failclosed controls' `
                 'executed (cached DLL present)' `
                 'NOT EXECUTED rc=2 -- missing pinned DLL' $tailf $dtf
         } else {
-            Fail-Gate 'FCC' 'failclosed controls' `
+            Fail-Gate 'FailureControls' 'failclosed controls' `
                 'C-I1a/b, C-I2a/b, C-I4a/b' `
                 "rc=$($rf.Rc)" $tailf $dtf
         }
     }
 
-    # ------------------------------------------- G-capi C API decl evidence
-    Write-Head 'GCA  C API decl-evidence (enforced, conflict-only)'
+    # ------------------------------------------- CDeclarations C API decl evidence
+    Write-Head 'CDeclarations  C API decl-evidence (enforced, conflict-only)'
     $t0c = Get-Date
     $rc_ = Invoke-Tool $py @($script:Checks, 'capi-evidence',
         '--include', (Join-Path $script:Repo 'DirectUI/include')) -Echo
         $dtc = ((Get-Date) - $t0c).TotalSeconds
     $tailc = @($rc_.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 8)
     if ($rc_.Rc -eq 0) {
-        Add-Gate 'GCA' 'C API decl-evidence' 'PASS' $dtc `
+        Add-Gate 'CDeclarations' 'C API decl-evidence' 'PASS' $dtc `
             'reviewed declarations match; same-RVA evidence checked'
     } elseif ($rc_.Rc -eq 2) {
-        Fail-Gate 'GCA' 'C API decl-evidence' `
+        Fail-Gate 'CDeclarations' 'C API decl-evidence' `
             'inputs parse (DirectUI.h + exports.json)' `
             'structural error rc=2' $tailc $dtc
     } else {
-        Fail-Gate 'GCA' 'C API decl-evidence' `
+        Fail-Gate 'CDeclarations' 'C API decl-evidence' `
             'strong-evidence decls consistent' `
             "rc=$($rc_.Rc)" $tailc $dtc
     }
 
-    # ------------------------------------------- DAC dynarray-contract controls
+    # ------------------------------------------- ArrayContracts dynarray-contract controls
     # ENFORCED: paired negative controls prove the tracked
     # dynarray-contract chain is load-bearing (P1a hand-edit drift,
     # P1b byte tamper, P1c law-inconsistency refusal). rc 0 PASS /
     # rc 1 FAIL / rc 2 NOT EXECUTED (missing cached DLL) = tooling
     # error -- never a silent pass.
-    Write-Head 'DAC  dynarray-contract negative controls (enforced)'
+    Write-Head 'ArrayContracts  dynarray-contract negative controls (enforced)'
     $dac = Join-Path $script:Repo 'tools/dui-pipeline/dynarray_contract_control.py'
     if (-not (Test-Path $dac)) {
-        Fail-Gate 'DAC' 'dynarray-contract controls' `
+        Fail-Gate 'ArrayContracts' 'dynarray-contract controls' `
             'tool present' 'missing' @() 0
     } else {
         $t0d = Get-Date
@@ -941,52 +880,52 @@ if ($SkipJ1) {
             ($rd.Out -match 'control P1b: PASS') -and
             ($rd.Out -match 'control P1c: PASS')) {
             Write-Ok 'controls P1a+P1b+P1c PASS (contract chain live)'
-            Add-Gate 'DAC' 'dynarray-contract controls' 'PASS' $dtd 'P1a+P1b+P1c PASS'
+            Add-Gate 'ArrayContracts' 'dynarray-contract controls' 'PASS' $dtd 'P1a+P1b+P1c PASS'
         } elseif ($rd.Rc -eq 2) {
-            Fail-Gate 'DAC' 'dynarray-contract controls' `
+            Fail-Gate 'ArrayContracts' 'dynarray-contract controls' `
                 'executed (cached DLL present)' `
                 'NOT EXECUTED rc=2 -- missing pinned DLL' $taild $dtd
         } else {
-            Fail-Gate 'DAC' 'dynarray-contract controls' `
+            Fail-Gate 'ArrayContracts' 'dynarray-contract controls' `
                 'P1a drift, P1b tamper, P1c law-refusal' `
                 "rc=$($rd.Rc)" $taild $dtd
         }
     }
 
-    # ------------------------------------------- G-lite dynarray contract
+    # ------------------------------------------- ChildrenLayout dynarray contract
     # ENFORCED: ChildrenView.h (HANDWRITTEN) constants must match the
     # machine-derived pinned/dynarray-contracts.json (Element* instance).
     # rc 0 PASS / rc 1 drift FAIL / rc 2 source-parse failure = structural
-    # error, never a silent pass. The contract itself is locked by G1
-    # (pinned.sha256) and re-derived by repro.py R3'''.
-    Write-Head 'GLI ChildrenView vs dynarray contract (enforced)'
+    # error, never a silent pass. The contract itself is locked by Inputs
+    # (pinned.sha256) and re-derived by repro.py ArrayContracts.
+    Write-Head 'ChildrenLayout ChildrenView vs dynarray contract (enforced)'
     $t0g = Get-Date
     $rg = Invoke-Tool $py @($script:Checks, 'dynarray') -Echo
     $dtg = ((Get-Date) - $t0g).TotalSeconds
     $tailg = @($rg.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 8)
     if ($rg.Rc -eq 0) {
-        Add-Gate 'GLI' 'ChildrenView vs dynarray contract' 'PASS' $dtg `
+        Add-Gate 'ChildrenLayout' 'ChildrenView vs dynarray contract' 'PASS' $dtg `
             'constants match tracked contract'
     } elseif ($rg.Rc -eq 2) {
-        Fail-Gate 'GLI' 'ChildrenView vs dynarray contract' `
+        Fail-Gate 'ChildrenLayout' 'ChildrenView vs dynarray contract' `
             'source parseable + contract present' `
             'structural error rc=2' $tailg $dtg
     } else {
-        Fail-Gate 'GLI' 'ChildrenView vs dynarray contract' `
+        Fail-Gate 'ChildrenLayout' 'ChildrenView vs dynarray contract' `
             'constants match dynarray-contracts.json' `
             "rc=$($rg.Rc)" $tailg $dtg
     }
 
-    # ------------------------------------------- LIC manual-length controls
+    # ------------------------------------------- LengthControls manual-length controls
     # ENFORCED (N4): length_input_control negative controls prove the
     # manual interface-length inputs are LIVE (loosen recorded as
     # ignored-redundant, deny refused as manual-conflict). rc 0 PASS /
     # rc 1 FAIL / rc 2 NOT EXECUTED (missing cached DLL) = tooling
     # error -- never a silent pass.
-    Write-Head 'LIC  manual-length negative controls (enforced)'
+    Write-Head 'LengthControls  manual-length negative controls (enforced)'
     $lic = Join-Path $script:Repo 'tools/dui-pipeline/length_input_control.py'
     if (-not (Test-Path $lic)) {
-        Fail-Gate 'LIC' 'manual-length controls' `
+        Fail-Gate 'LengthControls' 'manual-length controls' `
             'tool present' 'missing' @() 0
     } else {
         $t0l = Get-Date
@@ -996,13 +935,13 @@ if ($SkipJ1) {
         if ($rl.Rc -eq 0 -and ($rl.Out -match 'control A: PASS') -and
             ($rl.Out -match 'control B: PASS')) {
             Write-Ok 'controls A+B PASS (manual inputs live)'
-            Add-Gate 'LIC' 'manual-length controls' 'PASS' $dtl 'A+B PASS'
+            Add-Gate 'LengthControls' 'manual-length controls' 'PASS' $dtl 'A+B PASS'
         } elseif ($rl.Rc -eq 2) {
-            Fail-Gate 'LIC' 'manual-length controls' `
+            Fail-Gate 'LengthControls' 'manual-length controls' `
                 'executed (cached DLL present)' `
                 "NOT EXECUTED rc=2 -- missing pinned DLL" $taill $dtl
         } else {
-            Fail-Gate 'LIC' 'manual-length controls' `
+            Fail-Gate 'LengthControls' 'manual-length controls' `
                 'A: loosen recorded, B: deny refused' `
                 "rc=$($rl.Rc)" $taill $dtl
         }

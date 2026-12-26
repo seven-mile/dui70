@@ -56,7 +56,7 @@ struct LogListener : public IElementListener {
     OutputDebugString(std::format(L"detach: {:p}\n", (void *)elem).c_str());
   }
   // 2 -- slot 2 was renamed OnPropertyChanging -> OnListenedPropertyChanging
-  // by the w5 vtable-contract work (Interfaces.h slot 2): every listener
+  // by the vtable contract (Interfaces.h slot 2): every listener
   // implementer in the DLL exports THIS name, so the override-bind name
   // follows it.
   bool OnListenedPropertyChanging(Element *elem, const PropertyInfo *prop,

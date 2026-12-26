@@ -330,9 +330,9 @@ def download(url: str, dest: pathlib.Path) -> None:
         shutil.copyfileobj(resp, out)
 
 
-# --------------------------------------------------------------------- gate R1
+# --------------------------------------------------------------------- gate Sources
 def check_download(args) -> int:
-    """R1: both manifest URLs are well-formed, download, and match pinned sha256."""
+    """Sources: both manifest URLs are well-formed, download, and match pinned sha256."""
     mf = json.loads((args.pinned / "manifest.json").read_text(encoding="utf-8"))
 
     specs = []
@@ -340,17 +340,17 @@ def check_download(args) -> int:
         spec = mf.get(key) or {}
         url = spec.get("source_url")
         if not url:
-            fail("R1", f"manifest.{key}.source_url present", "missing",
+            fail("Sources", f"manifest.{key}.source_url present", "missing",
                  "manifest must carry the msdl URL for BOTH artefacts (see CI.md §7)")
             return 1
         m = _MSDL_URL_RE.match(url)
         if not m:
-            fail("R1", f"manifest.{key}.source_url is an msdl symbol-server URL", url,
+            fail("Sources", f"manifest.{key}.source_url is an msdl symbol-server URL", url,
                  "note: the canonical PDB slot is '<GUID without hyphens><age>' "
                  "(no separator) -- a hyphenated or space-separated slot 404s")
             return 1
         specs.append((key, spec, url, m.group("name"), m.group("slot")))
-        ok("R1", f"{key}.source_url well-formed: {url}")
+        ok("Sources", f"{key}.source_url well-formed: {url}")
 
     work = args.work
     # DLL and PDB go to SEPARATE directories -- dumpbin changes its output when a
@@ -360,53 +360,53 @@ def check_download(args) -> int:
     paths: dict[str, pathlib.Path] = {}
     for (key, spec, url, _name, _slot), dest in zip(specs, (dll, pdb)):
         if args.skip_download and dest.is_file():
-            ok("R1", f"{key}: reusing {dest} (--skip-download)")
+            ok("Sources", f"{key}: reusing {dest} (--skip-download)")
         else:
             try:
                 download(url, dest)
             except (urllib.error.URLError, OSError) as exc:
-                fail("R1", f"{key} download succeeds ({url})",
+                fail("Sources", f"{key} download succeeds ({url})",
                      f"{type(exc).__name__}: {exc}")
                 return 1
         actual = sha256_file(dest)
         expected = (spec.get("sha256") or "").upper()
         if actual != expected:
-            fail("R1", f"{key} downloaded sha256 == manifest {expected[:16]}...",
+            fail("Sources", f"{key} downloaded sha256 == manifest {expected[:16]}...",
                  f"{actual[:16]}...",
                  "silently accepting a different revision is exactly the 19041 "
                  "lesson -- refusing")
             return 1
         size = dest.stat().st_size
         if size != spec.get("size"):
-            fail("R1", f"{key} downloaded size == manifest {spec.get('size')}", str(size))
+            fail("Sources", f"{key} downloaded size == manifest {spec.get('size')}", str(size))
             return 1
         paths[key] = dest
-        ok("R1", f"{key} byte-identical to pinned "
+        ok("Sources", f"{key} byte-identical to pinned "
                  f"(sha256 {actual[:16]}..., {size} bytes)")
 
     # The DLL slot is derivable from the PE header; cross-check it against the
     # stored URL so a hand-edited URL cannot go unnoticed.
     pi = pe_info(paths["dll"])
     if pi.get("slot") != specs[0][4]:
-        fail("R1", f"PE-derived dll slot == {specs[0][4]} (from source_url)",
+        fail("Sources", f"PE-derived dll slot == {specs[0][4]} (from source_url)",
              str(pi.get("slot")),
              "the stored URL is a credential derived from the PE header; they must agree")
         return 1
-    ok("R1", f"PE-derived dll slot {pi['slot']} == source_url slot "
+    ok("Sources", f"PE-derived dll slot {pi['slot']} == source_url slot "
              f"(TimeDateStamp={pi['timestamp']:#x}, SizeOfImage={pi['size_of_image']:#x})")
 
     # The PDB slot is derivable from the DLL's RSDS record (the authoritative
     # dll->pdb link); cross-check it the same way.
     if not pi.get("pdb_guid") or pi.get("pdb_age") is None:
-        fail("R1", "DLL carries an RSDS record linking it to a PDB", "no RSDS found")
+        fail("Sources", "DLL carries an RSDS record linking it to a PDB", "no RSDS found")
         return 1
     rsds_slot = pdb_slot_from_rsds(pi["pdb_guid"], pi["pdb_age"])
     if rsds_slot != specs[1][4]:
-        fail("R1", f"RSDS-derived pdb slot == {specs[1][4]} (from source_url)", rsds_slot,
+        fail("Sources", f"RSDS-derived pdb slot == {specs[1][4]} (from source_url)", rsds_slot,
              f"RSDS in the DLL says guid={pi['pdb_guid']} age={pi['pdb_age']} "
              f"name={pi['pdb_name']}")
         return 1
-    ok("R1", f"RSDS-derived pdb slot {rsds_slot} == source_url slot "
+    ok("Sources", f"RSDS-derived pdb slot {rsds_slot} == source_url slot "
              f"(guid={pi['pdb_guid']}, age={pi['pdb_age']}, name={pi['pdb_name']})")
 
     (work / "inputs.json").write_text(json.dumps(
@@ -415,9 +415,9 @@ def check_download(args) -> int:
     return 0
 
 
-# --------------------------------------------------------------------- gate R2
+# --------------------------------------------------------------------- gate Exports
 def check_rebuild(args) -> int:
-    """R2: re-derive pinned/ in an isolated dir (DLL + PDB publics) and compare."""
+    """Exports: re-derive pinned/ in an isolated dir (DLL + PDB publics) and compare."""
     work = args.work
     iso = work / "iso"
     if iso.exists():
@@ -433,7 +433,7 @@ def check_rebuild(args) -> int:
     # dumpbin's output and would make this gate fail for an environmental reason.
     beside = dll.parent / (dll.stem + ".pdb")
     if beside.exists():
-        fail("R2", "no PDB sits beside the DLL (dumpbin annotation trap)",
+        fail("Exports", "no PDB sits beside the DLL (dumpbin annotation trap)",
              f"{beside} exists",
              "dumpbin /exports appends ' = name' annotations when a matching PDB is "
              "next to the DLL, and extract.py mis-attributes those lines. Keep the "
@@ -443,23 +443,23 @@ def check_rebuild(args) -> int:
     # PDB publics -> text (in the PDB's own directory, never the DLL's)
     pdbutil, note = resolve_pdbutil(args.pdbutil)
     if pdbutil is None:
-        fail("R2", "an llvm-pdbutil is available to read PDB publics", note)
+        fail("Exports", "an llvm-pdbutil is available to read PDB publics", note)
         return 1
-    ok("R2", note)
+    ok("Exports", note)
     publics_txt = pdb.parent / "publics.txt"
     try:
         with publics_txt.open("w", encoding="utf-8") as fh:
             r = subprocess.run([pdbutil, "dump", "-publics", str(pdb)],
                                stdout=fh, stderr=subprocess.PIPE, text=True, timeout=3600)
     except (OSError, subprocess.SubprocessError) as exc:
-        fail("R2", "llvm-pdbutil dump -publics succeeds", f"{type(exc).__name__}: {exc}")
+        fail("Exports", "llvm-pdbutil dump -publics succeeds", f"{type(exc).__name__}: {exc}")
         return 1
     if r.returncode != 0:
-        fail("R2", "llvm-pdbutil dump -publics succeeds", f"rc={r.returncode}",
+        fail("Exports", "llvm-pdbutil dump -publics succeeds", f"rc={r.returncode}",
              (r.stderr or "")[-800:])
         return 1
     if publics_txt.stat().st_size < 1024:
-        fail("R2", "publics text is non-trivial", f"{publics_txt.stat().st_size} bytes")
+        fail("Exports", "publics text is non-trivial", f"{publics_txt.stat().st_size} bytes")
         return 1
 
     py = args.python or sys.executable
@@ -471,7 +471,7 @@ def check_rebuild(args) -> int:
            "--pinned", str(iso / "pinned"), "--build", str(iso / "build"), "--new-pin"]
     p = subprocess.run(cmd, capture_output=True, text=True, cwd=str(REPO), env=env)
     if p.returncode != 0:
-        fail("R2", "extract.py re-derives pinned/exports.json", f"rc={p.returncode}",
+        fail("Exports", "extract.py re-derives pinned/exports.json", f"rc={p.returncode}",
              (p.stdout or "")[-1500:] + (p.stderr or "")[-800:])
         return 1
 
@@ -479,7 +479,7 @@ def check_rebuild(args) -> int:
     committed_exports = (args.pinned / "exports.json").read_bytes()
     rebuilt_exports_path = iso / "pinned" / "exports.json"
     if not rebuilt_exports_path.is_file():
-        fail("R2", "rebuilt exports.json exists", "missing")
+        fail("Exports", "rebuilt exports.json exists", "missing")
         return 1
     rebuilt_exports = rebuilt_exports_path.read_bytes()
     n_rows = len(json.loads(rebuilt_exports.decode("utf-8"))["exports"])
@@ -488,7 +488,7 @@ def check_rebuild(args) -> int:
         b = json.loads(rebuilt_exports.decode("utf-8"))["exports"]
         na, nb = [e["name"] for e in a], [e["name"] for e in b]
         n_annot = sum(1 for x, y in zip(a, b) if x != y)
-        fail("R2", "rebuilt exports.json is byte-identical to committed", "differs",
+        fail("Exports", "rebuilt exports.json is byte-identical to committed", "differs",
              f"committed rows={len(a)} rebuilt rows={len(b)}\n"
              f"same order: {na == nb}\n"
              f"differing rows: {n_annot}\n"
@@ -496,7 +496,7 @@ def check_rebuild(args) -> int:
              f"HINT: if names look shifted between neighbouring ordinals, the dumpbin\n"
              f"' = ' annotation trap is probably armed (a PDB beside the DLL).")
         return 1
-    ok("R2", f"exports.json rebuilt byte-identically "
+    ok("Exports", f"exports.json rebuilt byte-identically "
              f"({n_rows} rows, sha256 {hashlib.sha256(rebuilt_exports).hexdigest()[:16]}...)")
 
     # ---- manifest fingerprints
@@ -505,38 +505,38 @@ def check_rebuild(args) -> int:
     for key, fields in (("dll", DLL_HARD_FIELDS), ("pdb", PDB_HARD_FIELDS)):
         for f in fields:
             if (cm.get(key) or {}).get(f) != (rm.get(key) or {}).get(f):
-                fail("R2", f"rebuilt manifest {key}.{f} == committed "
+                fail("Exports", f"rebuilt manifest {key}.{f} == committed "
                            f"{(cm.get(key) or {}).get(f)!r}",
                      repr((rm.get(key) or {}).get(f)))
                 return 1
-    ok("R2", "manifest dll sha256/size/arch and pdb sha256/size/guid/age all match "
+    ok("Exports", "manifest dll sha256/size/arch and pdb sha256/size/guid/age all match "
              f"(dll file_version is informational: committed={cm['dll'].get('file_version')} "
              f"rebuilt={rm['dll'].get('file_version')})")
 
     # ---- model.py -> symbols.json
     iso_raw = iso / "build" / "extract-raw.json"
     if not iso_raw.is_file():
-        fail("R2", "extract.py produced the extract-raw.json handoff", "missing")
+        fail("Exports", "extract.py produced the extract-raw.json handoff", "missing")
         return 1
     n_publics = len(json.loads(iso_raw.read_text(encoding="utf-8")).get("publics") or [])
     if n_publics == 0:
-        fail("R2", "publics were extracted from the PDB", "0 publics rows",
+        fail("Exports", "publics were extracted from the PDB", "0 publics rows",
              "without publics the rebuild cannot reach the committed 11983 rows")
         return 1
 
     undname, note = resolve_undname(args.undname)
     if undname is None:
-        fail("R2", "an LLVM-format undname is available for model.py", note)
+        fail("Exports", "an LLVM-format undname is available for model.py", note)
         return 1
-    ok("R2", note)
+    ok("Exports", note)
     env["LLVM_UNDNAME"] = undname
     cmd2 = [py, str(HERE / "model.py"), "--raw", str(iso_raw),
             "--pinned", str(iso / "pinned"),
-            "--inventory", str(args.pinned / "class-inventory.csv"),
+            "--inventory", str(args.pinned / "class-names.txt"),
             "--undname", undname]
     p2 = subprocess.run(cmd2, capture_output=True, text=True, cwd=str(REPO), env=env)
     if p2.returncode != 0:
-        fail("R2", "model.py re-derives symbols.json", f"rc={p2.returncode}",
+        fail("Exports", "model.py re-derives symbols.json", f"rc={p2.returncode}",
              (p2.stdout or "")[-1200:] + (p2.stderr or "")[-800:])
         return 1
 
@@ -545,12 +545,12 @@ def check_rebuild(args) -> int:
     return compare_symbols(args.pinned, iso / "pinned", n_publics)
 
 
-# --------------------------------------------------------------------- gate R3
+# --------------------------------------------------------------------- gate Symbols
 def compare_symbols(pinned: pathlib.Path, reb: pathlib.Path, n_publics: int) -> int:
-    """R3: rebuilt symbols.json must be BYTE-IDENTICAL to the committed one."""
+    """Symbols: rebuilt symbols.json must be BYTE-IDENTICAL to the committed one."""
     rebuilt_path = reb / "symbols.json"
     if not rebuilt_path.is_file():
-        fail("R3", "rebuilt symbols.json exists", "missing")
+        fail("Symbols", "rebuilt symbols.json exists", "missing")
         return 1
     rb = rebuilt_path.read_bytes()
     cb = (pinned / "symbols.json").read_bytes()
@@ -564,7 +564,7 @@ def compare_symbols(pinned: pathlib.Path, reb: pathlib.Path, n_publics: int) -> 
         n_exports = len(json.loads((pinned / "exports.json").read_text(
             encoding="utf-8"))["exports"])
         only_publics = n_rb - n_exports
-        ok("R3", f"symbols.json rebuilt byte-identically ({n_rb} rows = "
+        ok("Symbols", f"symbols.json rebuilt byte-identically ({n_rb} rows = "
                  f"{n_exports} export-table + {only_publics} PDB-publics-only, "
                  f"sha256 {hashlib.sha256(rb).hexdigest()[:16]}...)")
         return 0
@@ -590,25 +590,25 @@ def compare_symbols(pinned: pathlib.Path, reb: pathlib.Path, n_publics: int) -> 
         detail.append(f"     commit  = {json.dumps(y, ensure_ascii=False)[:170]}")
     if missing:
         detail.append("  first missing: " + ", ".join(str(m) for m in missing[:5]))
-    fail("R3", "rebuilt symbols.json is byte-identical to committed", "differs",
+    fail("Symbols", "rebuilt symbols.json is byte-identical to committed", "differs",
          "\n".join(detail))
     return 1
 
 
-# ------------------------------------------------------------------- gate R3'
+# ------------------------------------------------------------------- gate VirtualSlots
 def compare_vtable_slots(args, dll: pathlib.Path) -> int:
-    """R3': re-derive pinned/vtable-slots.json and byte-compare it.
+    """VirtualSlots: re-derive pinned/vtable-slots.json and byte-compare it.
 
     vtable-slots.json is a pure function of the DLL bytes + symbols.json (see
     extract-vtable-slots.py). Unlike classes.json (hand-curated, deliberately
-    exempt), it MUST be re-derivable: a hand edit to the table changes J1's
-    verdict, and re-signing pinned.sha256 would let G1 pass anyway -- R3' is
+    exempt), it MUST be re-derivable: a hand edit to the table changes NameOrder's
+    verdict, and re-signing pinned.sha256 would let Inputs pass anyway -- VirtualSlots is
     what closes that hole. Tamper proof measured on the prototype: editing
     three AddRef entries to Release diverges from re-derivation and fails here.
     """
     committed = args.pinned / "vtable-slots.json"
     if not committed.is_file():
-        fail("R3'", "committed vtable-slots.json exists", "missing",
+        fail("VirtualSlots", "committed vtable-slots.json exists", "missing",
              "the table is a pipeline artifact; regenerate it with "
              "extract-vtable-slots.py --slots pinned/vtable-slots.json")
         return 1
@@ -625,21 +625,21 @@ def compare_vtable_slots(args, dll: pathlib.Path) -> int:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=600,
                            cwd=str(REPO))
     except (OSError, subprocess.SubprocessError) as exc:
-        fail("R3'", "extract-vtable-slots.py re-derives the table",
+        fail("VirtualSlots", "extract-vtable-slots.py re-derives the table",
              f"{type(exc).__name__}: {exc}")
         return 1
     if p.returncode != 0:
-        fail("R3'", "extract-vtable-slots.py re-derives the table",
+        fail("VirtualSlots", "extract-vtable-slots.py re-derives the table",
              f"rc={p.returncode}", (p.stdout or "")[-800:] + (p.stderr or "")[-800:])
         return 1
 
-    # Keep the historical R3' LF normalization for older source trees.
-    # Fresh checkouts and the R2/R3 JSON writers now explicitly use LF.
+    # Keep the historical VirtualSlots LF normalization for older source trees.
+    # Fresh checkouts and the Exports/Symbols JSON writers now explicitly use LF.
     rb = rebuilt.read_bytes().replace(b"\r\n", b"\n")
     cb = committed.read_bytes().replace(b"\r\n", b"\n")
     if rb == cb:
         n = len(json.loads(cb.decode("utf-8"))["classes"])
-        ok("R3'", f"vtable-slots.json re-derived byte-identically "
+        ok("VirtualSlots", f"vtable-slots.json re-derived byte-identically "
                   f"(LF-canonical; {n} classes, sha256 "
                   f"{hashlib.sha256(cb).hexdigest()[:16]}...)")
         return 0
@@ -662,28 +662,28 @@ def compare_vtable_slots(args, dll: pathlib.Path) -> int:
                 detail.append(f"    slot {k}: rebuilt={json.dumps(sa[k])[:90]}")
                 detail.append(f"             committed={json.dumps(sb[k])[:90]}")
                 break
-    fail("R3'", "vtable-slots.json re-derived byte-identical to committed",
+    fail("VirtualSlots", "vtable-slots.json re-derived byte-identical to committed",
          "differs", "\n".join(detail))
     return 1
 
 
 def compare_mi_tables(args, dll: pathlib.Path) -> int:
-    """R3'': re-derive pinned/mi-tables.json and compare the DERIVED
+    """BaseTables: re-derive pinned/mi-tables.json and compare the DERIVED
     section only (schema 4: slots + per-slot mangles).
 
     mi-tables.json has two sections by design (extract-mi-tables.py):
       * "derived" -- a function of DLL bytes + symbols.json + the
-        manual interface-length input. R3'' proves CONDITIONAL
+        manual interface-length input. BaseTables proves CONDITIONAL
         re-derivability: given the same committed manual input, the
         derived section re-derives byte-identically (LF-canonical,
-        same rule as R3'). This is NOT an independent proof of the
+        same rule as VirtualSlots). This is NOT an independent proof of the
         manual values -- it proves the derivation is deterministic
         and the committed derived section matches it.
-      * "manual"  -- HUMAN ABI INPUTS (interface lengths). G1 locks
-        the file via pinned.sha256; R3'' deliberately does NOT assert
+      * "manual"  -- HUMAN ABI INPUTS (interface lengths). Inputs locks
+        the file via pinned.sha256; BaseTables deliberately does NOT assert
         manual values are derivable -- they are inputs, not facts. A
         tampered manual value still changes derived output (negative
-        proof: length_input_control / R6 manual-conflict), which is
+        proof: length_input_control / VTableLayout manual-conflict), which is
         what makes them load-bearing.
     The manual file used for re-derivation is the COMMITTED one, so a
     committed manual edit flows into the comparison and a hand edit
@@ -694,7 +694,7 @@ def compare_mi_tables(args, dll: pathlib.Path) -> int:
     for what, p in (("committed mi-tables.json", committed),
                     ("committed mi-interface-lengths.json", lengths)):
         if not p.is_file():
-            fail("R3''", f"{what} exists", "missing",
+            fail("BaseTables", f"{what} exists", "missing",
                  "regenerate with extract-mi-tables.py "
                  "--lengths pinned/mi-interface-lengths.json")
             return 1
@@ -711,11 +711,11 @@ def compare_mi_tables(args, dll: pathlib.Path) -> int:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=600,
                            cwd=str(REPO))
     except (OSError, subprocess.SubprocessError) as exc:
-        fail("R3''", "extract-mi-tables.py re-derives the table",
+        fail("BaseTables", "extract-mi-tables.py re-derives the table",
              f"{type(exc).__name__}: {exc}")
         return 1
     if p.returncode != 0:
-        fail("R3''", "extract-mi-tables.py re-derives the table",
+        fail("BaseTables", "extract-mi-tables.py re-derives the table",
              f"rc={p.returncode}",
              (p.stdout or "")[-800:] + (p.stderr or "")[-800:])
         return 1
@@ -725,29 +725,29 @@ def compare_mi_tables(args, dll: pathlib.Path) -> int:
         rb = json.loads((rebuilt).read_text(encoding="utf-8"))
         cb = json.loads(committed.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError) as exc:
-        fail("R3''", "both mi-tables.json parse as JSON", f"{exc}")
+        fail("BaseTables", "both mi-tables.json parse as JSON", f"{exc}")
         return 1
     if rb.get("schema") != cb.get("schema"):
-        fail("R3''", "schema versions agree",
+        fail("BaseTables", "schema versions agree",
              f"rebuilt {rb.get('schema')} vs committed {cb.get('schema')}")
         return 1
     if cb.get("schema") != 4:
-        fail("R3''", "committed mi-tables.json schema == 4",
+        fail("BaseTables", "committed mi-tables.json schema == 4",
              f"schema {cb.get('schema')}")
         return 1
     # manual section must equal the COMMITTED lengths input verbatim
-    # (R3 consistency: the extractor copies it, so any drift between
+    # (Symbols consistency: the extractor copies it, so any drift between
     # the two pinned files -- or an extractor that silently rewrote
     # the manual section -- fails here; a MISSING lengths input is
     # fail-closed upstream and cannot reach this point as a pass)
     try:
         len_doc = json.loads(lengths.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError) as exc:
-        fail("R3''", "committed mi-interface-lengths.json parses",
+        fail("BaseTables", "committed mi-interface-lengths.json parses",
              f"{exc}")
         return 1
     if cb.get("manual") != len_doc:
-        fail("R3''",
+        fail("BaseTables",
              "mi-tables.json manual section == committed "
              "mi-interface-lengths.json",
              "manual section drifted from the committed lengths input")
@@ -756,7 +756,7 @@ def compare_mi_tables(args, dll: pathlib.Path) -> int:
         n = len(cb.get("derived") or {})
         n_cvr = sum(1 for e in (cb.get("derived") or {}).values()
                     if "ctor_vftable_references" in e)
-        ok("R3''", f"mi-tables.json derived section re-derived identical "
+        ok("BaseTables", f"mi-tables.json derived section re-derived identical "
                    f"(schema {cb.get('schema')}; {n} classes, "
                    f"{n_cvr} with ctor_vftable_references)")
         return 0
@@ -773,15 +773,15 @@ def compare_mi_tables(args, dll: pathlib.Path) -> int:
                      "ctor_vftable_references"):
             if ea.get(part) != eb.get(part):
                 detail.append(f"  {c}: {part} differs")
-    fail("R3''", "mi-tables.json derived section re-derived identical",
+    fail("BaseTables", "mi-tables.json derived section re-derived identical",
          "differs", "\n".join(detail))
     return 1
 
 
-# ------------------------------------------------------------------ gate R3'''
+# ------------------------------------------------------------------ gate ArrayContracts
 def compare_dynarray_contracts(args, dll: pathlib.Path) -> int:
-    """R3''': re-derive pinned/dynarray-contracts.json and
-    byte-compare it (LF-canonical, same rule as R3').
+    """ArrayContracts: re-derive pinned/dynarray-contracts.json and
+    byte-compare it (LF-canonical, same rule as VirtualSlots).
 
     The contract file is machine-derived end to end (DLL bytes +
     symbols.json); there is NO manual section and NO escape hatch:
@@ -793,7 +793,7 @@ def compare_dynarray_contracts(args, dll: pathlib.Path) -> int:
     silent pass."""
     committed = args.pinned / "dynarray-contracts.json"
     if not committed.is_file():
-        fail("R3'''", "committed dynarray-contracts.json exists",
+        fail("ArrayContracts", "committed dynarray-contracts.json exists",
              "missing",
              "regenerate with extract-dynarray-contracts.py "
              "--dll <pinned dll> --symbols pinned/symbols.json "
@@ -813,11 +813,11 @@ def compare_dynarray_contracts(args, dll: pathlib.Path) -> int:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=300,
                            cwd=str(REPO))
     except (OSError, subprocess.SubprocessError) as exc:
-        fail("R3'''", "extract-dynarray-contracts.py re-derives the "
+        fail("ArrayContracts", "extract-dynarray-contracts.py re-derives the "
              "contract", f"{type(exc).__name__}: {exc}")
         return 1
     if p.returncode != 0:
-        fail("R3'''", "extract-dynarray-contracts.py re-derives the "
+        fail("ArrayContracts", "extract-dynarray-contracts.py re-derives the "
              "contract", f"rc={p.returncode}",
              (p.stdout or "")[-800:] + (p.stderr or "")[-800:])
         return 1
@@ -827,7 +827,7 @@ def compare_dynarray_contracts(args, dll: pathlib.Path) -> int:
         doc = json.loads(b.decode("utf-8"))
         n = len(doc.get("derived") or {})
         n_drop = len(doc.get("dropped") or {})
-        ok("R3'''", f"dynarray-contracts.json re-derived byte-identically "
+        ok("ArrayContracts", f"dynarray-contracts.json re-derived byte-identically "
                     f"(schema {doc.get('schema')}; {n} instances, "
                     f"{n_drop} dropped fail-closed)")
         return 0
@@ -844,7 +844,7 @@ def compare_dynarray_contracts(args, dll: pathlib.Path) -> int:
             detail.append(f"  {' ' * 60}  committed={cb.get(k)}")
     except (json.JSONDecodeError, UnicodeDecodeError):
         detail = ["(non-JSON content in one side)"]
-    fail("R3'''", "dynarray-contracts.json re-derived byte-identical "
+    fail("ArrayContracts", "dynarray-contracts.json re-derived byte-identical "
          "to committed", "differs", "\n".join(detail))
     return 1
 
@@ -868,32 +868,32 @@ def main(argv=None) -> int:
     args.work.mkdir(parents=True, exist_ok=True)
 
     print("=" * 74)
-    print("R1  re-download BOTH pinned artefacts from their manifest source_url")
+    print("Sources  re-download BOTH pinned artefacts from their manifest source_url")
     print("=" * 74)
     if check_download(args) != 0:
         return 1
     print()
     print("=" * 74)
-    print("R2  re-derive pinned/ in an isolated dir (DLL + PDB publics)")
+    print("Exports  re-derive pinned/ in an isolated dir (DLL + PDB publics)")
     print("=" * 74)
     if check_rebuild(args) != 0:
         return 1
     print()
     print("=" * 74)
-    print("R3' re-derive pinned/vtable-slots.json (DLL bytes + symbols.json)")
+    print("VirtualSlots re-derive pinned/vtable-slots.json (DLL bytes + symbols.json)")
     print("=" * 74)
     inputs = json.loads((args.work / "inputs.json").read_text(encoding="utf-8"))
     if compare_vtable_slots(args, pathlib.Path(inputs["dll"])) != 0:
         return 1
     print()
     print("=" * 74)
-    print("R3'' re-derive pinned/mi-tables.json derived section (schema 4)")
+    print("BaseTables re-derive pinned/mi-tables.json derived section (schema 4)")
     print("=" * 74)
     if compare_mi_tables(args, pathlib.Path(inputs["dll"])) != 0:
         return 1
     print()
     print("=" * 74)
-    print("R3''' re-derive pinned/dynarray-contracts.json (per-instance layouts)")
+    print("ArrayContracts re-derive pinned/dynarray-contracts.json (per-instance layouts)")
     print("=" * 74)
     if compare_dynarray_contracts(args, pathlib.Path(inputs["dll"])) != 0:
         return 1

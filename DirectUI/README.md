@@ -24,7 +24,7 @@ git diff DirectUI/     # review what the generator change did
 `DuiEnums.h` captures runtime reflection. `ChildrenView.h` wraps a version-specific
 array layout checked against [the derived contract](../pinned/dynarray-contracts.json).
 Both names are registered in [ci_checks.py](../tools/dui-pipeline/ci_checks.py).
-Run the [fixture](../tests/w1-childrenview/README.md) after changing the view.
+Run the [fixture](../tests/childrenview/README.md) after changing the view.
 
 ## Using the library
 
@@ -47,11 +47,11 @@ Compile with `/Zc:wchar_t-` for ABI parity with the original headers
 
 ## Verifying coverage
 
-Run `pwsh -File tools/dui-pipeline/ci.ps1` from the repository root. G3 compares
-the class inventory with [classes.json](../pinned/classes.json). G4 checks the
+Run `pwsh -File tools/dui-pipeline/ci.ps1` from the repository root. Structure compares
+the class inventory with [classes.json](../pinned/classes.json). Symbols checks the
 compiled stub symbols against the expected exports. Stub bodies exist for that
 comparison only. Never link them into an application.
 
 A matching symbol does not establish the calling contract of a private method.
-Review the A1 and R6 reports for unresolved slots and partial coverage before
+Review the SlotIdentity and VTableLayout reports for unresolved slots and partial coverage before
 using a virtual interface. See [CI.md](../tools/dui-pipeline/CI.md).

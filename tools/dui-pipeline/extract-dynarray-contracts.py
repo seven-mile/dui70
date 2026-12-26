@@ -5,7 +5,7 @@ DynamicArray<T, 0> layout contracts from the pinned DLL bytes.
 
 Contract: this script NEVER hand-maintains a truth table. Every
 value is re-derived from (pinned DLL bytes + pinned symbols.json)
-on every run; repro.py gate R3''' byte-compares the re-derivation
+on every run; repro.py gate ArrayContracts byte-compares the re-derivation
 against the committed pinned/dynarray-contracts.json, so any hand
 edit drifts and fails CI.
 

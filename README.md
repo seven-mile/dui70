@@ -31,10 +31,10 @@ pwsh -File tools/dui-pipeline/run.ps1
 | 固定输入能否重建已提交的生成文件 | `pwsh -File tools/dui-pipeline/ci.ps1 -GoldenOnly` |
 | 声明、导出名与受审虚表是否一致 | `pwsh -File tools/dui-pipeline/ci.ps1` |
 | 能否从微软符号服务器的 DLL 和 PDB 重建证据 | `pwsh -File tools/dui-pipeline/repro.ps1` |
-| ChildrenView 是否在指定 DLL 上运行，错误样本能否被拒绝 | 先跑 repro，再执行 `pwsh -File tools/dui-pipeline/gen_childrenview_probe.ps1 -RunNegative` |
+| ChildrenView 是否在指定 DLL 上运行，错误样本能否被拒绝 | 先跑 repro，再执行 `pwsh -File tests/childrenview/run.ps1 -RunNegative` |
 
 完整检查需要 Windows 工具链和固定 DLL，首次运行需要网络。repro 还需要 LLVM 的 llvm-pdbutil 和 llvm-undname。修改生成规则后运行 `python tools/dui-pipeline/regen.py` 并一同提交生成差异。
 
-导出名一致只证明符号层面的匹配。ICF 折叠可能让多个函数共用地址，部分虚表槽位的身份仍未知。J1 只报告按名称推断的偏差。查看 A1、R6 的覆盖范围和 UNKNOWN 项后再决定能否调用具体接口。
+导出名一致只证明符号层面的匹配。ICF 折叠可能让多个函数共用地址，部分虚表槽位的身份仍未知。NameOrder 只报告按名称推断的偏差。查看 SlotIdentity、VTableLayout 的覆盖范围和 UNKNOWN 项后再决定能否调用具体接口。
 
 [绑定目录](DirectUI/README.md) · [数据契约](tools/dui-pipeline/INTERFACE.md) · [检查细节](tools/dui-pipeline/CI.md)

@@ -42,7 +42,7 @@ SCHEMA (schema: 1)
     ICF groups are DERIVED by grouping classes on equal vftable RVA -- there is
     deliberately no icf-groups.json exemption table (a hand-written list the
     gate reads would be an unconstrained hole: adding all 103 classes to it
-    would make the J1 gate pass vacuously). Editing an rva to fake a shared
+    would make the NameOrder gate pass vacuously). Editing an rva to fake a shared
     vtable is caught by R3' byte-comparison against re-derivation.
 
 USAGE

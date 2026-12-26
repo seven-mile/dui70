@@ -2,7 +2,7 @@
 
 // DirectUI::ElementProvider -- declarations derived from the real
 // dui70.dll export table + PDB publics.
-// W5 stage-2 MI emission (ElementProvider family): the
+// Multiple inheritance (ElementProvider family): the
 // RefcountBase@1@ subobject is the FIRST base; its table
 // carries this class's introduced virtuals in DLL slot
 // order (pinned mi-tables.json, schema 2). The DLL's real

@@ -7,9 +7,9 @@
 #include <windows.h>
 #include "dui_abi_types.h"
 
-#include <UIAutomationCore.h>  // Option D quarantine: SDK UIA types
+#include <UIAutomationCore.h>  // SDK isolation: SDK UIA types
 
-#include <UIAutomationCoreApi.h>  // Option D quarantine: SDK UIA types
+#include <UIAutomationCoreApi.h>  // SDK isolation: SDK UIA types
 
 namespace DirectUI
 {

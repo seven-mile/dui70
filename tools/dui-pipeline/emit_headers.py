@@ -769,7 +769,7 @@ GLOBAL_SCOPE_CLASSES = {
 # itself exports no vftable or virtuals). Their generated headers need at
 # least one pure virtual to make the base polymorphic, else the derived
 # classes emit no base-subobject vftable at all.
-# W5 stage-2: whether pinned/mi-tables.json (schema 2) is present in
+# Vtable layout: whether pinned/mi-tables.json (schema 2) is present in
 # the pinned directory -- gates the IProvider interface revision (the
 # real single-method interface) on the schema-2 contract being loaded.
 POLYMORPHIC_BASE_CLASSES = {
@@ -781,7 +781,7 @@ _MI_DOC_CACHE: dict | None = None
 SYMBOLS_CACHE: list | None = None
 _RULE_E_RECOVERED: dict = {}  # (cls, slot) -> rec
 _RULE_C_PLACEHOLDERS: dict[str, int] = {}
-# Batch-4b: contract slots whose ICF fold was resolved to the
+# contract slots whose ICF fold was resolved to the
 # class's own virtual by derived-witness singleton evidence
 # (cls -> [slot indices])
 _RULE_C_WITNESS_RESOLVED: dict[str, list] = {}
@@ -1029,7 +1029,7 @@ def _rule_e_recoveries(cls: str, members: list, tr,
                 # slot. TWO deterministic name-level witnesses break
                 # the tie; both are computed from pinned contracts:
                 #
-                # (w1) SAME-SHAPE TABLE WITNESS: another class's
+                # (same shape) SAME-SHAPE TABLE WITNESS: another class's
                 #      vtable-slots table of the SAME LENGTH whose
                 #      singleton/known slots agree with this
                 #      secondary's (the interface family shape).
@@ -1039,7 +1039,7 @@ def _rule_e_recoveries(cls: str, members: list, tr,
                 #      witnesses IXProviderCP slot 2 = {Destroy,
                 #      DestroyCP}; intersected with the derived
                 #      class's virtuals this is unique.
-                # (w2) derived-class membership: the candidate must
+                # (membership) derived-class membership: the candidate must
                 #      be an exported virtual of D (the override
                 #      declaration must exist to bind).
                 #
@@ -1050,7 +1050,7 @@ def _rule_e_recoveries(cls: str, members: list, tr,
                     if s.get("class") == d_cls and s.get("is_virtual")}
                 d_hits = [n for n in names if n in d_virt]
                 if len(d_hits) != 1:
-                    # (w1) same-shape witness tables from
+                    # (same shape) same-shape witness tables from
                     # vtable-slots.json: same slot count; singleton
                     # slots of the witness must match this secondary's
                     # singleton slots (the family shape anchor)
@@ -1179,7 +1179,7 @@ def mi_doc_loaded() -> bool:
 
 
 # ---------------------------------------------------------------------------
-# W5 stage-2: schema-2 MI emission (Provider family)
+# Vtable layout: schema-2 MI emission (Provider family)
 #
 # pinned/mi-tables.json (schema 2) carries, for every class with secondary
 # subobject tables, the primary AND secondary tables with slot RVAs, full
@@ -1250,7 +1250,7 @@ def mi_provider_shape(mi_entry: dict) -> dict | None:
     binary when a table's tail is unobservable (the next vftable
     follows contiguously; nothing in the bytes says where one
     interface's method list ends). The input lives in
-    pinned/mi-interface-lengths.json (G1-locked via pinned.sha256),
+    pinned/mi-interface-lengths.json (Inputs-locked via pinned.sha256),
     carries its own notes, and is cross-checked by R3'' (re-derivation
     of the mi-tables derived section) plus a negative control: feeding
     a WRONG length for one interface must flip the affected class's
@@ -1380,7 +1380,7 @@ def hwnd_provider_shape(mi_entry: dict) -> dict | None:
 # canonical, not layout). The 3 SDK secondaries are next-vftable
 # bounded. This models the real DLL's (unnamed) intermediate
 # 'RefcountBase-derived first base' as [RefcountBase + introduced
-# virtuals] directly -- consumer-ABI equivalent, verified by the A1
+# virtuals] directly -- consumer-ABI equivalent, verified by the SlotIdentity
 # secondary-table audit.
 EP_PROVIDER_RB_SLOTS = ["GetProxyCreator", "GetElement", "TossElement",
                         "Init"]
@@ -1430,7 +1430,7 @@ def mi_pattern_iface_name(cls: str) -> str:
     return "I" + cls
 
 # ---------------------------------------------------------------------------
-# W5 P2 pilot: Element vtable slot order
+# Legacy baseline: Element vtable slot order
 #
 # The generator emits virtuals in symbols.json alphabetical order, but C++
 # vtable slot order == declaration order. For DirectUI::Element the real
@@ -1442,7 +1442,7 @@ def mi_pattern_iface_name(cls: str) -> str:
 #
 # PILOT SCOPE (frozen by review): this is a per-class EVIDENCE mapping for
 # the Element pilot only -- NOT a general mechanism and NOT a hand-written
-# exemption for the J1 gate (J1 still derives its truth from
+# exemption for the NameOrder gate (NameOrder still derives its truth from
 # pinned/vtable-slots.json, which stays RVA-derived). Generalizing ICF
 # occupant derivation to the other 102 classes is future work.
 #
@@ -1499,7 +1499,7 @@ ELEMENT_PILOT_SLOT_ORDER = [
     "HandleUiaEventListener",          # 43
     "GetUiaFocusDelegate",             # 44 (ICF fold group)
 ]
-# MIGRATION ASSERTION ONLY (W5 full-contract v1): the table above is NO
+# MIGRATION ASSERTION ONLY (Vtable contract): the table above is NO
 # LONGER a generation source -- generation now consumes
 # pinned/vtable-slots.json via contract_reorder below. It is retained
 # exclusively as a cross-check that the contract-derived Element order
@@ -1508,7 +1508,7 @@ ELEMENT_PILOT_SLOT_ORDER = [
 
 
 # ---------------------------------------------------------------------------
-# W5 full vtable-contract consumption (v1)
+# Vtable contract
 #
 # The slot-order ground truth is pinned/vtable-slots.json: a pure function of
 # dui70.dll bytes + pinned/symbols.json, re-derived and byte-compared by
@@ -1534,7 +1534,7 @@ ELEMENT_PILOT_SLOT_ORDER = [
 # LOWER slot. Virtuals whose name never appears in the class's table
 # (generator synthetics like On<Class>Virt, GetProxyCreator injections)
 # keep their relative order after the bound units -- they are NOT
-# order-checkable by J1 and are counted in the generation report. Classes
+# order-checkable by NameOrder and are counted in the generation report. Classes
 # whose overload counts exceed their bound slots fail CLOSED with a
 # class/slot list (never silently dropped).
 
@@ -1806,7 +1806,7 @@ def contract_reorder(cls: str, members: list, slot_lists: list,
                      base_names: set | None = None,
                      override_votes: dict | None = None) -> list:
     """Reorder one class's member declarations into real vtable slot order
-    (W5 full-contract v1). `members` is the per-class callable list;
+    (Vtable contract). `members` is the per-class callable list;
     `slot_lists` is this class's entry from pinned/vtable-slots.json
     (position == slot index; each entry is a name, an ICF fold list, or []).
     Returns the reordered list. Raises SystemExit with a class/slot list if
@@ -2118,7 +2118,7 @@ def contract_classify(cls: str, members: list, slot_lists: list,
     # mi-tables secondaries (schema 3) carry the base-subobject views
     # (HWNDElement view incl. GetFocusableElement, IDialogElement incl.
     # OnChildLostFocus/OnChildReceivedFocus, ...) -- the same tables the
-    # R6 probe verifies. A name present there is a base-slot override
+    # VTableLayout probe verifies. A name present there is a base-slot override
     # with direct vtable evidence, not an unmodellable external.
     mi_names = _mi_own_slot_names(cls) or set()
     ext = sorted(x for x in (exported_virtuals or set())
@@ -2369,10 +2369,10 @@ EXTERNAL_BASE_INCLUDES = {
     "IServiceProvider": "servprov.h",
 }
 
-# Option D quarantine: the SDK UIA headers are no longer included by
+# SDK isolation: the SDK UIA headers are no longer included by
 # dui_abi_types.h, so every header whose own signatures reference SDK
 # UIA types must include them DIRECTLY (measured from the generated
-# tree + pinned signatures: .local/audit/uia-exp). UIAutomationCoreApi.h
+# tree + pinned signatures). UIAutomationCoreApi.h
 # requires UIAutomationCore.h first (PROPERTYID), so Core always
 # precedes Api. Detection is signature-driven (see
 # sdk_uia_includes_for) -- not a class-name list -- so new SDK-type
@@ -2394,7 +2394,7 @@ SDK_UIA_API_TYPE_TOKENS = ("AutomationIdentifierType", "UiaRaiseAutomationEvent"
 
 
 def sdk_uia_includes_for(members: list, data_members: list) -> list[str]:
-    """SDK UIA headers this class's own signatures require (Option D).
+    """SDK UIA headers this class's own signatures require (SDK interface selection).
 
     Scans the pinned param/return type text AND the mangled names (fn
     POINTER data members carry their pointee signature only in the
@@ -2512,7 +2512,7 @@ def render_mi_pattern_iface_header(iface: str, cls: str, members: list,
     interfaces live outside namespace DirectUI (UIA header
     convention), unlike IProvider/RefcountBase (6BIProvider@1@@).
 
-    OPTION-D YIELD (measured, .local/audit/uia-exp/FINDINGS.md v2):
+    SDK INTERFACE SELECTION:
     the generated struct's own signatures use SDK UIA types
     (IRawElementProviderSimple**, ScrollAmount, ToggleState*, ...), so
     this header includes the SDK UIAutomationCore.h DIRECTLY, before
@@ -2523,7 +2523,7 @@ def render_mi_pattern_iface_header(iface: str, cls: str, members: list,
     header defines its guard. If a future SDK renames the guard the
     struct reactivates and collides (C2011): FAIL-VISIBLE by design,
     never fail-silent. Under /Zc:wchar_t- (the official consumer
-    flag, pinned by G4) the SDK-derived overrides mangle exactly like
+    flag, pinned by Symbols) the SDK-derived overrides mangle exactly like
     the pinned exports (measured 13/13, symbol-exact).
 
     REQUIRED state: DUI_ABI_PROVIDER_ABI_REQUIRED hard-errors BEFORE the
@@ -2543,7 +2543,7 @@ def render_mi_pattern_iface_header(iface: str, cls: str, members: list,
              "",
              '#include "dui_abi_types.h"',
              "",
-             "// Mode semantics (Option D):",
+             "// Mode semantics (SDK interface selection):",
              "//   default (provider-only / SDK-first alike): this header",
              "//     includes the SDK UIAutomationCore.h and the SDK MIDL",
              "//     interface of this name is THE base in the TU; the",
@@ -2562,7 +2562,7 @@ def render_mi_pattern_iface_header(iface: str, cls: str, members: list,
              '#error "DUI_ABI_PROVIDER_ABI_REQUIRED: pattern interface headers are SDK-coupled by signature; a provider-ABI-required TU must not include this header (the SDK UIAutomationCore.h interfaces are mandatory here)"',
              "#endif",
              "",
-             "// Option D: this interface's methods use SDK UIA types",
+             "// SDK interface selection: this interface's methods use SDK UIA types",
              "// (IRawElementProviderSimple*, ScrollAmount, ...). The SDK",
              "// header is therefore pulled HERE, before the yield check --",
              "// the SDK MIDL interface is the base in every TU.",
@@ -2595,7 +2595,7 @@ def render_mi_pattern_iface_header(iface: str, cls: str, members: list,
             # bytes do not determine; instead BOTH fold slots carry
             # ABI placeholders (slot COUNT and vftable layout stay
             # exact; the two candidate declarations are documented in
-            # the comment). The G4-Y R2 check verifies the layout
+            # the comment). The ProviderABI R2 check verifies the layout
             # fold-tolerantly and records these slots as fold-UNKNOWN.
             cand = ", ".join(n for n in names if n in by_name)
             lines.append("    // ABI placeholder: ICF fold slot -- the")
@@ -2734,7 +2734,7 @@ def render_mi_provider_header(cls: str, members: list, data_members: list,
     lines = [banner,
              f"// DirectUI::{cls} -- declarations derived from the real",
              "// dui70.dll export table + PDB publics.",
-             f"// W5 stage-2 MI emission: base-subobject vftables verified",
+             f"// Multiple inheritance: base-subobject vftables verified",
              f"// against pinned mi-tables.json (schema 2).",
              "#pragma once",
              "",
@@ -2812,13 +2812,13 @@ def render_ep_provider_header(cls: str, members: list, data_members: list,
                       public IRawElementProviderSimple2
     with the introduced virtuals declared in the DLL's subobject-slot
     order reproduces the SAME five subobject tables (verified by the
-    A1 secondary-table audit); the header documents the modeling.
+    SlotIdentity secondary-table audit); the header documents the modeling.
     """
     rb_introduced = list(mi_shape["rb_introduced"])
     lines = [banner,
              f"// DirectUI::{cls} -- declarations derived from the real",
              "// dui70.dll export table + PDB publics.",
-             "// W5 stage-2 MI emission (ElementProvider family): the",
+             "// Multiple inheritance (ElementProvider family): the",
              "// RefcountBase@1@ subobject is the FIRST base; its table",
              "// carries this class's introduced virtuals in DLL slot",
              "// order (pinned mi-tables.json, schema 2). The DLL's real",
@@ -2958,7 +2958,7 @@ def render_hwnd_provider_header(cls: str, members: list, data_members: list,
     lines = [banner,
              f"// DirectUI::{cls} -- declarations derived from the real",
              "// dui70.dll export table + PDB publics.",
-             "// W5 stage-2 MI emission (HWNDElementProvider family): "
+             "// Multiple inheritance (HWNDElementProvider family): "
              "base-subobject",
              "// vftables verified against pinned mi-tables.json "
              "(schema 2).",
@@ -3053,7 +3053,7 @@ def render_mi_template_header(tpl_id: str, members: list,
     lines = [banner,
              f"// DirectUI::{tid} -- declarations derived from the real",
              "// dui70.dll export table + PDB publics.",
-             "// W5 stage-2 MI emission: base-subobject vftables verified",
+             "// Multiple inheritance: base-subobject vftables verified",
              "// against pinned mi-tables.json (schema 2).",
              "#pragma once",
              "",
@@ -3349,7 +3349,7 @@ def render_class_header(cls: str, members: list, data_members: list,
         if b in classes:
             lines.append(f'#include "{safe_name(b)}.h"')
             lines.append("")
-    # Batch-3e: covariant-override return types must be COMPLETE at
+    # covariant-override return types must be COMPLETE at
     # this class's declaration (C2555 otherwise: MSVC checks the
     # derived-to-base conversion when the override's return type
     # differs from the inherited pure's). TouchScrollViewer's
@@ -3371,12 +3371,12 @@ def render_class_header(cls: str, members: list, data_members: list,
             else:
                 lines.append(f"#include <{provider}>")
             lines.append("")
-    # Option D quarantine: this class's own signatures use SDK UIA
+    # SDK isolation: this class's own signatures use SDK UIA
     # types -> include the SDK headers directly (dui_abi_types.h no
     # longer provides them transitively). Signature-driven; Core
     # always precedes Api (Api needs Core's PROPERTYID).
     for sdk_hdr in sdk_uia_includes_for(members, data_members):
-        lines.append(f"#include <{sdk_hdr}>  // Option D quarantine: SDK UIA types")
+        lines.append(f"#include <{sdk_hdr}>  // SDK isolation: SDK UIA types")
         lines.append("")
     # explicit specializations: the template ARGUMENT types must be
     # complete-enough to name (DirectUI provider classes get their header;
@@ -3440,7 +3440,7 @@ def render_class_header(cls: str, members: list, data_members: list,
     # Access is recovered from the mangled name (access_of); sections are
     # emitted in public -> protected -> private order (matches the old
     # output exactly, keeping the golden diff stable).
-    # W5 full-contract v1: when the class has a primary vftable in
+    # Vtable contract: when the class has a primary vftable in
     # pinned/vtable-slots.json, its member declarations are reordered into
     # real vtable slot order by contract_reorder (generalized from the
     # Element pilot; the pilot table survives only as a migration
@@ -3475,7 +3475,7 @@ def render_class_header(cls: str, members: list, data_members: list,
             # real slot order (with or without placeholders)
             members = items
 
-    # Batch-3d: first-base secondary tail ordering. A class with NO
+    # first-base secondary tail ordering. A class with NO
     # primary vtable-slots entry (slot_lists None) whose own NEW
     # virtuals (names not in any base chain) all bind tail slots of
     # its FIRST-base secondary table appends those virtuals to the
@@ -3540,7 +3540,7 @@ def render_class_header(cls: str, members: list, data_members: list,
     if cls in POLYMORPHIC_BASE_CLASSES:
         # abstract in the real DLL (derived classes export base-subobject
         # vftables): one pure virtual makes this base polymorphic without
-        # adding any export of its own. W5 stage-2: for IProvider the
+        # adding any export of its own. Vtable layout: for IProvider the
         # pure virtual is the REAL interface method (GetProxyCreator,
         # one slot, pinned manual interface-length input); its PDB
         # "members" (ctor/assign folds) are compiler artifacts of the
@@ -3549,7 +3549,7 @@ def render_class_header(cls: str, members: list, data_members: list,
         # names still exist.
         lines.append("    public:")
         if cls == "IProvider" and mi_doc_loaded():
-            lines.append("        // W5 stage-2 schema-2: the real single")
+            lines.append("        // Vtable layout schema-2: the real single")
             lines.append("        // interface method (pinned mi-tables.json:")
             lines.append("        // IProvider secondary length 1, manual input).")
             lines.append("        // Return type: the fn-pointer shape comes from the")
@@ -3586,7 +3586,7 @@ def render_class_header(cls: str, members: list, data_members: list,
         lines.append("")
 
     if cls == "Element":
-        # W2 contract note (documented, NOT probed at runtime): the first
+        # Layout note (documented, NOT probed at runtime): the first
         # parameter of Element::Create is a creation-flags bitfield
         # (evidence domain: the pinned dui70.dll 10.0.26100.9278,
         # sha256 2080E43F5D997A3BD9827F38D8F3029D88F77A7F301966FBA10EC
@@ -3660,12 +3660,12 @@ def render_class_header(cls: str, members: list, data_members: list,
     if rejected_info is not None:
         # v2: explicit rejected/L2 banner (never silent original-order)
         if rejected_info.get("mode") == "l2":
-            lines.append("        // W5 CONTRACT: L2 IClassInfo slot0 layout")
+            lines.append("        // Contract: L2 IClassInfo slot0 layout")
             lines.append("        // problem -- tracked as a separate")
             lines.append("        // subproblem (not placeholder-masked).")
             lines.append("")
         else:
-            lines.append("        // W5 CONTRACT: REJECTED -- this class cannot be")
+            lines.append("        // Contract: REJECTED -- this class cannot be")
             lines.append("        // expressed in real-slot order with the current")
             lines.append("        // pipeline model; canonical order is deliberate.")
         if rejected_info.get("reason") == "external_virtuals":
@@ -3886,7 +3886,7 @@ def render_abi_types_header(banner: str) -> str:
     lines.append("#include <windows.h>")
     lines.append("#include <commctrl.h>       // _TREEITEM, tagNMCUSTOMDRAWINFO, _PSP")
     lines.append("#include <commdlg.h>        // _PROPSHEETPAGEW")
-    lines.append("// Option D quarantine (measured, .local/audit/uia-exp): the")
+    lines.append("// SDK isolation: the")
     lines.append("// SDK UIA headers are NOT included here anymore. The only")
     lines.append("// references in this prelude are comment-level; the real")
     lines.append("// consumers include the SDK headers directly: the 13 pattern")
@@ -4011,7 +4011,7 @@ def render_abi_types_header(banner: str) -> str:
     lines.append("    };")
     lines.append("")
     lines.append("    // IXBaby: the X-family content-host interface. Evidence")
-    lines.append("    // (batch 1, triage r6-xbaby-primary-triage.md): the DLL")
+    lines.append("    // (IXBaby primary table): the DLL")
     lines.append("    // carries an unsuffixed ??_7XBaby@@6B@ vftable (13 slots,")
     lines.append("    // 0x00115D08) stored at this+296 in the ctor -- the table")
     lines.append("    // XBaby introduces for its LAST base subobject. TouchXBaby's")
@@ -4321,9 +4321,9 @@ def render_interfaces_header(banner: str) -> str:
     lines.append("    // (vftable) for the base subobject that XProvider's ctor")
     lines.append("    // initializes; with an implicit public ctor it emits")
     lines.append("    // ??0IXProvider...QEAA as a COMDAT. Neither exists in the real DLL")
-    lines.append("    // (A4 precision target). The protected ctor is DECLARED but NOT")
+    lines.append("    // (symbol comparison). The protected ctor is DECLARED but NOT")
     lines.append("    // DEFINED: the stub obj then carries only an UNDEF reference to it")
-    lines.append("    // (never linked; A4 judges defined symbols only). 'struct' matches")
+    lines.append("    // (never linked; only defined symbols are compared). 'struct' matches")
     lines.append("    // the real mangling -- the DLL refers to IXProvider as PEAU")
     lines.append("    // (struct), e.g. ?GetProvider@XElement@DirectUI@@QEAAPEAUIXProvider@2@XZ,")
     lines.append("    // while IXProviderCP/IXElementCP mangle as PEAV (class) and stay 'class'.")
@@ -4435,15 +4435,15 @@ def main(argv=None) -> int:
     symbols = load_symbols(args.pinned / "symbols.json")
     tr = TypeTranslator(classes)
 
-    # W5 full-contract v1: the vtable slot-order ground truth. The table is
+    # Vtable contract: the vtable slot-order ground truth. The table is
     # a pure function of the DLL bytes + symbols.json (extract-vtable-
     # slots.py), re-derived and byte-compared by repro.py gate R3' -- the
     # emitter CONSUMES it, never duplicates it. Missing table = error: a
-    # silent fallback to alphabetical order would reintroduce W5.
+    # silent fallback to alphabetical order would discard slot order.
     slots_doc_path = args.pinned / "vtable-slots.json"
     if not slots_doc_path.is_file():
         print("emit_headers: ERROR  pinned/vtable-slots.json missing "
-              "(the W5 contract); refusing to emit alphabetical order",
+              "(the vtable contract); refusing to emit alphabetical order",
               file=sys.stderr)
         return 2
     slots_doc = json.loads(slots_doc_path.read_text(encoding="utf-8"))
@@ -4461,11 +4461,11 @@ def main(argv=None) -> int:
     override_votes = build_override_votes(inheritance, slot_tables)
     n_votes = sum(len(v) for v in override_votes.values())
 
-    # W5 stage-2 schema-2 MI tables (optional): provider-family classes
+    # Vtable layout schema-2 MI tables (optional): provider-family classes
     # with verified three-table MI layout leave the rejected path and
     # are emitted with interface-order slot identity. Membership is
     # decided from the pinned data alone (mi_provider_shape); the
-    # interface-length manual inputs are part of pinned (G1-locked).
+    # interface-length manual inputs are part of pinned (Inputs-locked).
     mi_doc = load_mi_tables(args.pinned)
     global _MI_DOC_CACHE
     _MI_DOC_CACHE = mi_doc
@@ -4475,7 +4475,7 @@ def main(argv=None) -> int:
     _MI_DOC_LOADED = mi_doc is not None
     mi_build_template_id_maps(symbols)
 
-    # Batch-3: base-clause order from DLL truth. classes.json carries
+    # base-clause order from DLL truth. classes.json carries
     # the PDB's base order, which can DIFFER from the real declaration
     # order; the constructor's vftable reference order (mi-tables
     # ctor_vftable_references) is .rdata truth (verified: TaskPage
@@ -4570,7 +4570,7 @@ def main(argv=None) -> int:
               f"({len(mi_shapes)} concrete + {len(mi_template_shapes)} "
               f"templates)")
 
-    # Batch-3b: flattened-intermediate recovery from slot OWNER
+    # flattened-intermediate recovery from slot OWNER
     # evidence (schema-4 mangles). The PDB (classes.json) can report
     # a class's direct bases FLATTENED: TouchScrollBar's real base is
     # ScrollBar (whose base is BaseScrollBar), but the PDB collapsed
@@ -4680,7 +4680,7 @@ def main(argv=None) -> int:
             for line in _flat_cls:
                 print(f"  {line}")
 
-        # Batch-4a: missing-edge recovery from full-table alignment
+        # missing-edge recovery from full-table alignment
         # (schema-4 mangles). The PDB can drop a class's inheritance
         # edge ENTIRELY (classes.json lists TouchEditBase: None) --
         # the header then renders as a standalone interface and the
@@ -5085,7 +5085,7 @@ def main(argv=None) -> int:
                         break
         if (cls == "IProvider" and mi_doc_loaded()
                 and cls in POLYMORPHIC_BASE_CLASSES):
-            # W5 stage-2: IProvider's PDB members (ctor/assign folds)
+            # Vtable layout: IProvider's PDB members (ctor/assign folds)
             # are ICF artifacts; the schema-2 interface block declares
             # them (private, stub-TU defined) instead of the walk.
             members = []
@@ -5123,7 +5123,7 @@ def main(argv=None) -> int:
             if "primary_iface" in mi_shape or "rb_introduced" in mi_shape:
                 # HWNDElementProvider family: the primary interface is a
                 # REAL SDK interface (UIAutomationCore.h owns it under
-                # Option D) and there is no PatternProvider intermediate
+                # SDK interface selection) and there is no PatternProvider intermediate
                 # -- no generated interface/template headers.
                 # ElementProvider family: abstract intermediate, no
                 # primary table and no pattern interface at all.
@@ -5162,7 +5162,7 @@ def main(argv=None) -> int:
         classification = None
         base_prefix = 0
         base_names = None
-        # Batch-2: a class with NO primary vtable-slots entry whose own
+        # a class with NO primary vtable-slots entry whose own
         # virtuals append to a FIRST base interface table (mi-tables
         # secondaries carry the tail) gets a SYNTHESIZED contract for
         # its own virtuals: slot_lists = the tail slots (resolved by
@@ -5181,7 +5181,7 @@ def main(argv=None) -> int:
                 synth_slots, _flen2, _fb = synth_info
                 slot_lists = synth_slots
                 synth_applied = True
-        # Batch-4b: witness fold-resolution for the OWN-TAIL region.
+        # witness fold-resolution for the OWN-TAIL region.
         # A class's contract (vtable-slots.json) records ICF folds as
         # name lists; in the class's own append region (beyond the
         # base prefix) a fold's members are body-sharing noise -- the
@@ -5234,7 +5234,7 @@ def main(argv=None) -> int:
                 # SINGLETON slot-identity in ANOTHER class's contract
                 # already pins a (possibly different) slot in the
                 # corpus; binding it here from witness evidence alone
-                # would override a contradicting vote (the A1
+                # would override a contradicting vote (the SlotIdentity
                 # selftest C control: mutating CCBase[46] OnNotify ->
                 # OnMessage creates a 1-vs-14 split vote across the
                 # family tables -- both slots must stay unbound).
@@ -5411,7 +5411,7 @@ def main(argv=None) -> int:
         else:
             print(f"    REJECTED {r['cls']:<26} vdtor-unplaced "
                   f"(no _E marker in {r.get('slots')} slots)")
-    # W5 contract binding report (known-signature vs unbindable virtuals)
+    # vtable contract binding report (known-signature vs unbindable virtuals)
     n_cls = len(contract_rows)
     n_bound = sum(r["bound"] for r in contract_rows)
     n_unbound = sum(r["unbound"] for r in contract_rows)

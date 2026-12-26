@@ -30,9 +30,8 @@
 //
 //   Measured on dui70.dll sha256 2080E43F5D997A3BD9827F38D8F3029D88F77A7F301966FBA10EC0ACAD9AA556
 //   (machine-tracked in pinned/dynarray-contracts.json -- re-derived and
-//   byte-compared by repro.py gate R3''' and cross-checked against this
-//   header's constants by the CI G-lite gate; original read-only audit:
-//   .local/audit/w1-dynamicarray-contract.md and .local/build/w1/):
+//   checked against these constants by ci.ps1 and exercised by
+//   tests/childrenview/run.ps1):
 //     +0x00  uint32 header : bits 0..27 = count, bit 28 = on-heap, bit 29 = owns
 //                          (bit 30/31 UNPROVEN -- not read here)
 //     +0x08  T* data, or the inline element storage
@@ -73,8 +72,8 @@
 //   or a reference type, which would misrepresent the DLL's actual ownership model
 //   (the tree owns its elements; the view owns nothing).
 //
-// Hand-written: registered in tools/dui-pipeline/ci_checks.py HANDWRITTEN, so G3
-// requires it to exist and G5 compiles it. It is NOT derived from pinned/ and must
+// Hand-written: registered in tools/dui-pipeline/ci_checks.py HANDWRITTEN, so the structure check
+// requires it to exist and the header check compiles it. It is NOT derived from pinned/ and must
 // never be regenerated over.
 #pragma once
 

@@ -14,12 +14,11 @@
 # declare them extern "C", matching the real DLL's export form.
 #
 # Usage:
-#   pwsh -File tools\dui-pipeline\run.ps1 [-SkipRun] [-SkipCodegen] [-RefreshPin] [-X86]
+#   pwsh -File tools\dui-pipeline\run.ps1 [-SkipRun] [-SkipCodegen] [-RefreshPin]
 param(
     [switch]$SkipRun,
     [switch]$SkipCodegen,
     [switch]$RefreshPin,
-    [switch]$X86,
     [string]$VcRoot,
     [string]$Python
 )

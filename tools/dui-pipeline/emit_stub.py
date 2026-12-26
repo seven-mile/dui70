@@ -17,7 +17,7 @@ Hard acceptance metric (contract: tools/dui-pipeline/INTERFACE.md):
 Notes:
   * The 86 plain-name C functions are emitted as one extra TU (CApi.cpp)
     covering every extern "C" export of the real DLL; the declarations
-    live in the aggregate header (DirectUI.h, C_API_DECLS table).
+    live in the aggregate header (DirectUI.h, see c_api.py).
   * 'vector deleting dtor' (??_E...) entries are compiler-generated, are
     not exports, and are never emitted.
   * 'default ctor closure' (??_F...) entries cannot be expressed in C++
@@ -409,12 +409,8 @@ def render_tu(cls: str, members: list, data_members: list,
 
 
 def render_c_api_tu(banner: str) -> str:
-    """Stub TU for the 86 plain-name extern "C" exports.
-
-    Every definition is trivial (zero/nullptr return); the ONLY purpose is
-    to materialize the exact undecorated symbol names the real dui70.dll
-    exports. Signatures mirror C_API_DECLS in emit_headers.py verbatim."""
-    from emit_headers import C_API_DECLS
+    """Emit linkage probes only for the public C declarations."""
+    from c_api import C_API_DECLS
 
     def body_of(decl: str) -> str:
         ret = decl.split("WINAPI")[0].strip()
@@ -426,7 +422,7 @@ def render_c_api_tu(banner: str) -> str:
 
     lines = [banner]
     lines.append("// Stub implementations for the plain-name extern \"C\" API exports")
-    lines.append("// of the real dui70.dll (86 entries).")
+    lines.append("// exposed in DirectUI.h.")
     lines.append("// Every definition exists solely to materialize the exact")
     lines.append("// undecorated symbol names of the real export table.")
     lines.append("")

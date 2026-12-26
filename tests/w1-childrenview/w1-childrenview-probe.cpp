@@ -87,10 +87,6 @@ static int g_heapCases = 0;
 static int g_inlineCases = 0;
 
 // ---------------------------------------------------------------------------
-// Independent oracle #2: the exported C wrapper, reached by NAME.
-// ---------------------------------------------------------------------------
-typedef void *(__stdcall *PFN_DUI70_ElementGetChildren)(Element *elem, Value **out);
-
 // Read the on-heap bit (28) from an array pointer, using the same measured
 // offsets ChildrenView uses. This lives in the PROBE, not in ChildrenView, so a
 // bug in the view cannot hide itself from the mode report.
@@ -378,27 +374,25 @@ static void RunCase(int n, bool negctl) {
   } else {
     printf("  mode=none rawCount=0\n");
   }
-  if (rawBorrow)
-    rawBorrow->Release();  // release the probe's own borrow immediately
 
   // ---- oracle A: ChildrenView -------------------------------------------------
   ChildrenView view = GetChildrenView(root);
 
-  // ---- oracle B: exported C wrapper, resolved by NAME -------------------------
-  PFN_DUI70_ElementGetChildren pExport =
-      (PFN_DUI70_ElementGetChildren)(void *)GetProcAddress(
-          GetModuleHandleW(L"dui70.dll"), "DUI70_ElementGetChildren");
-  Expect(pExport != nullptr, "DUI70_ElementGetChildren export resolved");
+  // Compile and exercise the public signature, including the borrow output.
   unsigned exportCount = 0;
-  if (pExport) {
+  {
     Value *vb = nullptr;
-    void *arr = pExport(root, &vb);
+    auto *arr = DUI70_ElementGetChildren(root, &vb);
+    Expect(arr == rawArray, "C export and member return the same children");
     if (vb) {
       if (arr)
         exportCount = ProbeCount(arr);
       vb->Release();
     }
   }
+
+  if (rawBorrow)
+    rawBorrow->Release();
 
   // ---- assertions -------------------------------------------------------------
   unsigned expected = negctl ? (unsigned)(n + 7) : (unsigned)n;

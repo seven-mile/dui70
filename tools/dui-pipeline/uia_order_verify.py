@@ -87,48 +87,9 @@ MANDATORY = [
 AUDITED_FLOOR = 33
 
 
-def _find_tool(name: str, hardcoded: str) -> str:
-    if pathlib.Path(hardcoded).is_file():
-        return hardcoded
-    p = shutil.which(name)
-    if p:
-        return p
-    raise SystemExit(f"uia_order_verify: {name} not found (neither "
-                     f"{hardcoded} nor PATH); run under msvc-dev-cmd")
+from msvc import probe_tools
 
-
-CL = _find_tool("cl.exe",
-                r"C:\Program Files\Microsoft Visual Studio\2022"
-                r"\Community\VC\Tools\MSVC\14.44.35207"
-                r"\bin\Hostx64\x64\cl.exe")
-DUMPBIN = _find_tool("dumpbin.exe",
-                     r"C:\Program Files\Microsoft Visual Studio\2022"
-                     r"\Community\VC\Tools\MSVC\14.44.35207"
-                     r"\bin\Hostx64\x64\dumpbin.exe")
-
-
-def _sdk_inc_dirs() -> list:
-    incs = []
-    msvc_local = (r"C:\Program Files\Microsoft Visual Studio\2022"
-                  r"\Community\VC\Tools\MSVC\14.44.35207\include")
-    if pathlib.Path(msvc_local).is_dir():
-        incs.append(msvc_local)
-    roots = (r"C:\Program Files (x86)\Windows Kits\10\Include",
-             r"C:\Program Files\Windows Kits\10\Include")
-    for root_s in roots:
-        root = pathlib.Path(root_s)
-        if not root.is_dir():
-            continue
-        for ver in sorted((x.name for x in root.iterdir() if x.is_dir()),
-                          reverse=True):
-            for sub in ("ucrt", "um", "shared"):
-                d = root / ver / sub
-                if d.is_dir():
-                    incs.append(str(d))
-    return incs
-
-
-INC = _sdk_inc_dirs()
+CL, DUMPBIN, INC = probe_tools()
 
 def _harvest_placeholder_pures(header_text: str, inc_dir) -> list:
     """All __DuiAbiSlot_<Class>_<n> placeholder pures visible to a TU

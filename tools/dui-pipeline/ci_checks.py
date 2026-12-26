@@ -84,15 +84,9 @@ def sha256_file(path: Path) -> str:
 
 
 # ----------------------------------------------------------------- capi-evidence
-# The FIVE plain-name C API exports that carry STRONG signature
-# evidence: a unique (or family-consistent) decorated C++ symbol at
-# the SAME RVA in pinned/symbols.json. The mangled form pins the
-# parameter COUNT and the pointer-ness of each parameter. The check
-# below derives those two facts from the mangled name and compares
-# them against the declaration the pipeline emits; a disagreement is
-# a hard FAIL. Everything else (81 exports, incl. the 4 sitting on
-# the 68-symbol ret-void mega-fold) has NO signature evidence and is
-# counted UNKNOWN -- never failed, never upgraded.
+# Each entry records a manually decoded parameter shape. Verify the
+# symbol/RVA association before comparing counts and pointer positions.
+# Neither the return ABI nor pointer depth follows from these checks.
 CAPI_STRONG_EVIDENCE = {
     # export name -> (decorated symbol, param count, pointer param
     # positions as a set of 0-based indices, pointer TYPEDEF names --
@@ -101,7 +95,7 @@ CAPI_STRONG_EVIDENCE = {
         ("?CreateDUIWrapperTouchEx@DirectUI@@YAJPEAVElement@1@"
          "PEAVIXProviderCP@1@PEAPEAUIUnknown@@@Z", 3, {0, 1, 2}, set()),
     "DUI70_DUIXmlParserSetXMLFromResource":
-        # long DUIXmlParser::SetXMLFromResource(u16, HINSTANCE, HINSTANCE)
+        # long DUIXmlParser::SetXMLFromResource(u32, HINSTANCE, HINSTANCE)
         # -- thiscall member: resId value + 2 HINSTANCE pointer params.
         # The DECL adds the leading `parser` this-pointer and spells
         # the HINSTANCEs via the SDK typedef (a pointer type without
@@ -115,9 +109,7 @@ CAPI_STRONG_EVIDENCE = {
          3, {0, 1, 2}, set()),
     "DuiCreateObject":
         ("?DuiCreateObject@@YAJAEBU_GUID@@0PEAPEAX@Z", 3, {2}, set()),
-    "DUI70_DUIXmlParserDestroy":
-        ("??$HDelete@VElement@DirectUI@@@DirectUI@@YAXPEAVElement@0@@Z",
-         1, {0}, set()),
+
 }
 
 
@@ -163,14 +155,7 @@ def _decl_signature(decl: str):
 
 
 def cmd_capi_evidence(args: argparse.Namespace) -> int:
-    """G-capi: declaration-vs-evidence check for the plain-name C API.
-
-    FAILS only when a declaration with STRONG evidence (same-RVA
-    decorated symbol, table above) disagrees with that evidence in
-    parameter count or pointer-ness. Declarations without evidence
-    stay UNKNOWN (counted, printed, never failed -- lead ruling: the
-    35 void*-shape exports are honest UNKNOWN, not violations).
-    """
+    """Check the reviewed set and the same-address subset independently."""
     exports_p: Path = args.exports
     inc: Path = args.include
     hdr = inc / "DirectUI.h"
@@ -217,6 +202,11 @@ def cmd_capi_evidence(args: argparse.Namespace) -> int:
             decls[sig[0]] = (d, sig[1], sig[2])
 
     problems = []
+    from c_api import C_API_DECLS
+    if [d.strip() for d in block.splitlines() if d.strip()] != C_API_DECLS:
+        problems.append("public C declarations differ from the reviewed list")
+    for name in CAPI_STRONG_EVIDENCE.keys() - decls.keys():
+        problems.append(f"missing declaration for {name}")
     unknown = 0
     checked = 0
     for name, (decl, pcount, ptr) in sorted(decls.items()):
@@ -373,7 +363,7 @@ def expected_totals(pinned: Path) -> dict:
 
     modname_total = sum over classes.json classes of |exported & DirectUI-scope
     symbols attributed to that class|  -- exactly verify_codegen.py's `total`.
-    capi_total    = count of plain-name (non '?') exports in exports.json.
+    capi_total    = number of public C declarations.
     """
     exports, symbols, classes = load_pinned(pinned)
     cls_list = classes["classes"]
@@ -382,7 +372,8 @@ def expected_totals(pinned: Path) -> dict:
         if s.get("is_exported") and in_directui_scope(s):
             by_class.setdefault(s.get("class"), set()).add(s["mangled"])
     modname_total = sum(len(by_class.get(c, set())) for c in cls_list)
-    capi_total = sum(1 for e in exports if not e["name"].startswith("?"))
+    from c_api import C_API_DECLS
+    capi_total = len(C_API_DECLS)
     return {
         "modname_total": modname_total,
         "capi_total": capi_total,
@@ -401,7 +392,7 @@ def cmd_totals(args: argparse.Namespace) -> int:
         print(json.dumps(t, indent=2))
     else:
         print(f"modname_total      = {t['modname_total']}  (from classes.json x symbols.json)")
-        print(f"capi_total         = {t['capi_total']}  (plain-name exports in exports.json)")
+        print(f"capi_total         = {t['capi_total']}  (public C declarations)")
         print(f"class_count        = {t['class_count']}")
         print(f"inheritance_count  = {t['inheritance_count']}")
         print(f"exports_total      = {t['exports_total']}")
@@ -661,6 +652,20 @@ def cmd_headers(args: argparse.Namespace) -> int:
 
     tmp = Path(args.workdir)
     tmp.mkdir(parents=True, exist_ok=True)
+    # C linkage hides parameter drift from the linker.
+    consumer = Path(__file__).resolve().parents[2] / "tests" / "abi" / "consumer.cpp"
+    for mode, options, diagnostic in (
+        ("consumer", ["/Zc:wchar_t-"], None),
+        ("native wchar_t", ["/Zc:wchar_t"], "DirectUI requires /Zc:wchar_t-"),
+        ("unknown export", ["/Zc:wchar_t-", "/DTEST_UNKNOWN_EXPORT"], "CreateDUIWrapper"),
+    ):
+        rc, out = _run([str(cl), "/nologo", "/Zs", "/std:c++20", "/EHsc",
+                        *options, *inc_flags, str(consumer)])
+        if (rc != 0 if diagnostic is None else rc == 0 or diagnostic not in out):
+            fail("consumer", mode, f"compiler rc={rc}", out[:1500])
+            return 1
+        print(f"consumer: {mode} {'accepted' if diagnostic is None else 'rejected as expected'}")
+
     bad: list[str] = []
     warn_total = 0
     for name in sample:

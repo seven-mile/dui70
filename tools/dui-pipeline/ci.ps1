@@ -388,7 +388,7 @@ if (-not $gitCmd -or -not $gitCmd.Source -or -not (Test-Path -LiteralPath $gitCm
 $script:Git = $gitCmd.Source
 Write-Info "git    : $script:Git"
 
-$needMsvc = -not $GoldenOnly -and (-not $SkipAbiCheck -or -not $SkipHeaderCheck)
+$needMsvc = -not $GoldenOnly -and (-not $SkipAbiCheck -or -not $SkipHeaderCheck -or -not $SkipJ1)
 # NOTE: PowerShell variable names are case-INSENSITIVE, so a local here must not
 # be named $vcToolsRoot/$sdkversion etc. -- that would silently clobber the
 # corresponding -VcRoot/-SdkVersion parameter and make explicit overrides be
@@ -398,6 +398,8 @@ if ($needMsvc) {
     $vcToolsRoot = Resolve-VcRoot
     $sdkVer = Resolve-SdkVersion
     $clExe  = Join-Path $vcToolsRoot 'bin/Hostx64/x64/cl.exe'
+    $env:DUI_PIPELINE_VCROOT = $vcToolsRoot
+    $env:DUI_PIPELINE_SDKROOT = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) "Windows Kits/10/Include/$sdkVer"
     Write-Info "msvc   : $vcToolsRoot"
     Write-Info "sdk    : $sdkVer"
 }
@@ -563,7 +565,7 @@ if ($SkipAbiCheck) {
     $gotCapi = [int]$capi.Groups[1].Value
     if ($gotCapi -ne $expCapi) {
         Fail-Gate 'G4' 'ABI fidelity' `
-            "extern-C $expCapi/$expCapi (derived from pinned/exports.json)" `
+            "extern-C $expCapi/$expCapi (public declarations in c_api.py)" `
             "verify_codegen reported $gotCapi/$gotCapi" `
             ($tail + @('', "full report: $report")) $dt
     }
@@ -900,11 +902,6 @@ if ($SkipJ1) {
     }
 
     # ------------------------------------------- G-capi C API decl evidence
-    # ENFORCED (conflict-only): the 5 strong-evidence C API decls
-    # (same-RVA decorated symbol) must agree with that evidence in
-    # param count and pointer-ness. The 81 no-evidence decls (incl.
-    # the 68-symbol ret-void mega-fold occupants) are UNKNOWN --
-    # counted, never failed, never upgraded (lead ruling).
     Write-Head 'GCA  C API decl-evidence (enforced, conflict-only)'
     $t0c = Get-Date
     $rc_ = Invoke-Tool $py @($script:Checks, 'capi-evidence',
@@ -913,7 +910,7 @@ if ($SkipJ1) {
     $tailc = @($rc_.Out.TrimEnd() -split "`r?`n" | Select-Object -Last 8)
     if ($rc_.Rc -eq 0) {
         Add-Gate 'GCA' 'C API decl-evidence' 'PASS' $dtc `
-            '5/5 strong-evidence consistent; UNKNOWN counted'
+            'reviewed declarations match; same-RVA evidence checked'
     } elseif ($rc_.Rc -eq 2) {
         Fail-Gate 'GCA' 'C API decl-evidence' `
             'inputs parse (DirectUI.h + exports.json)' `

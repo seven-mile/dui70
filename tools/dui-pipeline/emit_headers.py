@@ -3869,6 +3869,15 @@ def render_abi_types_header(banner: str) -> str:
     lines.append("//       'const wchar_t*' == 'const unsigned short*' (UCString).")
     lines.append("#pragma once")
     lines.append("")
+    lines.extend([
+        "#if !defined(_MSC_VER) || !defined(_M_X64) || defined(_M_ARM64EC)",
+        '#error DirectUI requires an MSVC-compatible x64 target',
+        "#endif",
+        "#include <type_traits>",
+        'static_assert(sizeof(void*) == 8, "DirectUI requires 64-bit pointers");',
+        'static_assert(std::is_same_v<wchar_t, unsigned short>, "DirectUI requires /Zc:wchar_t-");',
+        "",
+    ])
     lines.append("#include <windows.h>")
     lines.append("#include <commctrl.h>       // _TREEITEM, tagNMCUSTOMDRAWINFO, _PSP")
     lines.append("#include <commdlg.h>        // _PROPSHEETPAGEW")
@@ -4339,157 +4348,18 @@ def render_interfaces_header(banner: str) -> str:
     return "\n".join(lines)
 
 
-# Complete plain-name C API export table (86 entries, alphabetical).
-# The export table carries ONLY the undecorated name; on x64 there is one
-# calling convention, so any signature compiles to the same plain symbol.
-# Types are chosen to be harmless for stubs (pointer-friendly) and useful
-# for consumers: known shapes come from UITest usage and the public DirectUI
-# headers; unknown shapes use conservative (void*/int) parameter lists.
-C_API_DECLS = [
-    # -- color/brush enum helpers (CreateStyle value baking) --
-    "unsigned long WINAPI ARGBColorFromEnumI(int e);",
-    "unsigned long WINAPI BrushFromEnumI(int e);",
-    "unsigned long WINAPI ColorFromEnumI(int e);",
-    # -- animation control (UITest experiment consumers) --
-    "int  WINAPI IsAnimationsEnabled(void);",
-    "void WINAPI EnableAnimations(void);",
-    "void WINAPI DisableAnimations(void);",
-    "void WINAPI DUIStopPVLAnimation(void* element);",
-    # -- callstack tracking --
-    "void WINAPI DisableInitCallstackTracking(void);",
-    # -- DUI wrapper creation (DUser interop) --
-    "void* WINAPI CreateDUIWrapper(void);",
-    "void* WINAPI CreateDUIWrapperEx(unsigned short const* name, unsigned short const* info);",
-    "void* WINAPI CreateDUIWrapperFromResource(int resId, unsigned short const* name, void* module);",
-    # ?CreateDUIWrapperTouchEx@DirectUI@@YAJPEAVElement@1@PEAVIXProviderCP@1@PEAPEAUIUnknown@@@Z
-    # (rva 0xD8E10, same address as the export): long(Element*, IXProviderCP*, IUnknown**).
-    "long WINAPI CreateDUIWrapperTouchEx(DirectUI::Element* element, DirectUI::IXProviderCP* provider, IUnknown** out);",
-    # -- touch tooltip --
-    "long WINAPI CreateTouchTooltip(void* element, int flags, void** tooltip);",
-    # -- DUI70_* flat C API (scripting interop family) --
-    "void* WINAPI DUI70_DUIXmlParserCreate(void);",
-    "long  WINAPI DUI70_DUIXmlParserCreateElement(void* parser, void* parent, void** element);",
-    # ??$HDelete@VElement@DirectUI@@@DirectUI@@YAXPEAVElement@0@@Z (rva 0x5FF20):
-    # loads vtable[0] (vector deleting dtor) and tail-calls the release path --
-    # the parameter is the Element to delete, not a parser.
-    "void WINAPI DUI70_DUIXmlParserDestroy(DirectUI::Element* element);",
-    # Export rva 0x88FD0 is a thunk: movzwl %dx (resId is u16), r8 = L"UIFILE"
-    # (resource type), r9 = original r8; callee is
-    # DUIXmlParser::SetXMLFromResource(name, type, HINSTANCE, HINSTANCE).
-    # Both HINSTANCEs come from the caller (FindResource pattern).
-    "long WINAPI DUI70_DUIXmlParserSetXMLFromResource(DirectUI::DUIXmlParser* parser, unsigned short resId, HINSTANCE mod1, HINSTANCE mod2);",
-    "long  WINAPI DUI70_ElementAddListener(void* element, void* listener);",
-    "void  WINAPI DUI70_ElementDestroy(void* element);",
-    "long  WINAPI DUI70_ElementEndDefer(void* element);",
-    "void* WINAPI DUI70_ElementFindDescendent(void* element, int atom);",
-    "void* WINAPI DUI70_ElementGetChildren(void* element);",
-    "void* WINAPI DUI70_ElementGetRoot(void* element);",
-    "long  WINAPI DUI70_ElementRemoveListener(void* element, void* listener);",
-    "long  WINAPI DUI70_ElementSetAccRole(void* element, int role);",
-    "long  WINAPI DUI70_ElementSetAccessible(void* element, void* accessible);",
-    "long  WINAPI DUI70_ElementSetContentAlign(void* element, int align);",
-    "long  WINAPI DUI70_ElementSetContentString(void* element, unsigned short const* s);",
-    "long  WINAPI DUI70_ElementSetFont(void* element, unsigned short const* font);",
-    "long  WINAPI DUI70_ElementSetID(void* element, unsigned short const* id);",
-    "long  WINAPI DUI70_ElementSetLayoutPos(void* element, int pos);",
-    "long  WINAPI DUI70_ElementSetVisible(void* element, int visible);",
-    "long  WINAPI DUI70_ElementStartDefer(void* element);",
-    "int   WINAPI DUI70_IsTouchButtonClickEqual(int a, int b);",
-    # ??$CreateElementT@VRichText@DirectUI@@@@YAJPEAVElement@@PEAKPEAPEAVRichText@@Z
-    # (rva 0x600A0): long(Element*, unsigned long*, RichText**). Same shape as
-    # DuiCreateObject: first instruction `andq $0,(%r8)` dereferences out.
-    "long WINAPI DUI70_RichTextCreate(DirectUI::Element* parent, unsigned long* flags, DirectUI::RichText** out);",
-    "long  WINAPI DUI70_RichTextSetConstrainLayout(void* richtext, int constrain);",
-    "void  WINAPI DUI70_ValueRelease(void* value);",
-    # -- shadow text --
-    "long WINAPI DUIDrawShadowText(void* hdc, unsigned short const* s, unsigned int cch, struct _RECT* rect, unsigned int format, unsigned long color, int offsetX, int offsetY, int thickness, unsigned long shadowColor);",
-    "long WINAPI DrawShadowTextEx(void* hdc, unsigned short const* s, unsigned int cch, struct _RECT* rect, unsigned int format, unsigned long color, int offsetX, int offsetY, int thickness, unsigned long shadowColor, void* opts);",
-    # -- object creation --
-    # Signature verified from the DLL's own unexported C++ symbol at the same
-    # RVA as the export (?DuiCreateObject@@YAJAEBU_GUID@@0PEAPEAX@Z, both at
-    # 0x8B00) and from the disassembly (first instruction `andq $0,(%r8)`
-    # dereferences the third parameter). Two-argument calls leave r8 as
-    # garbage and access-violate before any GUID comparison runs.
-    "long WINAPI DuiCreateObject(struct _GUID const& clsid, struct _GUID const& riid, void** out);",
-    "long WINAPI ElementFromGadget(void* gadget, DirectUI::Element** out);",
-    # -- theme handle cache --
-    "void WINAPI FlushThemeHandles(void);",
-    "void WINAPI PurgeThemeHandles(void);",
-    "void* WINAPI GetThemeHandle(int classId);",
-    # -- misc --
-    "void WINAPI ForceDebugBreak(void);",
-    "unsigned int WINAPI GetDesktopDPI(unsigned int* dpiX, unsigned int* dpiY);",
-    "void WINAPI SetDesktopDPIOverride(unsigned int dpiX, unsigned int dpiY);",
-    "unsigned int WINAPI GetScaleFactor(void);",
-    "long WINAPI GetElementDataEntry(void* gadget, void** out);",
-    "long WINAPI GetElementMacro(void* gadget, void** out);",
-    "void* WINAPI GetFontCache(void);",
-    "long WINAPI HStrDup(unsigned short const* s, unsigned short** out);",
-    "long WINAPI HrSysAllocString(unsigned short const* s, unsigned short** out);",
-    # -- process/thread init (UITest consumers) --
-    "long WINAPI InitProcessPriv(int duiVersion, unsigned short* unk1, char unk2, bool bEnableUIAutomationProvider);",
-    "long WINAPI UnInitProcessPriv(unsigned short* unk1);",
-    "long WINAPI InitThread(int iDontKnow);",
-    "void WINAPI UnInitThread(void);",
-    "void WINAPI SkipDLLUnloadInitChecks(void);",
-    # -- preprocessor / factories --
-    "long WINAPI InitPreprocessor(void);",
-    "long WINAPI PreprocessBuffer(void);",
-    "void WINAPI RegisterPVLBehaviorFactory(void);",
-    # -- string helpers --
-    "unsigned short* WINAPI MultiByteToUnicode(char const* s);",
-    "char* WINAPI UnicodeToMultiByte(unsigned short const* s);",
-    "unsigned short WINAPI StrToID(UCString resId);",
-    # -- queries --
-    "int WINAPI IsPalette(void);",
-    "int WINAPI IsUIAutomationProviderEnabled(void);",
-    # -- accessibility --
-    "void WINAPI NotifyAccessibilityEvent(void* element, int eventId);",
-    # -- message pump (UITest consumers) --
-    "int  WINAPI StartMessagePump(void);",
-    "void WINAPI StopMessagePump(void);",
-    # -- UIA sinks --
-    "void WINAPI UiaHideOnGetObject(void* element);",
-    "void WINAPI UiaOnDestroySink(void* element);",
-    "void* WINAPI UiaOnGetObject(void* element, unsigned int childId, void* riid);",
-    "void WINAPI UiaOnToolTip(void* element, int action);",
-    # -- control registration (UITest consumer: RegisterAllControls) --
-    "int WINAPI RegisterAllControls(void);",
-    "int WINAPI RegisterBaseControls(void);",
-    "int WINAPI RegisterBrowserControls(void);",
-    "int WINAPI RegisterCommonControls(void);",
-    "int WINAPI RegisterExtendedControls(void);",
-    "int WINAPI RegisterMacroControls(void);",
-    "int WINAPI RegisterMiscControls(void);",
-    "int WINAPI RegisterStandardControls(void);",
-    "int WINAPI RegisterXControls(void);",
-    # -- misc setters --
-    "void WINAPI SetDefAction(void* element, void* action);",
-    "void WINAPI AllowAllScalingPlateaus(void);",
-    # -- imaging --
-    "long WINAPI BlurBitmap(void* src, void* dst, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5, float a6, float a7, void* a8);",
-    "long WINAPI ProcessAlphaBitmapI(void* a0, int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5, unsigned int a6, unsigned int a7, unsigned int a8, void* a9, void* a10);",
-]
+# Only expose C entry points with call-site or symbol evidence.
+# Keep the full export inventory in the def file.
+from c_api import C_API_DECLS
 
 
 def render_extern_c_block() -> str:
-    """extern "C" declarations for ALL 86 plain-name C API exports.
-    The real DLL exports these as undecorated C symbols; declaring them
-    extern "C" produces exactly the same symbol shape for the linker.
-    The export table carries only the names, so the parameter lists are
-    pipeline-recovered where known (UITest usage, public DirectUI headers)
-    and conservative elsewhere. Verification checks the NAME set (dumpbin
-    plain names vs declarations), not signatures."""
-    lines = []
-    lines.append("")
-    lines.append("// ---------------------------------------------------------------------------")
-    lines.append('// extern "C" API -- the complete plain-name export set of the real')
-    lines.append("// dui70.dll (86 entries). Signatures are pipeline-recovered where known")
-    lines.append("// and conservative elsewhere; the export table itself only carries the")
-    lines.append('// undecorated names, which extern "C" reproduces exactly.')
-    lines.append("// ---------------------------------------------------------------------------")
-    lines.append('extern "C" {')
-    lines.append("")
+    lines = [
+        "",
+        "// Selected C exports. See tools/dui-pipeline/c_api.py for evidence limits.",
+        "// The import library also contains names without a callable declaration.",
+        'extern "C" {',
+    ]
     for d in C_API_DECLS:
         lines.append(d)
     lines.append("")

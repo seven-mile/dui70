@@ -321,7 +321,7 @@ def main(argv=None) -> int:
         f"({pct:.2f}%)  {'**100% ACHIEVED**' if pct == 100 else '**NOT 100%**'}"
     )
 
-    # extern "C" purity + completeness: the 86 plain-name C exports must be
+    # extern "C" purity + completeness: public C declarations must be
     # (a) never emitted as C++-decorated namespace-level functions, and
     # (b) ALL present as plain definitions across the stub TUs (CApi.cpp).
     # Note: a plain C name (e.g. InitThread) can coexist with a same-named
@@ -345,7 +345,9 @@ def main(argv=None) -> int:
                     capi_bad.append(f"{stem}: {nm}")
             elif nm in export_names:
                 capi_plain.add(nm)
-    capi_missing = export_names - capi_plain
+    from c_api import C_API_DECLS
+    declared = {d.split("WINAPI ")[1].split("(")[0] for d in C_API_DECLS}
+    capi_missing = declared - capi_plain
     if capi_missing:
         all_ok = False
         report.append(f"## extern-C completeness: FAIL ({len(capi_missing)} plain-name "
@@ -359,7 +361,7 @@ def main(argv=None) -> int:
             report.append(f"  - {b}")
     if not capi_bad and not capi_missing:
         report.append(f"## extern-C purity: OK (no decorated C-API symbols; "
-                      f"all {len(export_names)} plain-name exports defined)")
+                      f"all {len(declared)} plain-name exports defined)")
     text = "\n".join([summary, ""] + report) + "\n"
     print(text)
     if args.report:

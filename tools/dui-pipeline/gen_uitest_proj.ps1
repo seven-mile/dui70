@@ -9,24 +9,23 @@
 #
 # Usage:
 #   pwsh -File gen_uitest_proj.ps1 [-Lib <path>] [-OutDir <dir>] [-VcRoot <msvc>] `
-#                                  [-SdkVersion <ver>] [-VcpkgRoot <root>] [-X86]
+#                                  [-SdkVersion <ver>] [-VcpkgRoot <root>]
 param(
     [string]$Lib,
     [string]$OutDir,
     [string]$IncludeDir,   # generated headers dir; default DirectUI\include (golden tree)
     [string]$VcRoot,
     [string]$SdkVersion,
-    [string]$VcpkgRoot,
-    [switch]$X86
+    [string]$VcpkgRoot
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 
 if (-not $IncludeDir) { $IncludeDir = Join-Path $repo 'DirectUI\include' }
 
-$arch = if ($X86) { 'x86' } else { 'x64' }
+$arch = 'x64'
 $hostArch = 'Hostx64'
-$targetArch = if ($X86) { 'x86' } else { 'x64' }
+$targetArch = 'x64'
 
 # --- toolchain discovery ----------------------------------------------------
 if (-not $VcRoot) {
@@ -51,7 +50,7 @@ if (-not $SdkVersion) {
     if (-not $SdkVersion) { throw "Windows SDK not found; pass -SdkVersion <10.0.xxxxx.0>" }
 }
 if (-not $VcpkgRoot) {
-    $detoursPkg0 = if ($X86) { 'x86-windows' } else { 'x64-windows' }
+    $detoursPkg0 = 'x64-windows'
     $probe = Join-Path "installed\$detoursPkg0" 'include\detours'
     $candidates = @($env:VCPKG_ROOT, $env:VCPKG_INSTALLATION,
                     (Join-Path $env:LOCALAPPDATA 'vcpkg'),
@@ -77,7 +76,7 @@ $sdkBin = Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\bin\$SdkVersion\$t
 #     vcpkg include dir already added to INCLUDE further down).
 # The filter below means an absent NuGet dir is simply not put on the include path.
 $wilInc = Join-Path $repo 'packages\Microsoft.Windows.ImplementationLibrary.1.0.230629.1\include'
-$detoursPkg = if ($X86) { 'x86-windows' } else { 'x64-windows' }
+$detoursPkg = 'x64-windows'
 $detoursInc = Join-Path $VcpkgRoot "installed\$detoursPkg\include"
 $detoursLib = Join-Path $VcpkgRoot "installed\$detoursPkg\lib"
 if (-not (Test-Path (Join-Path $wilInc 'wil\common.h')) -and

@@ -196,100 +196,23 @@
 #include "XProvider.h"
 #include "XResourceProvider.h"
 
-// ---------------------------------------------------------------------------
-// extern "C" API -- the complete plain-name export set of the real
-// dui70.dll (86 entries). Signatures are pipeline-recovered where known
-// and conservative elsewhere; the export table itself only carries the
-// undecorated names, which extern "C" reproduces exactly.
-// ---------------------------------------------------------------------------
+// Selected C exports. See tools/dui-pipeline/c_api.py for evidence limits.
+// The import library also contains names without a callable declaration.
 extern "C" {
-
-unsigned long WINAPI ARGBColorFromEnumI(int e);
-unsigned long WINAPI BrushFromEnumI(int e);
-unsigned long WINAPI ColorFromEnumI(int e);
-int  WINAPI IsAnimationsEnabled(void);
-void WINAPI EnableAnimations(void);
-void WINAPI DisableAnimations(void);
-void WINAPI DUIStopPVLAnimation(void* element);
-void WINAPI DisableInitCallstackTracking(void);
-void* WINAPI CreateDUIWrapper(void);
-void* WINAPI CreateDUIWrapperEx(unsigned short const* name, unsigned short const* info);
-void* WINAPI CreateDUIWrapperFromResource(int resId, unsigned short const* name, void* module);
 long WINAPI CreateDUIWrapperTouchEx(DirectUI::Element* element, DirectUI::IXProviderCP* provider, IUnknown** out);
-long WINAPI CreateTouchTooltip(void* element, int flags, void** tooltip);
-void* WINAPI DUI70_DUIXmlParserCreate(void);
-long  WINAPI DUI70_DUIXmlParserCreateElement(void* parser, void* parent, void** element);
-void WINAPI DUI70_DUIXmlParserDestroy(DirectUI::Element* element);
-long WINAPI DUI70_DUIXmlParserSetXMLFromResource(DirectUI::DUIXmlParser* parser, unsigned short resId, HINSTANCE mod1, HINSTANCE mod2);
-long  WINAPI DUI70_ElementAddListener(void* element, void* listener);
-void  WINAPI DUI70_ElementDestroy(void* element);
-long  WINAPI DUI70_ElementEndDefer(void* element);
-void* WINAPI DUI70_ElementFindDescendent(void* element, int atom);
-void* WINAPI DUI70_ElementGetChildren(void* element);
-void* WINAPI DUI70_ElementGetRoot(void* element);
-long  WINAPI DUI70_ElementRemoveListener(void* element, void* listener);
-long  WINAPI DUI70_ElementSetAccRole(void* element, int role);
-long  WINAPI DUI70_ElementSetAccessible(void* element, void* accessible);
-long  WINAPI DUI70_ElementSetContentAlign(void* element, int align);
-long  WINAPI DUI70_ElementSetContentString(void* element, unsigned short const* s);
-long  WINAPI DUI70_ElementSetFont(void* element, unsigned short const* font);
-long  WINAPI DUI70_ElementSetID(void* element, unsigned short const* id);
-long  WINAPI DUI70_ElementSetLayoutPos(void* element, int pos);
-long  WINAPI DUI70_ElementSetVisible(void* element, int visible);
-long  WINAPI DUI70_ElementStartDefer(void* element);
-int   WINAPI DUI70_IsTouchButtonClickEqual(int a, int b);
+long WINAPI DUI70_DUIXmlParserSetXMLFromResource(DirectUI::DUIXmlParser* parser, unsigned int resId, HINSTANCE mod1, HINSTANCE mod2);
 long WINAPI DUI70_RichTextCreate(DirectUI::Element* parent, unsigned long* flags, DirectUI::RichText** out);
-long  WINAPI DUI70_RichTextSetConstrainLayout(void* richtext, int constrain);
-void  WINAPI DUI70_ValueRelease(void* value);
-long WINAPI DUIDrawShadowText(void* hdc, unsigned short const* s, unsigned int cch, struct _RECT* rect, unsigned int format, unsigned long color, int offsetX, int offsetY, int thickness, unsigned long shadowColor);
-long WINAPI DrawShadowTextEx(void* hdc, unsigned short const* s, unsigned int cch, struct _RECT* rect, unsigned int format, unsigned long color, int offsetX, int offsetY, int thickness, unsigned long shadowColor, void* opts);
 long WINAPI DuiCreateObject(struct _GUID const& clsid, struct _GUID const& riid, void** out);
-long WINAPI ElementFromGadget(void* gadget, DirectUI::Element** out);
-void WINAPI FlushThemeHandles(void);
-void WINAPI PurgeThemeHandles(void);
-void* WINAPI GetThemeHandle(int classId);
-void WINAPI ForceDebugBreak(void);
-unsigned int WINAPI GetDesktopDPI(unsigned int* dpiX, unsigned int* dpiY);
-void WINAPI SetDesktopDPIOverride(unsigned int dpiX, unsigned int dpiY);
-unsigned int WINAPI GetScaleFactor(void);
-long WINAPI GetElementDataEntry(void* gadget, void** out);
-long WINAPI GetElementMacro(void* gadget, void** out);
-void* WINAPI GetFontCache(void);
-long WINAPI HStrDup(unsigned short const* s, unsigned short** out);
-long WINAPI HrSysAllocString(unsigned short const* s, unsigned short** out);
-long WINAPI InitProcessPriv(int duiVersion, unsigned short* unk1, char unk2, bool bEnableUIAutomationProvider);
-long WINAPI UnInitProcessPriv(unsigned short* unk1);
-long WINAPI InitThread(int iDontKnow);
-void WINAPI UnInitThread(void);
-void WINAPI SkipDLLUnloadInitChecks(void);
-long WINAPI InitPreprocessor(void);
-long WINAPI PreprocessBuffer(void);
-void WINAPI RegisterPVLBehaviorFactory(void);
-unsigned short* WINAPI MultiByteToUnicode(char const* s);
-char* WINAPI UnicodeToMultiByte(unsigned short const* s);
-unsigned short WINAPI StrToID(UCString resId);
-int WINAPI IsPalette(void);
-int WINAPI IsUIAutomationProviderEnabled(void);
-void WINAPI NotifyAccessibilityEvent(void* element, int eventId);
-int  WINAPI StartMessagePump(void);
-void WINAPI StopMessagePump(void);
-void WINAPI UiaHideOnGetObject(void* element);
-void WINAPI UiaOnDestroySink(void* element);
-void* WINAPI UiaOnGetObject(void* element, unsigned int childId, void* riid);
-void WINAPI UiaOnToolTip(void* element, int action);
+DirectUI::DynamicArray<DirectUI::Element*, 0>* WINAPI DUI70_ElementGetChildren(DirectUI::Element* element, DirectUI::Value** borrow);
+long WINAPI InitProcessPriv(int duiVersion, unsigned short* reserved, char flags, bool enableUIAutomation);
+long WINAPI UnInitProcessPriv(unsigned short* reserved);
+long WINAPI InitThread(int flags);
 int WINAPI RegisterAllControls(void);
-int WINAPI RegisterBaseControls(void);
-int WINAPI RegisterBrowserControls(void);
-int WINAPI RegisterCommonControls(void);
-int WINAPI RegisterExtendedControls(void);
-int WINAPI RegisterMacroControls(void);
-int WINAPI RegisterMiscControls(void);
-int WINAPI RegisterStandardControls(void);
-int WINAPI RegisterXControls(void);
-void WINAPI SetDefAction(void* element, void* action);
-void WINAPI AllowAllScalingPlateaus(void);
-long WINAPI BlurBitmap(void* src, void* dst, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5, float a6, float a7, void* a8);
-long WINAPI ProcessAlphaBitmapI(void* a0, int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned int a5, unsigned int a6, unsigned int a7, unsigned int a8, void* a9, void* a10);
+unsigned short WINAPI StrToID(UCString resId);
+int WINAPI StartMessagePump(void);
+int WINAPI IsAnimationsEnabled(void);
+void WINAPI EnableAnimations(void);
+long WINAPI RegisterPVLBehaviorFactory(void);
 
 } // extern "C"
 

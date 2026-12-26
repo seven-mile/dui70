@@ -30,56 +30,9 @@ is vacuous and the selftest reports that as an error.
 import argparse, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 
 
-def _find_tool(name: str, hardcoded: str) -> str:
-    """Prefer the hardcoded local toolchain path (pinned local runs);
-    fall back to PATH resolution (CI runners provision MSVC via
-    msvc-dev-cmd). Fail loudly when neither exists."""
-    if pathlib.Path(hardcoded).is_file():
-        return hardcoded
-    p = shutil.which(name)
-    if p:
-        return p
-    raise SystemExit(f"slot-abi-audit: {name} not found (neither "
-                     f"{hardcoded} nor PATH); run under msvc-dev-cmd "
-                     "or add MSVC to PATH")
+from msvc import probe_tools
 
-
-def _sdk_inc_dirs() -> list:
-    """MSVC + Windows SDK include dirs: the pinned local layout first
-    (MSVC 14.44 + SDK 10.0.26100.0), otherwise every installed Windows
-    Kits version newest-first plus cl.exe's sibling include dir (CI
-    runners provision different versions -- never assume one path)."""
-    incs = []
-    msvc_local = (r"C:\Program Files\Microsoft Visual Studio\2022"
-                  r"\Community\VC\Tools\MSVC\14.44.35207\include")
-    if pathlib.Path(msvc_local).is_dir():
-        incs.append(msvc_local)
-    else:
-        vc_inc = pathlib.Path(CL).parent.parent.parent / "include"
-        if vc_inc.is_dir():
-            incs.append(str(vc_inc))
-    roots = (r"C:\Program Files (x86)\Windows Kits\10\Include",
-             r"C:\Program Files\Windows Kits\10\Include")
-    for root_s in roots:
-        root = pathlib.Path(root_s)
-        if not root.is_dir():
-            continue
-        for ver in sorted((x.name for x in root.iterdir() if x.is_dir()),
-                          reverse=True):
-            for sub in ("ucrt", "um", "shared"):
-                d = root / ver / sub
-                if d.is_dir():
-                    incs.append(str(d))
-    return incs
-
-
-CL = _find_tool("cl.exe",
-                r"C:\Program Files\Microsoft Visual Studio\2022"
-                r"\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64\cl.exe")
-DUMPBIN = _find_tool("dumpbin.exe",
-                     r"C:\Program Files\Microsoft Visual Studio\2022"
-                     r"\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64\dumpbin.exe")
-INC = _sdk_inc_dirs()
+CL, DUMPBIN, INC = probe_tools()
 
 
 def build_probe(cls, table, tmp):

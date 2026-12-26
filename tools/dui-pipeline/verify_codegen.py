@@ -197,7 +197,7 @@ def obj_symbols(tc: Toolchain, obj: Path) -> set[str]:
     names = set()
     for line in proc.stdout.splitlines():
         m = re.search(r"External\s+\|\s+(\S+)", line)
-        if m:
+        if m and "UNDEF" not in line[:m.start()].split():
             names.add(m.group(1))
     return names
 
@@ -211,6 +211,118 @@ def class_target_set(symbols: list, cls: str) -> set[str]:
             if s.get("class") == cls
             and s.get("is_exported")
             and in_directui_scope(s)}
+
+
+# Exact names outside the stub surface. Changing the model must never
+# implicitly add exclusions. Review these when extending the bindings.
+UNBOUND_CPP = {
+    # Namespace functions and data
+    "?DumpDuiTree@@YAXPEAVElement@DirectUI@@H@Z",
+    "?DumpDuiProperties@@YAXPEAVElement@DirectUI@@@Z",
+    "?g_dwElSlot@DirectUI@@3KA",
+    "?GetColorFromValue@DirectUI@@YAJPEAVElement@1@PEAVValue@1@PEAK@Z",
+    "?_CreateAndSetLayout@DirectUI@@YAJPEAVElement@1@P6AJHPEAHPEAPEAVValue@1@@ZH1@Z",
+    "?SyncElementAlphaFromForegroundAlpha@DirectUI@@YAXPEAVElement@1@@Z",
+    "?GetColorFromProperty@DirectUI@@YAJPEAVElement@1@PEBUPropertyInfo@1@HPEAK@Z",
+    # No generated class
+    "?Create@ScrubBehavior@@SAJPEAPEAUIDuiBehavior@@@Z",
+}
+
+# No reviewed public C declaration yet.
+UNBOUND_C = set("""
+ARGBColorFromEnumI
+AllowAllScalingPlateaus
+BlurBitmap
+BrushFromEnumI
+ColorFromEnumI
+CreateDUIWrapper
+CreateDUIWrapperEx
+CreateDUIWrapperFromResource
+CreateTouchTooltip
+DUI70_DUIXmlParserCreate
+DUI70_DUIXmlParserCreateElement
+DUI70_DUIXmlParserDestroy
+DUI70_ElementAddListener
+DUI70_ElementDestroy
+DUI70_ElementEndDefer
+DUI70_ElementFindDescendent
+DUI70_ElementGetRoot
+DUI70_ElementRemoveListener
+DUI70_ElementSetAccRole
+DUI70_ElementSetAccessible
+DUI70_ElementSetContentAlign
+DUI70_ElementSetContentString
+DUI70_ElementSetFont
+DUI70_ElementSetID
+DUI70_ElementSetLayoutPos
+DUI70_ElementSetVisible
+DUI70_ElementStartDefer
+DUI70_IsTouchButtonClickEqual
+DUI70_RichTextSetConstrainLayout
+DUI70_ValueRelease
+DUIDrawShadowText
+DUIStopPVLAnimation
+DisableAnimations
+DisableInitCallstackTracking
+DrawShadowTextEx
+ElementFromGadget
+EnableAnimations
+FlushThemeHandles
+ForceDebugBreak
+GetDesktopDPI
+GetElementDataEntry
+GetElementMacro
+GetFontCache
+GetScaleFactor
+GetThemeHandle
+HStrDup
+HrSysAllocString
+InitPreprocessor
+IsPalette
+IsUIAutomationProviderEnabled
+MultiByteToUnicode
+NotifyAccessibilityEvent
+PreprocessBuffer
+ProcessAlphaBitmapI
+PurgeThemeHandles
+RegisterBaseControls
+RegisterBrowserControls
+RegisterCommonControls
+RegisterExtendedControls
+RegisterMacroControls
+RegisterMiscControls
+RegisterStandardControls
+RegisterXControls
+SetDefAction
+SetDesktopDPIOverride
+SkipDLLUnloadInitChecks
+StopMessagePump
+UiaHideOnGetObject
+UiaOnDestroySink
+UiaOnGetObject
+UiaOnToolTip
+UnicodeToMultiByte
+""".split())
+
+
+def check_coverage(exports, symbols, classes, declared):
+    """Reconcile the PE inventory before restricting a run to selected TUs."""
+    from collections import Counter
+
+    pe = Counter(e["name"] for e in exports)
+    model = Counter(s["mangled"] for s in symbols if s.get("is_exported"))
+    targets = Counter(s["mangled"] for s in symbols
+                      if s.get("is_exported") and s.get("class") in classes
+                      and in_directui_scope(s))
+    routes = targets + Counter(declared) + Counter(UNBOUND_CPP | UNBOUND_C)
+    errors = []
+    for name in sorted(pe.keys() | model.keys() | routes.keys()):
+        if pe[name] != 1 or model[name] != 1 or routes[name] != 1:
+            errors.append(f"{name}: PE={pe[name]}, model={model[name]}, routes={routes[name]}")
+    if errors:
+        raise ValueError("export coverage mismatch\n" + "\n".join(errors))
+    return (f"PE exports: {len(pe)} ({len(targets)} class, {len(declared)} C, "
+            f"{len(UNBOUND_CPP)} excluded C++, {len(UNBOUND_C)} undeclared C)")
 
 
 def main(argv=None) -> int:
@@ -230,16 +342,23 @@ def main(argv=None) -> int:
                          "winrt/ (default: WindowsSdkDir env)")
     args = ap.parse_args(argv)
 
-    tc = Toolchain(*_find_toolchain(args.vcbin, args.sdk))
+    from c_api import C_API_DECLS
+    declared = [d.split("WINAPI ")[1].split("(")[0] for d in C_API_DECLS]
+    exports = json.loads((args.pinned / "exports.json").read_text(encoding="utf-8"))["exports"]
 
     # class list from pinned/classes.json
     classes = json.loads((args.pinned / "classes.json").read_text(encoding="utf-8"))["classes"]
+    symbols = json.loads((args.pinned / "symbols.json").read_text(encoding="utf-8"))["symbols"]
+    try:
+        coverage = check_coverage(exports, symbols, set(classes), declared)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 1
     if args.classes:
         classes = [c.strip() for c in args.classes.split(",") if c.strip()]
 
-    symbols = json.loads((args.pinned / "symbols.json").read_text(encoding="utf-8"))["symbols"]
-
-    report = []
+    tc = Toolchain(*_find_toolchain(args.vcbin, args.sdk))
+    report = [coverage]
     total_match = total = 0
     all_ok = True
     tu_done: dict[str, set[str]] = {}   # tu-stem -> merged symbol set
@@ -247,6 +366,7 @@ def main(argv=None) -> int:
     def tu_symbols(stem: str) -> set[str]:
         """Compile (once) the TU for stem plus its companion .asm files,
         return the merged External symbol set."""
+        nonlocal all_ok
         if stem in tu_done:
             return tu_done[stem]
         src = args.src / f"{stem}.cpp"
@@ -326,9 +446,7 @@ def main(argv=None) -> int:
     # CLASS MEMBER (FontCache::InitThread) in the real DLL — those are
     # distinct exports. Only decorated names resolving to namespace-level
     # functions (DirectUI::InitThread) violate the rule.
-    export_names = {e["name"] for e in json.loads(
-        (args.pinned / "exports.json").read_text(encoding="utf-8"))["exports"]
-        if not e["name"].startswith("?")}
+    export_names = {e["name"] for e in exports if not e["name"].startswith("?")}
     capi_bad = []
     capi_plain = set()
     for stem, got in tu_done.items():
@@ -343,9 +461,7 @@ def main(argv=None) -> int:
                     capi_bad.append(f"{stem}: {nm}")
             elif nm in export_names:
                 capi_plain.add(nm)
-    from c_api import C_API_DECLS
-    declared = {d.split("WINAPI ")[1].split("(")[0] for d in C_API_DECLS}
-    capi_missing = declared - capi_plain
+    capi_missing = set(declared) - capi_plain
     if capi_missing:
         all_ok = False
         report.append(f"## extern-C completeness: FAIL ({len(capi_missing)} plain-name "

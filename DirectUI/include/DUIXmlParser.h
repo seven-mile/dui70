@@ -171,13 +171,13 @@ namespace DirectUI
         long _SetProperties(IXmlReader*, IClassInfo*, Element*);
         long _SetXMLFromResource(unsigned short const*, unsigned short const*, HINSTANCE__*, HINSTANCE__*, HINSTANCE__*);
         long _SetupParserState(HINSTANCE__*, HINSTANCE__*);
-        static DUIXmlParser::FunctionDefinition<unsigned long> const s_fdClr[1];
-        static DUIXmlParser::FunctionDefinition<class Value*> const s_fdFill[1];
-        static DUIXmlParser::FunctionDefinition<class Value*> const s_fdGraphic[1];
-        static DUIXmlParser::FunctionDefinition<int> const s_fdInt[1];
-        static DUIXmlParser::FunctionDefinition<struct ScaledRECT> const s_fdRect[1];
-        static DUIXmlParser::FunctionDefinition<struct ScaledSIZE> const s_fdSize[1];
-        static DUIXmlParser::FunctionDefinition<class Value*> const s_fdString[1];
+        DUI70_IMPORT_DATA static DUIXmlParser::FunctionDefinition<unsigned long> const s_fdClr[1];
+        DUI70_IMPORT_DATA static DUIXmlParser::FunctionDefinition<class Value*> const s_fdFill[1];
+        DUI70_IMPORT_DATA static DUIXmlParser::FunctionDefinition<class Value*> const s_fdGraphic[1];
+        DUI70_IMPORT_DATA static DUIXmlParser::FunctionDefinition<int> const s_fdInt[1];
+        DUI70_IMPORT_DATA static DUIXmlParser::FunctionDefinition<struct ScaledRECT> const s_fdRect[1];
+        DUI70_IMPORT_DATA static DUIXmlParser::FunctionDefinition<struct ScaledSIZE> const s_fdSize[1];
+        DUI70_IMPORT_DATA static DUIXmlParser::FunctionDefinition<class Value*> const s_fdString[1];
 
         private:
         void SetParseState(_DUI_PARSE_STATE);

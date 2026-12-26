@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Emit the MSVC module-definition (.def) file for dui70 from the pinned export table.
 
-Input is pinned/exports.json (see tools/dui-pipeline/INTERFACE.md).
+Inputs are pinned/exports.json and pinned/symbols.json (see tools/dui-pipeline/INTERFACE.md).
 Output is DirectUI/dui70.def — the golden, git-tracked export manifest. Consumers
 build the import library themselves:
 
@@ -37,6 +37,12 @@ def load_exports(pinned_dir: Path) -> list[dict]:
     entries = data.get("exports")
     if not entries:
         raise ValueError("exports.json has no entries")
+    symbols = json.loads((pinned_dir / "symbols.json").read_text(encoding="utf-8"))
+    kinds = {s["mangled"]: s["kind"] for s in symbols["symbols"] if s["is_exported"]}
+    if set(kinds) != {entry["name"] for entry in entries}:
+        raise ValueError("exports and classified symbols disagree")
+    for entry in entries:
+        entry["data"] = kinds[entry["name"]] in {"data", "vftable"}
     return entries
 
 
@@ -47,7 +53,7 @@ def write_def(entries: list[dict], out: Path, library: str = "dui70") -> None:
         name = e["name"]
         if not name or any(c.isspace() for c in name):
             raise ValueError(f"invalid export name: {name!r}")
-        lines.append(f"    {name}")
+        lines.append(f"    {name}" + (" DATA" if e["data"] else ""))
     out.parent.mkdir(parents=True, exist_ok=True)
     # .def must be ANSI/ASCII for lib.exe; decorated names are pure ASCII.
     out.write_text("\n".join(lines) + "\n", encoding="ascii", errors="strict")

@@ -46,12 +46,12 @@ namespace DirectUI
         virtual void SetKeyFocus(void);
         long SetProvider(IUnknown*);
         static UID UnhandledSyschar(void);
-        static const unsigned int s_uButtonFocusChangeMsg;
-        static const unsigned int s_uNavigateOutMsg;
-        static const unsigned int s_uUnhandledSyscharMsg;
+        DUI70_IMPORT_DATA static const unsigned int s_uButtonFocusChangeMsg;
+        DUI70_IMPORT_DATA static const unsigned int s_uNavigateOutMsg;
+        DUI70_IMPORT_DATA static const unsigned int s_uUnhandledSyscharMsg;
 
         private:
-        static IClassInfo* s_pClassInfo;
+        DUI70_IMPORT_DATA static IClassInfo* s_pClassInfo;
     };
 
 } // namespace DirectUI

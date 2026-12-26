@@ -34,7 +34,7 @@ namespace DirectUI
         static void SetClassInfoPtr(IClassInfo*);
 
         private:
-        static IClassInfo* s_pClassInfo;
+        DUI70_IMPORT_DATA static IClassInfo* s_pClassInfo;
     };
 
 } // namespace DirectUI

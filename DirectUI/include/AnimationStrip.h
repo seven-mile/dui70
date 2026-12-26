@@ -185,7 +185,7 @@ namespace DirectUI
         long Start(void);
         void Stop(void);
         void UnloadCommonControlExports(void);
-        static IClassInfo* s_pClassInfo;
+        DUI70_IMPORT_DATA static IClassInfo* s_pClassInfo;
     };
 
 } // namespace DirectUI

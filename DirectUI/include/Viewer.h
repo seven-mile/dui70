@@ -158,7 +158,7 @@ namespace DirectUI
         private:
         Element* _GetContent(void);
         bool _InternalEnsureVisible(int, int, int, int);
-        static IClassInfo* s_pClassInfo;
+        DUI70_IMPORT_DATA static IClassInfo* s_pClassInfo;
     };
 
 } // namespace DirectUI

@@ -46,7 +46,7 @@ namespace DirectUI
         unsigned long SetStyle(unsigned long);
 
         private:
-        static IClassInfo* s_pClassInfo;
+        DUI70_IMPORT_DATA static IClassInfo* s_pClassInfo;
     };
 
 } // namespace DirectUI

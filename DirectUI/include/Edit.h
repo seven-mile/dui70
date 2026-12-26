@@ -66,7 +66,7 @@ namespace DirectUI
         private:
         unsigned int GetTextHeight(void);
         void PropertyChangedCore(PropertyInfo const*, int, Value*, HWND__*);
-        static IClassInfo* s_pClassInfo;
+        DUI70_IMPORT_DATA static IClassInfo* s_pClassInfo;
     };
 
 } // namespace DirectUI

@@ -64,11 +64,11 @@ namespace DirectUI
         static long RaiseStructureEvents(void);
         static long RaiseVisibilityEvents(void);
         static bool WantEvent(Schema::Event, int);
-        static const int cChangeBulk;
-        static _RTL_CRITICAL_SECTION g_cs;
-        static unsigned int* __ptr32 g_eventRegisteredMap;
-        static bool g_fWantAnyEvent;
-        static UiaArray<int>* g_pArrayPropertyEvent;
+        DUI70_IMPORT_DATA static const int cChangeBulk;
+        DUI70_IMPORT_DATA static _RTL_CRITICAL_SECTION g_cs;
+        DUI70_IMPORT_DATA static unsigned int* __ptr32 g_eventRegisteredMap;
+        DUI70_IMPORT_DATA static bool g_fWantAnyEvent;
+        DUI70_IMPORT_DATA static UiaArray<int>* g_pArrayPropertyEvent;
     };
 
 } // namespace DirectUI

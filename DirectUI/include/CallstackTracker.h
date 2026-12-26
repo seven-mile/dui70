@@ -33,20 +33,20 @@ namespace DirectUI
         static int InitializeDllInfo(void);
         static int InitializeSymbols(void);
         static int IsCorrectImageHlpVersion(void);
-        static const int INITIALSTACKSKIP;
-        static const int STACKDEPTH;
-        static IMGHLPFN_LOAD* __ptr32 s_ImageHlpFuncList;
-        static void* s_hProcess;
-        static HINSTANCE__* s_hinstImageHlp;
-        static HINSTANCE__* s_hinstNtDll;
-        static _RTL_RUN_ONCE s_initonceInit;
-        static struct API_VERSION* (__cdecl* s_pfnImagehlpApiVersionEx)(struct API_VERSION*);
-        static unsigned short (__cdecl* s_pfnRtlCaptureStackBackTrace)(unsigned long, unsigned long, void**, unsigned long*);
-        static int (__cdecl* s_pfnSymFromAddr)(void*, unsigned __int64, unsigned __int64*, struct _SYMBOL_INFO*);
-        static int (__cdecl* s_pfnSymGetModuleInfo64)(void*, unsigned __int64, struct _IMAGEHLP_MODULE64*);
-        static int (__cdecl* s_pfnSymInitialize)(void*, char const*, int);
-        static unsigned __int64 (__cdecl* s_pfnSymLoadModule64)(void*, void*, char const*, char const*, unsigned __int64, unsigned long);
-        static unsigned long (__cdecl* s_pfnSymSetOptions)(unsigned long);
+        DUI70_IMPORT_DATA static const int INITIALSTACKSKIP;
+        DUI70_IMPORT_DATA static const int STACKDEPTH;
+        DUI70_IMPORT_DATA static IMGHLPFN_LOAD* __ptr32 s_ImageHlpFuncList;
+        DUI70_IMPORT_DATA static void* s_hProcess;
+        DUI70_IMPORT_DATA static HINSTANCE__* s_hinstImageHlp;
+        DUI70_IMPORT_DATA static HINSTANCE__* s_hinstNtDll;
+        DUI70_IMPORT_DATA static _RTL_RUN_ONCE s_initonceInit;
+        DUI70_IMPORT_DATA static struct API_VERSION* (__cdecl* s_pfnImagehlpApiVersionEx)(struct API_VERSION*);
+        DUI70_IMPORT_DATA static unsigned short (__cdecl* s_pfnRtlCaptureStackBackTrace)(unsigned long, unsigned long, void**, unsigned long*);
+        DUI70_IMPORT_DATA static int (__cdecl* s_pfnSymFromAddr)(void*, unsigned __int64, unsigned __int64*, struct _SYMBOL_INFO*);
+        DUI70_IMPORT_DATA static int (__cdecl* s_pfnSymGetModuleInfo64)(void*, unsigned __int64, struct _IMAGEHLP_MODULE64*);
+        DUI70_IMPORT_DATA static int (__cdecl* s_pfnSymInitialize)(void*, char const*, int);
+        DUI70_IMPORT_DATA static unsigned __int64 (__cdecl* s_pfnSymLoadModule64)(void*, void*, char const*, char const*, unsigned __int64, unsigned long);
+        DUI70_IMPORT_DATA static unsigned long (__cdecl* s_pfnSymSetOptions)(unsigned long);
     };
 
 } // namespace DirectUI

@@ -20,7 +20,7 @@ namespace DirectUI
         long GetHandle(unsigned short const*, HINSTANCE__**);
 
         private:
-        static long volatile g_cRefCount;
+        DUI70_IMPORT_DATA static long volatile g_cRefCount;
     };
 
 } // namespace DirectUI

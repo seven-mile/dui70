@@ -40,8 +40,8 @@ namespace DirectUI
 
         private:
         long GetAccessibleImpl(IAccessible**, bool);
-        static unsigned int const g_rgMouseMap[1][3];
-        static IClassInfo* s_pClassInfo;
+        DUI70_IMPORT_DATA static unsigned int const g_rgMouseMap[1][3];
+        DUI70_IMPORT_DATA static IClassInfo* s_pClassInfo;
 
         public:
         virtual long GetAccessibleImpl(IAccessible**);

@@ -42,8 +42,8 @@ namespace DirectUI
 
         private:
         static AccessibleButton::ACCESSIBLEROLE const* FindAccessibleRole(int);
-        static AccessibleButton::ACCESSIBLEROLE const c_rgar[1];
-        static IClassInfo* s_pClassInfo;
+        DUI70_IMPORT_DATA static AccessibleButton::ACCESSIBLEROLE const c_rgar[1];
+        DUI70_IMPORT_DATA static IClassInfo* s_pClassInfo;
     };
 
 } // namespace DirectUI

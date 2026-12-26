@@ -127,9 +127,9 @@ namespace DirectUI
         static HICON__* ReloadIcon(Graphic*, float);
         static long StrDupW(unsigned short const*, unsigned short**);
         void _ZeroRelease(void);
-        static const int c_RefCountBitOffset;
-        static const long c_RefCountMask;
-        static const long c_SingleRefCount;
+        DUI70_IMPORT_DATA static const int c_RefCountBitOffset;
+        DUI70_IMPORT_DATA static const long c_RefCountMask;
+        DUI70_IMPORT_DATA static const long c_SingleRefCount;
     };
 
 } // namespace DirectUI

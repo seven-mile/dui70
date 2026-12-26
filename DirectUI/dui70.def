@@ -696,221 +696,221 @@ EXPORTS
     ??4XResourceProvider@DirectUI@@QEAAAEAV01@AEBV01@@Z
     ??B?$SafeArrayAccessor@H@DirectUI@@QEAAPEAHXZ
     ??BTaskPage@DirectUI@@QEAAPEAU_PSP@@XZ
-    ??_7?$PatternProvider@VExpandCollapseProvider@DirectUI@@UIExpandCollapseProvider@@$00@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VExpandCollapseProvider@DirectUI@@UIExpandCollapseProvider@@$00@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VGridItemProvider@DirectUI@@UIGridItemProvider@@$01@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VGridItemProvider@DirectUI@@UIGridItemProvider@@$01@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VGridProvider@DirectUI@@UIGridProvider@@$02@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VGridProvider@DirectUI@@UIGridProvider@@$02@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VInvokeProvider@DirectUI@@UIInvokeProvider@@$0A@@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VInvokeProvider@DirectUI@@UIInvokeProvider@@$0A@@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VRangeValueProvider@DirectUI@@UIRangeValueProvider@@$03@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VRangeValueProvider@DirectUI@@UIRangeValueProvider@@$03@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VScrollItemProvider@DirectUI@@UIScrollItemProvider@@$05@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VScrollItemProvider@DirectUI@@UIScrollItemProvider@@$05@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VScrollProvider@DirectUI@@UIScrollProvider@@$04@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VScrollProvider@DirectUI@@UIScrollProvider@@$04@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VSelectionItemProvider@DirectUI@@UISelectionItemProvider@@$06@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VSelectionItemProvider@DirectUI@@UISelectionItemProvider@@$06@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VSelectionProvider@DirectUI@@UISelectionProvider@@$07@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VSelectionProvider@DirectUI@@UISelectionProvider@@$07@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VTableItemProvider@DirectUI@@UITableItemProvider@@$09@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VTableItemProvider@DirectUI@@UITableItemProvider@@$09@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VTableProvider@DirectUI@@UITableProvider@@$08@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VTableProvider@DirectUI@@UITableProvider@@$08@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VToggleProvider@DirectUI@@UIToggleProvider@@$0L@@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VToggleProvider@DirectUI@@UIToggleProvider@@$0L@@DirectUI@@6BRefcountBase@1@@
-    ??_7?$PatternProvider@VValueProvider@DirectUI@@UIValueProvider@@$0M@@DirectUI@@6BIProvider@1@@
-    ??_7?$PatternProvider@VValueProvider@DirectUI@@UIValueProvider@@$0M@@DirectUI@@6BRefcountBase@1@@
-    ??_7AccessibleButton@DirectUI@@6B@
-    ??_7AnimationStrip@DirectUI@@6B@
-    ??_7AutoButton@DirectUI@@6B@
-    ??_7BaseScrollBar@DirectUI@@6B@
-    ??_7BaseScrollViewer@DirectUI@@6BElement@1@@
-    ??_7BaseScrollViewer@DirectUI@@6BIElementListener@1@@
-    ??_7Bind@DirectUI@@6B@
-    ??_7BorderLayout@DirectUI@@6B@
-    ??_7Browser@DirectUI@@6B@
-    ??_7BrowserSelectionProxy@DirectUI@@6B@
-    ??_7Button@DirectUI@@6B@
-    ??_7CCAVI@DirectUI@@6B@
-    ??_7CCBase@DirectUI@@6B@
-    ??_7CCBaseCheckRadioButton@DirectUI@@6B@
-    ??_7CCBaseScrollBar@DirectUI@@6BBaseScrollBar@1@@
-    ??_7CCBaseScrollBar@DirectUI@@6BCCBase@1@@
-    ??_7CCCheckBox@DirectUI@@6B@
-    ??_7CCCommandLink@DirectUI@@6B@
-    ??_7CCHScrollBar@DirectUI@@6BBaseScrollBar@1@@
-    ??_7CCHScrollBar@DirectUI@@6BCCBase@1@@
-    ??_7CCListBox@DirectUI@@6B@
-    ??_7CCListView@DirectUI@@6B@
-    ??_7CCProgressBar@DirectUI@@6B@
-    ??_7CCPushButton@DirectUI@@6B@
-    ??_7CCRadioButton@DirectUI@@6B@
-    ??_7CCSysLink@DirectUI@@6B@
-    ??_7CCTrackBar@DirectUI@@6B@
-    ??_7CCTreeView@DirectUI@@6B@
-    ??_7CCVScrollBar@DirectUI@@6BBaseScrollBar@1@@
-    ??_7CCVScrollBar@DirectUI@@6BCCBase@1@@
-    ??_7CheckBoxGlyph@DirectUI@@6B@
-    ??_7ClassInfoBase@DirectUI@@6B@
-    ??_7Clipper@DirectUI@@6B@
-    ??_7Combobox@DirectUI@@6B@
-    ??_7DCSurface@DirectUI@@6B@
-    ??_7DUIXmlParser@DirectUI@@6B@
-    ??_7DialogElement@DirectUI@@6BHWNDElement@1@@
-    ??_7DialogElement@DirectUI@@6BIDialogElement@1@@
-    ??_7DialogElement@DirectUI@@6BIElementListener@1@@
-    ??_7DuiAccessible@DirectUI@@6BIAccIdentity@@@
-    ??_7DuiAccessible@DirectUI@@6BIAccessible@@@
-    ??_7DuiAccessible@DirectUI@@6BIEnumVARIANT@@@
-    ??_7DuiAccessible@DirectUI@@6BIOleWindow@@@
-    ??_7DuiAccessible@DirectUI@@6BIServiceProvider@@@
-    ??_7Edit@DirectUI@@6B@
-    ??_7Element@DirectUI@@6B@
-    ??_7ElementProvider@DirectUI@@6BIRawElementProviderAdviseEvents@@@
-    ??_7ElementProvider@DirectUI@@6BIRawElementProviderFragment@@@
-    ??_7ElementProvider@DirectUI@@6BIRawElementProviderSimple2@@@
-    ??_7ElementProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7ElementWithHWND@DirectUI@@6B@
-    ??_7ExpandCollapseProvider@DirectUI@@6B@
-    ??_7ExpandCollapseProvider@DirectUI@@6BIProvider@1@@
-    ??_7ExpandCollapseProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7ExpandCollapseProxy@DirectUI@@6B@
-    ??_7Expandable@DirectUI@@6B@
-    ??_7Expando@DirectUI@@6B@
-    ??_7ExpandoButtonGlyph@DirectUI@@6B@
-    ??_7FillLayout@DirectUI@@6B@
-    ??_7FlowLayout@DirectUI@@6B@
-    ??_7FontCache@DirectUI@@6B@
-    ??_7GridItemProvider@DirectUI@@6B@
-    ??_7GridItemProvider@DirectUI@@6BIProvider@1@@
-    ??_7GridItemProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7GridItemProxy@DirectUI@@6B@
-    ??_7GridLayout@DirectUI@@6B@
-    ??_7GridProvider@DirectUI@@6B@
-    ??_7GridProvider@DirectUI@@6BIProvider@1@@
-    ??_7GridProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7GridProxy@DirectUI@@6B@
-    ??_7HWNDElement@DirectUI@@6B@
-    ??_7HWNDElementAccessible@DirectUI@@6BIAccIdentity@@@
-    ??_7HWNDElementAccessible@DirectUI@@6BIAccessible@@@
-    ??_7HWNDElementAccessible@DirectUI@@6BIEnumVARIANT@@@
-    ??_7HWNDElementAccessible@DirectUI@@6BIOleWindow@@@
-    ??_7HWNDElementAccessible@DirectUI@@6BIServiceProvider@@@
-    ??_7HWNDElementProvider@DirectUI@@6B@
-    ??_7HWNDElementProvider@DirectUI@@6BIRawElementProviderAdviseEvents@@@
-    ??_7HWNDElementProvider@DirectUI@@6BIRawElementProviderFragment@@@
-    ??_7HWNDElementProvider@DirectUI@@6BIRawElementProviderSimple2@@@
-    ??_7HWNDElementProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7HWNDHost@DirectUI@@6B@
-    ??_7HWNDHostAccessible@DirectUI@@6BIAccIdentity@@@
-    ??_7HWNDHostAccessible@DirectUI@@6BIAccessible@@@
-    ??_7HWNDHostAccessible@DirectUI@@6BIEnumVARIANT@@@
-    ??_7HWNDHostAccessible@DirectUI@@6BIOleWindow@@@
-    ??_7HWNDHostAccessible@DirectUI@@6BIServiceProvider@@@
-    ??_7HWNDHostClientAccessible@DirectUI@@6BIAccIdentity@@@
-    ??_7HWNDHostClientAccessible@DirectUI@@6BIAccessible@@@
-    ??_7HWNDHostClientAccessible@DirectUI@@6BIEnumVARIANT@@@
-    ??_7HWNDHostClientAccessible@DirectUI@@6BIOleWindow@@@
-    ??_7HWNDHostClientAccessible@DirectUI@@6BIServiceProvider@@@
-    ??_7IDataEngine@DirectUI@@6B@
-    ??_7IDataEntry@DirectUI@@6B@
-    ??_7ISBLeak@DirectUI@@6B@
-    ??_7IXElementCP@DirectUI@@6B@
-    ??_7IXProviderCP@DirectUI@@6B@
-    ??_7InvokeHelper@DirectUI@@6B@
-    ??_7InvokeProvider@DirectUI@@6B@
-    ??_7InvokeProvider@DirectUI@@6BIProvider@1@@
-    ??_7InvokeProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7InvokeProxy@DirectUI@@6B@
-    ??_7Layout@DirectUI@@6B@
-    ??_7Macro@DirectUI@@6B@
-    ??_7ModernProgressBarRangeValueProxy@DirectUI@@6B@
-    ??_7Movie@DirectUI@@6B@
-    ??_7NativeHWNDHost@DirectUI@@6B@
-    ??_7Navigator@DirectUI@@6B@
-    ??_7NavigatorSelectionItemProxy@DirectUI@@6B@
-    ??_7NineGridLayout@DirectUI@@6B@
-    ??_7PText@DirectUI@@6B@
-    ??_7Page@DirectUI@@6B@
-    ??_7Pages@DirectUI@@6B@
-    ??_7Progress@DirectUI@@6B@
-    ??_7ProgressRangeValueProxy@DirectUI@@6B@
-    ??_7Proxy@DirectUI@@6B@
-    ??_7PushButton@DirectUI@@6B@
-    ??_7RadioButtonGlyph@DirectUI@@6B@
-    ??_7RangeValueProvider@DirectUI@@6B@
-    ??_7RangeValueProvider@DirectUI@@6BIProvider@1@@
-    ??_7RangeValueProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7RangeValueProxy@DirectUI@@6B@
-    ??_7RefPointElement@DirectUI@@6B@
-    ??_7RefcountBase@DirectUI@@6B@
-    ??_7RepeatButton@DirectUI@@6B@
-    ??_7Repeater@DirectUI@@6B@
-    ??_7RowLayout@DirectUI@@6B@
-    ??_7ScrollBar@DirectUI@@6BBaseScrollBar@1@@
-    ??_7ScrollBar@DirectUI@@6BElement@1@@
-    ??_7ScrollBarRangeValueProxy@DirectUI@@6B@
-    ??_7ScrollItemProvider@DirectUI@@6B@
-    ??_7ScrollItemProvider@DirectUI@@6BIProvider@1@@
-    ??_7ScrollItemProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7ScrollItemProxy@DirectUI@@6B@
-    ??_7ScrollProvider@DirectUI@@6B@
-    ??_7ScrollProvider@DirectUI@@6BIProvider@1@@
-    ??_7ScrollProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7ScrollProxy@DirectUI@@6B@
-    ??_7ScrollViewer@DirectUI@@6BElement@1@@
-    ??_7ScrollViewer@DirectUI@@6BIElementListener@1@@
-    ??_7SelectionItemProvider@DirectUI@@6B@
-    ??_7SelectionItemProvider@DirectUI@@6BIProvider@1@@
-    ??_7SelectionItemProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7SelectionItemProxy@DirectUI@@6B@
-    ??_7SelectionProvider@DirectUI@@6B@
-    ??_7SelectionProvider@DirectUI@@6BIProvider@1@@
-    ??_7SelectionProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7SelectionProxy@DirectUI@@6B@
-    ??_7Selector@DirectUI@@6B@
-    ??_7SelectorNoDefault@DirectUI@@6B@
-    ??_7SelectorSelectionItemProxy@DirectUI@@6B@
-    ??_7SelectorSelectionProxy@DirectUI@@6B@
-    ??_7ShellBorderLayout@DirectUI@@6B@
-    ??_7StyleSheet@DirectUI@@6B@
-    ??_7StyledScrollViewer@DirectUI@@6BElement@1@@
-    ??_7StyledScrollViewer@DirectUI@@6BIElementListener@1@@
-    ??_7Surface@DirectUI@@6B@
-    ??_7TableItemProvider@DirectUI@@6B@
-    ??_7TableItemProvider@DirectUI@@6BIProvider@1@@
-    ??_7TableItemProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7TableItemProxy@DirectUI@@6B@
-    ??_7TableLayout@DirectUI@@6B@
-    ??_7TableProvider@DirectUI@@6B@
-    ??_7TableProvider@DirectUI@@6BIProvider@1@@
-    ??_7TableProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7TableProxy@DirectUI@@6B@
-    ??_7TaskPage@DirectUI@@6BIElementListener@1@@
-    ??_7TaskPage@DirectUI@@6BIXProviderCP@1@@
-    ??_7TextGraphic@DirectUI@@6B@
-    ??_7Thumb@DirectUI@@6B@
-    ??_7ToggleProvider@DirectUI@@6B@
-    ??_7ToggleProvider@DirectUI@@6BIProvider@1@@
-    ??_7ToggleProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7ToggleProxy@DirectUI@@6B@
-    ??_7UnknownElement@DirectUI@@6B@
-    ??_7ValueProvider@DirectUI@@6B@
-    ??_7ValueProvider@DirectUI@@6BIProvider@1@@
-    ??_7ValueProvider@DirectUI@@6BRefcountBase@1@@
-    ??_7ValueProxy@DirectUI@@6B@
-    ??_7VerticalFlowLayout@DirectUI@@6B@
-    ??_7Viewer@DirectUI@@6B@
-    ??_7XBaby@DirectUI@@6B@
-    ??_7XBaby@DirectUI@@6BHWNDElement@1@@
-    ??_7XBaby@DirectUI@@6BIDialogElement@1@@
-    ??_7XBaby@DirectUI@@6BIElementListener@1@@
-    ??_7XElement@DirectUI@@6BHWNDHost@1@@
-    ??_7XElement@DirectUI@@6BIXElementCP@1@@
-    ??_7XProvider@DirectUI@@6B@
-    ??_7XResourceProvider@DirectUI@@6B@
+    ??_7?$PatternProvider@VExpandCollapseProvider@DirectUI@@UIExpandCollapseProvider@@$00@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VExpandCollapseProvider@DirectUI@@UIExpandCollapseProvider@@$00@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VGridItemProvider@DirectUI@@UIGridItemProvider@@$01@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VGridItemProvider@DirectUI@@UIGridItemProvider@@$01@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VGridProvider@DirectUI@@UIGridProvider@@$02@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VGridProvider@DirectUI@@UIGridProvider@@$02@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VInvokeProvider@DirectUI@@UIInvokeProvider@@$0A@@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VInvokeProvider@DirectUI@@UIInvokeProvider@@$0A@@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VRangeValueProvider@DirectUI@@UIRangeValueProvider@@$03@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VRangeValueProvider@DirectUI@@UIRangeValueProvider@@$03@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VScrollItemProvider@DirectUI@@UIScrollItemProvider@@$05@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VScrollItemProvider@DirectUI@@UIScrollItemProvider@@$05@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VScrollProvider@DirectUI@@UIScrollProvider@@$04@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VScrollProvider@DirectUI@@UIScrollProvider@@$04@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VSelectionItemProvider@DirectUI@@UISelectionItemProvider@@$06@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VSelectionItemProvider@DirectUI@@UISelectionItemProvider@@$06@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VSelectionProvider@DirectUI@@UISelectionProvider@@$07@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VSelectionProvider@DirectUI@@UISelectionProvider@@$07@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VTableItemProvider@DirectUI@@UITableItemProvider@@$09@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VTableItemProvider@DirectUI@@UITableItemProvider@@$09@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VTableProvider@DirectUI@@UITableProvider@@$08@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VTableProvider@DirectUI@@UITableProvider@@$08@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VToggleProvider@DirectUI@@UIToggleProvider@@$0L@@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VToggleProvider@DirectUI@@UIToggleProvider@@$0L@@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7?$PatternProvider@VValueProvider@DirectUI@@UIValueProvider@@$0M@@DirectUI@@6BIProvider@1@@ DATA
+    ??_7?$PatternProvider@VValueProvider@DirectUI@@UIValueProvider@@$0M@@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7AccessibleButton@DirectUI@@6B@ DATA
+    ??_7AnimationStrip@DirectUI@@6B@ DATA
+    ??_7AutoButton@DirectUI@@6B@ DATA
+    ??_7BaseScrollBar@DirectUI@@6B@ DATA
+    ??_7BaseScrollViewer@DirectUI@@6BElement@1@@ DATA
+    ??_7BaseScrollViewer@DirectUI@@6BIElementListener@1@@ DATA
+    ??_7Bind@DirectUI@@6B@ DATA
+    ??_7BorderLayout@DirectUI@@6B@ DATA
+    ??_7Browser@DirectUI@@6B@ DATA
+    ??_7BrowserSelectionProxy@DirectUI@@6B@ DATA
+    ??_7Button@DirectUI@@6B@ DATA
+    ??_7CCAVI@DirectUI@@6B@ DATA
+    ??_7CCBase@DirectUI@@6B@ DATA
+    ??_7CCBaseCheckRadioButton@DirectUI@@6B@ DATA
+    ??_7CCBaseScrollBar@DirectUI@@6BBaseScrollBar@1@@ DATA
+    ??_7CCBaseScrollBar@DirectUI@@6BCCBase@1@@ DATA
+    ??_7CCCheckBox@DirectUI@@6B@ DATA
+    ??_7CCCommandLink@DirectUI@@6B@ DATA
+    ??_7CCHScrollBar@DirectUI@@6BBaseScrollBar@1@@ DATA
+    ??_7CCHScrollBar@DirectUI@@6BCCBase@1@@ DATA
+    ??_7CCListBox@DirectUI@@6B@ DATA
+    ??_7CCListView@DirectUI@@6B@ DATA
+    ??_7CCProgressBar@DirectUI@@6B@ DATA
+    ??_7CCPushButton@DirectUI@@6B@ DATA
+    ??_7CCRadioButton@DirectUI@@6B@ DATA
+    ??_7CCSysLink@DirectUI@@6B@ DATA
+    ??_7CCTrackBar@DirectUI@@6B@ DATA
+    ??_7CCTreeView@DirectUI@@6B@ DATA
+    ??_7CCVScrollBar@DirectUI@@6BBaseScrollBar@1@@ DATA
+    ??_7CCVScrollBar@DirectUI@@6BCCBase@1@@ DATA
+    ??_7CheckBoxGlyph@DirectUI@@6B@ DATA
+    ??_7ClassInfoBase@DirectUI@@6B@ DATA
+    ??_7Clipper@DirectUI@@6B@ DATA
+    ??_7Combobox@DirectUI@@6B@ DATA
+    ??_7DCSurface@DirectUI@@6B@ DATA
+    ??_7DUIXmlParser@DirectUI@@6B@ DATA
+    ??_7DialogElement@DirectUI@@6BHWNDElement@1@@ DATA
+    ??_7DialogElement@DirectUI@@6BIDialogElement@1@@ DATA
+    ??_7DialogElement@DirectUI@@6BIElementListener@1@@ DATA
+    ??_7DuiAccessible@DirectUI@@6BIAccIdentity@@@ DATA
+    ??_7DuiAccessible@DirectUI@@6BIAccessible@@@ DATA
+    ??_7DuiAccessible@DirectUI@@6BIEnumVARIANT@@@ DATA
+    ??_7DuiAccessible@DirectUI@@6BIOleWindow@@@ DATA
+    ??_7DuiAccessible@DirectUI@@6BIServiceProvider@@@ DATA
+    ??_7Edit@DirectUI@@6B@ DATA
+    ??_7Element@DirectUI@@6B@ DATA
+    ??_7ElementProvider@DirectUI@@6BIRawElementProviderAdviseEvents@@@ DATA
+    ??_7ElementProvider@DirectUI@@6BIRawElementProviderFragment@@@ DATA
+    ??_7ElementProvider@DirectUI@@6BIRawElementProviderSimple2@@@ DATA
+    ??_7ElementProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7ElementWithHWND@DirectUI@@6B@ DATA
+    ??_7ExpandCollapseProvider@DirectUI@@6B@ DATA
+    ??_7ExpandCollapseProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7ExpandCollapseProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7ExpandCollapseProxy@DirectUI@@6B@ DATA
+    ??_7Expandable@DirectUI@@6B@ DATA
+    ??_7Expando@DirectUI@@6B@ DATA
+    ??_7ExpandoButtonGlyph@DirectUI@@6B@ DATA
+    ??_7FillLayout@DirectUI@@6B@ DATA
+    ??_7FlowLayout@DirectUI@@6B@ DATA
+    ??_7FontCache@DirectUI@@6B@ DATA
+    ??_7GridItemProvider@DirectUI@@6B@ DATA
+    ??_7GridItemProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7GridItemProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7GridItemProxy@DirectUI@@6B@ DATA
+    ??_7GridLayout@DirectUI@@6B@ DATA
+    ??_7GridProvider@DirectUI@@6B@ DATA
+    ??_7GridProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7GridProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7GridProxy@DirectUI@@6B@ DATA
+    ??_7HWNDElement@DirectUI@@6B@ DATA
+    ??_7HWNDElementAccessible@DirectUI@@6BIAccIdentity@@@ DATA
+    ??_7HWNDElementAccessible@DirectUI@@6BIAccessible@@@ DATA
+    ??_7HWNDElementAccessible@DirectUI@@6BIEnumVARIANT@@@ DATA
+    ??_7HWNDElementAccessible@DirectUI@@6BIOleWindow@@@ DATA
+    ??_7HWNDElementAccessible@DirectUI@@6BIServiceProvider@@@ DATA
+    ??_7HWNDElementProvider@DirectUI@@6B@ DATA
+    ??_7HWNDElementProvider@DirectUI@@6BIRawElementProviderAdviseEvents@@@ DATA
+    ??_7HWNDElementProvider@DirectUI@@6BIRawElementProviderFragment@@@ DATA
+    ??_7HWNDElementProvider@DirectUI@@6BIRawElementProviderSimple2@@@ DATA
+    ??_7HWNDElementProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7HWNDHost@DirectUI@@6B@ DATA
+    ??_7HWNDHostAccessible@DirectUI@@6BIAccIdentity@@@ DATA
+    ??_7HWNDHostAccessible@DirectUI@@6BIAccessible@@@ DATA
+    ??_7HWNDHostAccessible@DirectUI@@6BIEnumVARIANT@@@ DATA
+    ??_7HWNDHostAccessible@DirectUI@@6BIOleWindow@@@ DATA
+    ??_7HWNDHostAccessible@DirectUI@@6BIServiceProvider@@@ DATA
+    ??_7HWNDHostClientAccessible@DirectUI@@6BIAccIdentity@@@ DATA
+    ??_7HWNDHostClientAccessible@DirectUI@@6BIAccessible@@@ DATA
+    ??_7HWNDHostClientAccessible@DirectUI@@6BIEnumVARIANT@@@ DATA
+    ??_7HWNDHostClientAccessible@DirectUI@@6BIOleWindow@@@ DATA
+    ??_7HWNDHostClientAccessible@DirectUI@@6BIServiceProvider@@@ DATA
+    ??_7IDataEngine@DirectUI@@6B@ DATA
+    ??_7IDataEntry@DirectUI@@6B@ DATA
+    ??_7ISBLeak@DirectUI@@6B@ DATA
+    ??_7IXElementCP@DirectUI@@6B@ DATA
+    ??_7IXProviderCP@DirectUI@@6B@ DATA
+    ??_7InvokeHelper@DirectUI@@6B@ DATA
+    ??_7InvokeProvider@DirectUI@@6B@ DATA
+    ??_7InvokeProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7InvokeProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7InvokeProxy@DirectUI@@6B@ DATA
+    ??_7Layout@DirectUI@@6B@ DATA
+    ??_7Macro@DirectUI@@6B@ DATA
+    ??_7ModernProgressBarRangeValueProxy@DirectUI@@6B@ DATA
+    ??_7Movie@DirectUI@@6B@ DATA
+    ??_7NativeHWNDHost@DirectUI@@6B@ DATA
+    ??_7Navigator@DirectUI@@6B@ DATA
+    ??_7NavigatorSelectionItemProxy@DirectUI@@6B@ DATA
+    ??_7NineGridLayout@DirectUI@@6B@ DATA
+    ??_7PText@DirectUI@@6B@ DATA
+    ??_7Page@DirectUI@@6B@ DATA
+    ??_7Pages@DirectUI@@6B@ DATA
+    ??_7Progress@DirectUI@@6B@ DATA
+    ??_7ProgressRangeValueProxy@DirectUI@@6B@ DATA
+    ??_7Proxy@DirectUI@@6B@ DATA
+    ??_7PushButton@DirectUI@@6B@ DATA
+    ??_7RadioButtonGlyph@DirectUI@@6B@ DATA
+    ??_7RangeValueProvider@DirectUI@@6B@ DATA
+    ??_7RangeValueProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7RangeValueProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7RangeValueProxy@DirectUI@@6B@ DATA
+    ??_7RefPointElement@DirectUI@@6B@ DATA
+    ??_7RefcountBase@DirectUI@@6B@ DATA
+    ??_7RepeatButton@DirectUI@@6B@ DATA
+    ??_7Repeater@DirectUI@@6B@ DATA
+    ??_7RowLayout@DirectUI@@6B@ DATA
+    ??_7ScrollBar@DirectUI@@6BBaseScrollBar@1@@ DATA
+    ??_7ScrollBar@DirectUI@@6BElement@1@@ DATA
+    ??_7ScrollBarRangeValueProxy@DirectUI@@6B@ DATA
+    ??_7ScrollItemProvider@DirectUI@@6B@ DATA
+    ??_7ScrollItemProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7ScrollItemProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7ScrollItemProxy@DirectUI@@6B@ DATA
+    ??_7ScrollProvider@DirectUI@@6B@ DATA
+    ??_7ScrollProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7ScrollProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7ScrollProxy@DirectUI@@6B@ DATA
+    ??_7ScrollViewer@DirectUI@@6BElement@1@@ DATA
+    ??_7ScrollViewer@DirectUI@@6BIElementListener@1@@ DATA
+    ??_7SelectionItemProvider@DirectUI@@6B@ DATA
+    ??_7SelectionItemProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7SelectionItemProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7SelectionItemProxy@DirectUI@@6B@ DATA
+    ??_7SelectionProvider@DirectUI@@6B@ DATA
+    ??_7SelectionProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7SelectionProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7SelectionProxy@DirectUI@@6B@ DATA
+    ??_7Selector@DirectUI@@6B@ DATA
+    ??_7SelectorNoDefault@DirectUI@@6B@ DATA
+    ??_7SelectorSelectionItemProxy@DirectUI@@6B@ DATA
+    ??_7SelectorSelectionProxy@DirectUI@@6B@ DATA
+    ??_7ShellBorderLayout@DirectUI@@6B@ DATA
+    ??_7StyleSheet@DirectUI@@6B@ DATA
+    ??_7StyledScrollViewer@DirectUI@@6BElement@1@@ DATA
+    ??_7StyledScrollViewer@DirectUI@@6BIElementListener@1@@ DATA
+    ??_7Surface@DirectUI@@6B@ DATA
+    ??_7TableItemProvider@DirectUI@@6B@ DATA
+    ??_7TableItemProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7TableItemProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7TableItemProxy@DirectUI@@6B@ DATA
+    ??_7TableLayout@DirectUI@@6B@ DATA
+    ??_7TableProvider@DirectUI@@6B@ DATA
+    ??_7TableProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7TableProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7TableProxy@DirectUI@@6B@ DATA
+    ??_7TaskPage@DirectUI@@6BIElementListener@1@@ DATA
+    ??_7TaskPage@DirectUI@@6BIXProviderCP@1@@ DATA
+    ??_7TextGraphic@DirectUI@@6B@ DATA
+    ??_7Thumb@DirectUI@@6B@ DATA
+    ??_7ToggleProvider@DirectUI@@6B@ DATA
+    ??_7ToggleProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7ToggleProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7ToggleProxy@DirectUI@@6B@ DATA
+    ??_7UnknownElement@DirectUI@@6B@ DATA
+    ??_7ValueProvider@DirectUI@@6B@ DATA
+    ??_7ValueProvider@DirectUI@@6BIProvider@1@@ DATA
+    ??_7ValueProvider@DirectUI@@6BRefcountBase@1@@ DATA
+    ??_7ValueProxy@DirectUI@@6B@ DATA
+    ??_7VerticalFlowLayout@DirectUI@@6B@ DATA
+    ??_7Viewer@DirectUI@@6B@ DATA
+    ??_7XBaby@DirectUI@@6B@ DATA
+    ??_7XBaby@DirectUI@@6BHWNDElement@1@@ DATA
+    ??_7XBaby@DirectUI@@6BIDialogElement@1@@ DATA
+    ??_7XBaby@DirectUI@@6BIElementListener@1@@ DATA
+    ??_7XElement@DirectUI@@6BHWNDHost@1@@ DATA
+    ??_7XElement@DirectUI@@6BIXElementCP@1@@ DATA
+    ??_7XProvider@DirectUI@@6B@ DATA
+    ??_7XResourceProvider@DirectUI@@6B@ DATA
     ??_FCCBase@DirectUI@@QEAAXXZ
     ??_FCCBaseScrollBar@DirectUI@@QEAAXXZ
     ??_FCCCheckBox@DirectUI@@QEAAXXZ
@@ -928,9 +928,9 @@ EXPORTS
     ?AccRoleProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?AccStateProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?AccValueProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?AcceleratorKeyProperty@Schema@DirectUI@@2HA
+    ?AcceleratorKeyProperty@Schema@DirectUI@@2HA DATA
     ?Access@?$SafeArrayAccessor@H@DirectUI@@QEAAJPEAUtagSAFEARRAY@@G@Z
-    ?AccessKeyProperty@Schema@DirectUI@@2HA
+    ?AccessKeyProperty@Schema@DirectUI@@2HA DATA
     ?AccessibleProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?ActionInitiated@Navigator@DirectUI@@SA?AVUID@@XZ
     ?ActivateTooltip@Element@DirectUI@@MEAAXPEAV12@K@Z
@@ -1003,22 +1003,22 @@ EXPORTS
     ?ApplySinkRegion@HWNDHost@DirectUI@@AEAAXPEBUtagRECT@@_N@Z
     ?Arrow@Expando@DirectUI@@KAGXZ
     ?AssertPIZeroRef@ClassInfoBase@DirectUI@@UEBAXXZ
-    ?AsyncContentLoadedEvent@Schema@DirectUI@@2HA
+    ?AsyncContentLoadedEvent@Schema@DirectUI@@2HA DATA
     ?Attach@Layout@DirectUI@@UEAAXPEAVElement@2@@Z
     ?AttachCtrlSubclassProc@HWNDHost@DirectUI@@KAXPEAUHWND__@@@Z
     ?AutoGroupingProp@CCRadioButton@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?AutoStartProp@Movie@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?AutoStopProp@Movie@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?AutomationFocusChangedEvent@Schema@DirectUI@@2HA
-    ?AutomationIdProperty@Schema@DirectUI@@2HA
-    ?AutomationPropertyChangedEvent@Schema@DirectUI@@2HA
+    ?AutomationFocusChangedEvent@Schema@DirectUI@@2HA DATA
+    ?AutomationIdProperty@Schema@DirectUI@@2HA DATA
+    ?AutomationPropertyChangedEvent@Schema@DirectUI@@2HA DATA
     ?BackgroundOwnerIDProp@HWNDHost@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?BackgroundProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?BaselineProp@RichText@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?BorderColorProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?BorderStyleProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?BorderThicknessProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?BoundingRectangleProperty@Schema@DirectUI@@2HA
+    ?BoundingRectangleProperty@Schema@DirectUI@@2HA DATA
     ?BroadcastEvent@Element@DirectUI@@QEAAXPEAUEvent@2@@Z
     ?BufferingProp@TouchSlider@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?BuildCacheInfo@FlowLayout@DirectUI@@IEAA?AUtagSIZE@@PEAVElement@2@HHPEAVSurface@2@_N@Z
@@ -1026,9 +1026,9 @@ EXPORTS
     ?BuildElement@Macro@DirectUI@@MEAAJXZ
     ?BuildElement@Repeater@DirectUI@@MEAAJXZ
     ?ButtonClassAcceptsEnterKeyProp@DialogElement@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?ButtonControlType@Schema@DirectUI@@2HA
+    ?ButtonControlType@Schema@DirectUI@@2HA DATA
     ?CacheParser@XBaby@DirectUI@@UEAAXPEAVDUIXmlParser@2@@Z
-    ?CalendarControlType@Schema@DirectUI@@2HA
+    ?CalendarControlType@Schema@DirectUI@@2HA DATA
     ?CanPerformManualVisualSwap@TouchScrollViewer@DirectUI@@QEAA_NXZ
     ?CanSetFocus@HWNDElement@DirectUI@@UEAA_NXZ
     ?CanSetFocus@XBaby@DirectUI@@UEAA_NXZ
@@ -1039,12 +1039,12 @@ EXPORTS
     ?CapturedProp@Button@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?CapturedProp@TouchButton@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?CaretMoved@TouchEditBase@DirectUI@@SA?AVUID@@XZ
-    ?CheckBoxControlType@Schema@DirectUI@@2HA
+    ?CheckBoxControlType@Schema@DirectUI@@2HA DATA
     ?CheckScroll@BaseScrollViewer@DirectUI@@AEAAXPEAVBaseScrollBar@2@HHH@Z
     ?CheckedStateProp@TouchCheckBox@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?ChildrenProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?ClassExist@ClassInfoBase@DirectUI@@SA_NPEAPEAUIClassInfo@2@PEBQEBUPropertyInfo@2@IPEAU32@PEAUHINSTANCE__@@PEBG_N@Z
-    ?ClassNameProperty@Schema@DirectUI@@2HA
+    ?ClassNameProperty@Schema@DirectUI@@2HA DATA
     ?ClassProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?ClearButtonClicked@TouchEdit2@DirectUI@@SA?AVUID@@XZ
     ?ClearCacheDirty@Layout@DirectUI@@IEAAXXZ
@@ -1055,7 +1055,7 @@ EXPORTS
     ?ClickDefaultButton@DialogElementCore@DirectUI@@QEAA_NXZ
     ?ClickDefaultButton@XBaby@DirectUI@@UEAA_NXZ
     ?ClickDefaultButton@XProvider@DirectUI@@UEAAHXZ
-    ?ClickablePointProperty@Schema@DirectUI@@2HA
+    ?ClickablePointProperty@Schema@DirectUI@@2HA DATA
     ?Clipper@Expando@DirectUI@@KAGXZ
     ?Clone@DuiAccessible@DirectUI@@UEAAJPEAPEAUIEnumVARIANT@@@Z
     ?Clone@HWNDHostAccessible@DirectUI@@UEAAJPEAPEAUIEnumVARIANT@@@Z
@@ -1066,7 +1066,7 @@ EXPORTS
     ?CloseThread@InvokeManager@DirectUI@@SAXXZ
     ?Collapse@ExpandCollapseProvider@DirectUI@@UEAAJXZ
     ?ColorFontPaletteIndexProp@RichText@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?ComboBoxControlType@Schema@DirectUI@@2HA
+    ?ComboBoxControlType@Schema@DirectUI@@2HA DATA
     ?CompositedTextProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?CompositingQualityProp@Movie@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?CompositionChange@HWNDElement@DirectUI@@SA?AVUID@@XZ
@@ -1080,7 +1080,7 @@ EXPORTS
     ?ContextMenuRequested@TouchEdit2@DirectUI@@SA?AVUID@@XZ
     ?ContextSensitiveHelp@DuiAccessible@DirectUI@@UEAAJH@Z
     ?ContextSensitiveHelp@HWNDHostAccessible@DirectUI@@UEAAJH@Z
-    ?ControlTypeProperty@Schema@DirectUI@@2HA
+    ?ControlTypeProperty@Schema@DirectUI@@2HA DATA
     ?CopySheets@DUIXmlParser@DirectUI@@QEAAJPEAPEAV?$DynamicArray@PEAVValue@DirectUI@@$0A@@2@@Z
     ?Count@?$SafeArrayAccessor@H@DirectUI@@QEAAHXZ
     ?Create@?$PatternProvider@VExpandCollapseProvider@DirectUI@@UIExpandCollapseProvider@@$00@DirectUI@@SAJPEAVElementProvider@2@PEAPEAUIUnknown@@@Z
@@ -1328,9 +1328,9 @@ EXPORTS
     ?CreateXmlReaderFromHGLOBAL@DUIXmlParser@DirectUI@@IEAAJPEAXPEAPEAUIXmlReader@@@Z
     ?CreateXmlReaderInputWithEncodingName@DUIXmlParser@DirectUI@@IEAAJPEAUIStream@@PEBGPEAPEAUIUnknown@@@Z
     ?CtrlSubclassProc@HWNDHost@DirectUI@@KA_JPEAUHWND__@@I_K_J@Z
-    ?CultureProperty@Schema@DirectUI@@2HA
+    ?CultureProperty@Schema@DirectUI@@2HA DATA
     ?CursorProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?CustomControlType@Schema@DirectUI@@2HA
+    ?CustomControlType@Schema@DirectUI@@2HA DATA
     ?CustomDragDropScalingHint@PVLAnimation@DirectUI@@SA?AVUID@@XZ
     ?CustomProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?CustomReflowHint@PVLAnimation@DirectUI@@SA?AVUID@@XZ
@@ -1339,8 +1339,8 @@ EXPORTS
     ?DCompDeviceRebuilt@Element@DirectUI@@SA?AVUID@@XZ
     ?DPIProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?DUICreatePropertySheetPage@TaskPage@DirectUI@@QEAAJPEAUHINSTANCE__@@@Z
-    ?DataGridControlType@Schema@DirectUI@@2HA
-    ?DataItemControlType@Schema@DirectUI@@2HA
+    ?DataGridControlType@Schema@DirectUI@@2HA DATA
+    ?DataItemControlType@Schema@DirectUI@@2HA DATA
     ?DefaultAction@Button@DirectUI@@UEAAJXZ
     ?DefaultAction@CCBase@DirectUI@@UEAAJXZ
     ?DefaultAction@CCPushButton@DirectUI@@UEAAJXZ
@@ -1429,24 +1429,24 @@ EXPORTS
     ?DoMethod@TableProxy@DirectUI@@UEAAJHPEAD@Z
     ?DoMethod@ToggleProxy@DirectUI@@UEAAJHPEAD@Z
     ?DoMethod@ValueProxy@DirectUI@@UEAAJHPEAD@Z
-    ?DockPattern@Schema@DirectUI@@2HA
-    ?DocumentControlType@Schema@DirectUI@@2HA
+    ?DockPattern@Schema@DirectUI@@2HA DATA
+    ?DocumentControlType@Schema@DirectUI@@2HA DATA
     ?DoubleBuffered@Element@DirectUI@@QEAAX_N@Z
     ?Drag@Thumb@DirectUI@@SA?AVUID@@XZ
-    ?DragDragCancelEvent@Schema@DirectUI@@2HA
-    ?DragDragCompleteEvent@Schema@DirectUI@@2HA
-    ?DragDragStartEvent@Schema@DirectUI@@2HA
-    ?DragPattern@Schema@DirectUI@@2HA
-    ?Drag_DropEffect_Property@Schema@DirectUI@@2HA
-    ?Drag_DropEffects_Property@Schema@DirectUI@@2HA
-    ?Drag_IsGrabbed_Property@Schema@DirectUI@@2HA
+    ?DragDragCancelEvent@Schema@DirectUI@@2HA DATA
+    ?DragDragCompleteEvent@Schema@DirectUI@@2HA DATA
+    ?DragDragStartEvent@Schema@DirectUI@@2HA DATA
+    ?DragPattern@Schema@DirectUI@@2HA DATA
+    ?Drag_DropEffect_Property@Schema@DirectUI@@2HA DATA
+    ?Drag_DropEffects_Property@Schema@DirectUI@@2HA DATA
+    ?Drag_IsGrabbed_Property@Schema@DirectUI@@2HA DATA
     ?DrawOutlinesProp@Movie@DirectUI@@SAPEBUPropertyInfo@2@XZ
     DuiCreateObject
     ?DumpDuiProperties@@YAXPEAVElement@DirectUI@@@Z
     ?DumpDuiTree@@YAXPEAVElement@DirectUI@@H@Z
     ?EdgeHighlightColorProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?EdgeHighlightThicknessProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?EditControlType@Schema@DirectUI@@2HA
+    ?EditControlType@Schema@DirectUI@@2HA DATA
     ?ElementFromPoint@HWNDElement@DirectUI@@QEAAPEAVElement@2@PEAUtagPOINT@@@Z
     ?ElementFromPoint@HWNDElementProxy@DirectUI@@IEAAJNNPEAPEAUIRawElementProviderFragment@@@Z
     ?ElementMovesOnIHMNotifyProp@TouchEditBase@DirectUI@@SAPEBUPropertyInfo@2@XZ
@@ -1474,8 +1474,8 @@ EXPORTS
     ?EventListener@EventManager@DirectUI@@SAJPEAVElement@2@PEAUEvent@2@@Z
     ?ExecuteManualSwapDeferredZoomToRect@TouchScrollViewer@DirectUI@@QEAAJ_N@Z
     ?Expand@ExpandCollapseProvider@DirectUI@@UEAAJXZ
-    ?ExpandCollapsePattern@Schema@DirectUI@@2HA
-    ?ExpandCollapse_ExpandCollapseState_Property@Schema@DirectUI@@2HA
+    ?ExpandCollapsePattern@Schema@DirectUI@@2HA DATA
+    ?ExpandCollapse_ExpandCollapseState_Property@Schema@DirectUI@@2HA DATA
     ?ExpandProp@Macro@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?ExpandedProp@Expandable@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?ExtentProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
@@ -1525,7 +1525,7 @@ EXPORTS
     ?FrameDurationProp@AnimationStrip@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?FrameIndexProp@AnimationStrip@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?FrameWidthProp@AnimationStrip@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?FrameworkId@Schema@DirectUI@@2HA
+    ?FrameworkId@Schema@DirectUI@@2HA DATA
     ?FreeComCtl32@TaskPage@DirectUI@@AEAAXXZ
     ?FreeProvider@XElement@DirectUI@@QEAAXXZ
     ?GetAbsorbsShortcut@Element@DirectUI@@QEAA_NXZ
@@ -2268,16 +2268,16 @@ EXPORTS
     ?GetYScrollable@Viewer@DirectUI@@QEAA_NXZ
     ?GetZoomMaximum@TouchScrollViewer@DirectUI@@QEAAMXZ
     ?GetZoomMinimum@TouchScrollViewer@DirectUI@@QEAAMXZ
-    ?GridItemPattern@Schema@DirectUI@@2HA
-    ?GridItem_ColumnSpan_Property@Schema@DirectUI@@2HA
-    ?GridItem_Column_Property@Schema@DirectUI@@2HA
-    ?GridItem_Parent_Property@Schema@DirectUI@@2HA
-    ?GridItem_RowSpan_Property@Schema@DirectUI@@2HA
-    ?GridItem_Row_Property@Schema@DirectUI@@2HA
-    ?GridPattern@Schema@DirectUI@@2HA
-    ?Grid_ColumnCount_Property@Schema@DirectUI@@2HA
-    ?Grid_RowCount_Property@Schema@DirectUI@@2HA
-    ?GroupControlType@Schema@DirectUI@@2HA
+    ?GridItemPattern@Schema@DirectUI@@2HA DATA
+    ?GridItem_ColumnSpan_Property@Schema@DirectUI@@2HA DATA
+    ?GridItem_Column_Property@Schema@DirectUI@@2HA DATA
+    ?GridItem_Parent_Property@Schema@DirectUI@@2HA DATA
+    ?GridItem_RowSpan_Property@Schema@DirectUI@@2HA DATA
+    ?GridItem_Row_Property@Schema@DirectUI@@2HA DATA
+    ?GridPattern@Schema@DirectUI@@2HA DATA
+    ?Grid_ColumnCount_Property@Schema@DirectUI@@2HA DATA
+    ?Grid_RowCount_Property@Schema@DirectUI@@2HA DATA
+    ?GroupControlType@Schema@DirectUI@@2HA DATA
     ?HandleAccChange@EventManager@DirectUI@@CAJPEAVElement@2@PEAUIRawElementProviderSimple@@PEAVValue@2@2@Z
     ?HandleAccDesc@EventManager@DirectUI@@CAJPEAVElement@2@PEAUIRawElementProviderSimple@@PEAVValue@2@2@Z
     ?HandleAccPatternChange@EventManager@DirectUI@@CAJPEAVElement@2@PEAUIRawElementProviderSimple@@IIHPEAUtagVARIANT@@2P6AX2@Z@Z
@@ -2303,7 +2303,7 @@ EXPORTS
     ?HasChildren@Element@DirectUI@@QEAA_NXZ
     ?HasContent@Element@DirectUI@@QEAA_NXZ
     ?HasEdgeHighlight@Element@DirectUI@@QEAA_NXZ
-    ?HasKeyboardFocusProperty@Schema@DirectUI@@2HA
+    ?HasKeyboardFocusProperty@Schema@DirectUI@@2HA DATA
     ?HasLayout@Element@DirectUI@@QEAA_NXZ
     ?HasMargin@Element@DirectUI@@QEAA_NXZ
     ?HasPVLAnimationState@Element@DirectUI@@QEAA_NI@Z
@@ -2311,10 +2311,10 @@ EXPORTS
     ?HasSelection@TouchEdit2@DirectUI@@QEAA_NXZ
     ?HasShieldProp@CCPushButton@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?HaveWin32Focus@HWNDHost@DirectUI@@AEAA_NXZ
-    ?HeaderControlType@Schema@DirectUI@@2HA
-    ?HeaderItemControlType@Schema@DirectUI@@2HA
+    ?HeaderControlType@Schema@DirectUI@@2HA DATA
+    ?HeaderItemControlType@Schema@DirectUI@@2HA DATA
     ?HeightProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?HelpTextProperty@Schema@DirectUI@@2HA
+    ?HelpTextProperty@Schema@DirectUI@@2HA DATA
     ?HideTouchTooltip@TouchHWNDElement@DirectUI@@QEAAJXZ
     ?HideWindow@NativeHWNDHost@DirectUI@@QEAAXXZ
     ?HideWindow@XHost@DirectUI@@QEAAXXZ
@@ -2323,13 +2323,13 @@ EXPORTS
     ?Host@NativeHWNDHost@DirectUI@@QEAAXPEAVElement@2@@Z
     ?Host@XHost@DirectUI@@QEAAXPEAVElement@2@@Z
     ?Hosted@PushButton@DirectUI@@SA?AVUID@@XZ
-    ?HyperlinkControlType@Schema@DirectUI@@2HA
+    ?HyperlinkControlType@Schema@DirectUI@@2HA DATA
     ?IDProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?IHMNotify@TouchHWNDElement@DirectUI@@SA?AVUID@@XZ
     ?IMEComposingProp@TouchEditBase@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?INITIALSTACKSKIP@CallstackTracker@DirectUI@@0HB
+    ?INITIALSTACKSKIP@CallstackTracker@DirectUI@@0HB DATA
     ?IgnoredKeyCombosProp@TouchEditBase@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?ImageControlType@Schema@DirectUI@@2HA
+    ?ImageControlType@Schema@DirectUI@@2HA DATA
     ?ImmersiveColorSchemeChange@HWNDElement@DirectUI@@SA?AVUID@@XZ
     ?Init@?$PatternProvider@VExpandCollapseProvider@DirectUI@@UIExpandCollapseProvider@@$00@DirectUI@@UEAAXPEAVElementProvider@2@@Z
     ?Init@?$PatternProvider@VGridItemProvider@DirectUI@@UIGridItemProvider@@$01@DirectUI@@UEAAXPEAVElementProvider@2@@Z
@@ -2478,8 +2478,8 @@ EXPORTS
     ?Invoke@Proxy@DirectUI@@IEAAXIPEAX@Z
     ?InvokeAnimation@Element@DirectUI@@QEAAXHI@Z
     ?InvokeAnimation@Element@DirectUI@@QEAAXIIMM_N@Z
-    ?InvokeInvokedEvent@Schema@DirectUI@@2HA
-    ?InvokePattern@Schema@DirectUI@@2HA
+    ?InvokeInvokedEvent@Schema@DirectUI@@2HA DATA
+    ?InvokePattern@Schema@DirectUI@@2HA DATA
     ?IsActivityOccuring@ModernProgressBar@DirectUI@@QEAA_NXZ
     ?IsActivityOccuring@ModernProgressRing@DirectUI@@QEAA_NXZ
     ?IsAddLayeredRef@ModernProgressBar@DirectUI@@QEAA_NXZ
@@ -2489,12 +2489,12 @@ EXPORTS
     ?IsButtonEnabledAndVisible@DialogElementCore@DirectUI@@KA_NPEAVElement@2@@Z
     ?IsCacheDirty@Layout@DirectUI@@IEAA_NXZ
     ?IsCompositedText@Element@DirectUI@@QEAA_NXZ
-    ?IsContentElementProperty@Schema@DirectUI@@2HA
+    ?IsContentElementProperty@Schema@DirectUI@@2HA DATA
     ?IsContentProtected@Edit@DirectUI@@UEAA_NXZ
     ?IsContentProtected@Element@DirectUI@@UEAA_NXZ
     ?IsContentProtected@TouchEditBase@DirectUI@@UEAA_NXZ
     ?IsContinuousProp@TouchSlider@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?IsControlElementProperty@Schema@DirectUI@@2HA
+    ?IsControlElementProperty@Schema@DirectUI@@2HA DATA
     ?IsCorrectImageHlpVersion@CallstackTracker@DirectUI@@CAHXZ
     ?IsCrossfadeInProgress@TouchScrollViewer@DirectUI@@QEAA_NXZ
     ?IsDefaultCAlign@Element@DirectUI@@QEAA_NXZ
@@ -2506,20 +2506,20 @@ EXPORTS
     ?IsDeterminate@ModernProgressBar@DirectUI@@QEAA_NXZ
     ?IsDynamicScaled@Value@DirectUI@@QEAA_NXZ
     ?IsDynamicScaling@DUIXmlParser@DirectUI@@QEAA_NXZ
-    ?IsEnabledProperty@Schema@DirectUI@@2HA
+    ?IsEnabledProperty@Schema@DirectUI@@2HA DATA
     ?IsEqual@Value@DirectUI@@QEAA_NPEAV12@@Z
     ?IsFirstElement@HWNDElement@DirectUI@@QEAA_NPEAVElement@2@@Z
     ?IsGlobal@ClassInfoBase@DirectUI@@UEBA_NXZ
     ?IsHosted@Element@DirectUI@@QEAA_NXZ
     ?IsIndependentAnimations@ModernProgressBar@DirectUI@@QEAA_NXZ
-    ?IsKeyboardFocusableProperty@Schema@DirectUI@@2HA
+    ?IsKeyboardFocusableProperty@Schema@DirectUI@@2HA DATA
     ?IsLastElement@HWNDElement@DirectUI@@QEAA_NPEAVElement@2@@Z
     ?IsMSAAEnabled@HWNDElement@DirectUI@@UEAA_NXZ
     ?IsMSAAEnabled@TouchHWNDElement@DirectUI@@UEAA_NXZ
     ?IsManualVisualSwapInProgress@TouchScrollViewer@DirectUI@@QEAA_NXZ
     ?IsMoveDeferred@HWNDHost@DirectUI@@IEAA_NXZ
-    ?IsOffscreen@Schema@DirectUI@@2HA
-    ?IsPasswordProperty@Schema@DirectUI@@2HA
+    ?IsOffscreen@Schema@DirectUI@@2HA DATA
+    ?IsPasswordProperty@Schema@DirectUI@@2HA DATA
     ?IsPatternSupported@ElementProxy@DirectUI@@IEAAJW4Pattern@Schema@2@PEA_N@Z
     ?IsPatternSupported@ExpandCollapseProxy@DirectUI@@SA_NPEAVElement@2@@Z
     ?IsPatternSupported@GridItemProxy@DirectUI@@SA_NPEAVElement@2@@Z
@@ -2534,7 +2534,7 @@ EXPORTS
     ?IsPatternSupported@TableProxy@DirectUI@@SA_NPEAVElement@2@@Z
     ?IsPatternSupported@ToggleProxy@DirectUI@@SA_NPEAVElement@2@@Z
     ?IsPatternSupported@ValueProxy@DirectUI@@SA_NPEAVElement@2@@Z
-    ?IsPeripheral@Schema@DirectUI@@2HA
+    ?IsPeripheral@Schema@DirectUI@@2HA DATA
     ?IsPinned@BaseScrollBar@DirectUI@@QEAA_NXZ
     ?IsPointValid@Element@DirectUI@@AEAA_NNN@Z
     ?IsPopupOpen@TouchSelect@DirectUI@@QEAA_NXZ
@@ -2557,17 +2557,17 @@ EXPORTS
     ?IsValidValue@Element@DirectUI@@SA_NPEBUPropertyInfo@2@PEAVValue@2@@Z
     ?IsVerticalProp@TouchSlider@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?IsWordWrap@Element@DirectUI@@QEAA_NXZ
-    ?ItemContainerPattern@Schema@DirectUI@@2HA
+    ?ItemContainerPattern@Schema@DirectUI@@2HA DATA
     ?ItemHeightInPopupProp@TouchSelect@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?ItemStatusProperty@Schema@DirectUI@@2HA
-    ?ItemTypeProperty@Schema@DirectUI@@2HA
+    ?ItemStatusProperty@Schema@DirectUI@@2HA DATA
+    ?ItemTypeProperty@Schema@DirectUI@@2HA DATA
     ?KeyFocusedProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?KeyWithinProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?KeyboardNavigate@Element@DirectUI@@SA?AVUID@@XZ
     ?KeyboardNavigationCaptureProp@TouchEditBase@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?LabeledByProperty@Schema@DirectUI@@2HA
+    ?LabeledByProperty@Schema@DirectUI@@2HA DATA
     ?LastDSConstProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?LayoutInvalidatedEvent@Schema@DirectUI@@2HA
+    ?LayoutInvalidatedEvent@Schema@DirectUI@@2HA DATA
     ?LayoutPosProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?LayoutProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?Leaving@Browser@DirectUI@@SA?AVUID@@XZ
@@ -2580,8 +2580,8 @@ EXPORTS
     ?LineSpacingProp@RichText@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?LineUp@BaseScrollBar@DirectUI@@UEAAXI@Z
     ?LineUp@TouchScrollBar@DirectUI@@UEAAXI@Z
-    ?ListControlType@Schema@DirectUI@@2HA
-    ?ListItemControlType@Schema@DirectUI@@2HA
+    ?ListControlType@Schema@DirectUI@@2HA DATA
+    ?ListItemControlType@Schema@DirectUI@@2HA DATA
     ?LoadComCtl32@TaskPage@DirectUI@@AEAAJXZ
     ?LoadCommonControlExports@AnimationStrip@DirectUI@@AEAAJXZ
     ?LoadFromBuffer@DUIFactory@DirectUI@@QEAAJPEBG_K0PEAVElement@2@PEAKPEAPEAV32@@Z
@@ -2594,7 +2594,7 @@ EXPORTS
     ?LoadPage@TaskPage@DirectUI@@MEAAJPEAVHWNDElement@2@PEAUHINSTANCE__@@PEAPEAVElement@2@PEAPEAVDUIXmlParser@2@@Z
     ?LoadParser@TaskPage@DirectUI@@MEAAJPEAPEAVDUIXmlParser@2@@Z
     ?LocaleProp@RichText@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?LocalizedControlTypeProperty@Schema@DirectUI@@2HA
+    ?LocalizedControlTypeProperty@Schema@DirectUI@@2HA DATA
     ?Locate@RefPointElement@DirectUI@@SAPEAV12@PEAVElement@2@@Z
     ?LocationProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?LookupAccessibleRole@Schema@DirectUI@@SAHHPEA_N@Z
@@ -2626,11 +2626,11 @@ EXPORTS
     ?MaximumProp@ModernProgressBar@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?MaximumProp@Progress@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?MaximumProp@ScrollBar@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?MenuBarControlType@Schema@DirectUI@@2HA
-    ?MenuClosedEvent@Schema@DirectUI@@2HA
-    ?MenuControlType@Schema@DirectUI@@2HA
-    ?MenuItemControlType@Schema@DirectUI@@2HA
-    ?MenuOpenedEvent@Schema@DirectUI@@2HA
+    ?MenuBarControlType@Schema@DirectUI@@2HA DATA
+    ?MenuClosedEvent@Schema@DirectUI@@2HA DATA
+    ?MenuControlType@Schema@DirectUI@@2HA DATA
+    ?MenuItemControlType@Schema@DirectUI@@2HA DATA
+    ?MenuOpenedEvent@Schema@DirectUI@@2HA DATA
     ?MessageCallback@Edit@DirectUI@@UEAAIPEAUtagGMSG@@@Z
     ?MessageCallback@Element@DirectUI@@UEAAIPEAUtagGMSG@@@Z
     ?MessageCallback@HWNDHost@DirectUI@@UEAAIPEAUtagGMSG@@@Z
@@ -2649,15 +2649,15 @@ EXPORTS
     ?MultilineProp@Edit@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?MultilineProp@TouchEditBase@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?MultipleClick@TouchButton@DirectUI@@SA?AVUID@@XZ
-    ?MultipleViewPattern@Schema@DirectUI@@2HA
-    ?NameProperty@Schema@DirectUI@@2HA
+    ?MultipleViewPattern@Schema@DirectUI@@2HA DATA
+    ?NameProperty@Schema@DirectUI@@2HA DATA
     ?Navigate@DuiNavigate@DirectUI@@SAPEAVElement@2@PEAV32@PEAV?$DynamicArray@PEAVElement@DirectUI@@$0A@@2@H@Z
     ?Navigate@ElementProvider@DirectUI@@UEAAJW4NavigateDirection@@PEAPEAUIRawElementProviderFragment@@@Z
     ?Navigate@ElementProxy@DirectUI@@IEAAJW4NavigateDirection@@PEAPEAUIRawElementProviderFragment@@@Z
     ?Navigate@XProvider@DirectUI@@UEAAJHPEA_N@Z
     ?NeedsDSUpdate@Element@DirectUI@@QEAA_NXZ
     ?NewChildElementsAdded@TouchScrollViewer@DirectUI@@QEAAXXZ
-    ?NewNativeWindowHandleProperty@Schema@DirectUI@@2HA
+    ?NewNativeWindowHandleProperty@Schema@DirectUI@@2HA DATA
     ?Next@DuiAccessible@DirectUI@@UEAAJKPEAUtagVARIANT@@PEAK@Z
     ?Next@HWNDHostAccessible@DirectUI@@UEAAJKPEAUtagVARIANT@@PEAK@Z
     ?NoteProp@CCCommandLink@DirectUI@@SAPEBUPropertyInfo@2@XZ
@@ -2665,7 +2665,7 @@ EXPORTS
     ?NotifyImplicit@PVLAnimation@DirectUI@@SA?AVUID@@XZ
     ?NotifyStart@PVLAnimation@DirectUI@@SA?AVUID@@XZ
     ?NotifyStoryboardComplete@PVLAnimation@DirectUI@@SA?AVUID@@XZ
-    ?NullControlType@Schema@DirectUI@@2HA
+    ?NullControlType@Schema@DirectUI@@2HA DATA
     ?OffTextProp@TouchSwitch@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?OnAction@AnimationStrip@DirectUI@@IEAAXPEAUGMA_ACTIONINFO@@@Z
     ?OnAdd@BorderLayout@DirectUI@@UEAAXPEAVElement@2@PEAPEAV32@I@Z
@@ -2928,7 +2928,7 @@ EXPORTS
     ?OpenPopup@TouchSelect@DirectUI@@QEAAJXZ
     ?OptimizeMoveProp@HWNDHost@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?OrderProp@ScrollBar@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?Orientation@Schema@DirectUI@@2HA
+    ?Orientation@Schema@DirectUI@@2HA DATA
     ?OverhangOffsetProp@RichText@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?OverhangProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?OverrideButtonBackgroundProp@CCPushButton@DirectUI@@SAPEBUPropertyInfo@2@XZ
@@ -2958,7 +2958,7 @@ EXPORTS
     ?PaintEdgeHighlight@Element@DirectUI@@QEAAXPEAUHDC__@@AEBUtagRECT@@1@Z
     ?PaintFocusRect@Element@DirectUI@@QEAAXPEAUHDC__@@PEBUtagRECT@@1@Z
     ?PaintStringContent@Element@DirectUI@@QEAAXPEAUHDC__@@PEBUtagRECT@@PEAVValue@2@H@Z
-    ?PaneControlType@Schema@DirectUI@@2HA
+    ?PaneControlType@Schema@DirectUI@@2HA DATA
     ?ParentProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?ParseARGBColor@DUIXmlParser@DirectUI@@IEAAJPEBUExprNode@ParserTools@2@PEAKPEA_N@Z
     ?ParseArgs@DUIXmlParser@DirectUI@@IEAAJPEBUExprNode@ParserTools@2@PEATParsedArg@12@IPEBD@Z
@@ -3045,9 +3045,9 @@ EXPORTS
     ?PressedProp@TouchButton@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?PreventFormatChangeUpdatingModifiedStateProp@TouchEditBase@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?PrintRTLControl@HWNDHost@DirectUI@@IEAAXPEAUHDC__@@0AEBUtagRECT@@@Z
-    ?ProcessIdProperty@Schema@DirectUI@@2HA
+    ?ProcessIdProperty@Schema@DirectUI@@2HA DATA
     ?ProcessingKeyboardNavigation@TouchHWNDElement@DirectUI@@SA?AVUID@@XZ
-    ?ProgressBarControlType@Schema@DirectUI@@2HA
+    ?ProgressBarControlType@Schema@DirectUI@@2HA DATA
     ?PromptTextProp@TouchEdit2@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?PromptWithCaretProp@TouchEdit2@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?PropSheet_SendMessage@TaskPage@DirectUI@@IEAA_JI_K_J@Z
@@ -3080,7 +3080,7 @@ EXPORTS
     ?QuerySysMetric@DUIXmlParser@DirectUI@@IEAAHHPEA_N@Z
     ?QuerySysMetricStr@DUIXmlParser@DirectUI@@IEAAPEBGHPEAGI@Z
     ?QueueDefaultAction@Element@DirectUI@@QEAAJXZ
-    ?RadioButtonControlType@Schema@DirectUI@@2HA
+    ?RadioButtonControlType@Schema@DirectUI@@2HA DATA
     ?RaiseChildRemovedEvent@EventManager@DirectUI@@CAJAEBUElementRuntimeId@2@PEAVElement@2@@Z
     ?RaiseGeometryEventWorker@EventManager@DirectUI@@CAJPEAURectangleChange@2@_N111@Z
     ?RaiseGeometryEvents@EventManager@DirectUI@@CAJXZ
@@ -3089,13 +3089,13 @@ EXPORTS
     ?RaiseVisibilityEvents@EventManager@DirectUI@@CAJXZ
     ?RangeMaxProp@CCTrackBar@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?RangeMinProp@CCTrackBar@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?RangeValuePattern@Schema@DirectUI@@2HA
-    ?RangeValue_IsReadOnly_Property@Schema@DirectUI@@2HA
-    ?RangeValue_LargeChange_Property@Schema@DirectUI@@2HA
-    ?RangeValue_Maximum_Property@Schema@DirectUI@@2HA
-    ?RangeValue_Minimum_Property@Schema@DirectUI@@2HA
-    ?RangeValue_SmallChange_Property@Schema@DirectUI@@2HA
-    ?RangeValue_Value_Property@Schema@DirectUI@@2HA
+    ?RangeValuePattern@Schema@DirectUI@@2HA DATA
+    ?RangeValue_IsReadOnly_Property@Schema@DirectUI@@2HA DATA
+    ?RangeValue_LargeChange_Property@Schema@DirectUI@@2HA DATA
+    ?RangeValue_Maximum_Property@Schema@DirectUI@@2HA DATA
+    ?RangeValue_Minimum_Property@Schema@DirectUI@@2HA DATA
+    ?RangeValue_SmallChange_Property@Schema@DirectUI@@2HA DATA
+    ?RangeValue_Value_Property@Schema@DirectUI@@2HA DATA
     ?RawActionProc@AnimationStrip@DirectUI@@KAXPEAUGMA_ACTIONINFO@@@Z
     ?RawActionProc@Movie@DirectUI@@SAXPEAUGMA_ACTIONINFO@@@Z
     ?ReadOnlyProp@TouchEditBase@DirectUI@@SAPEBUPropertyInfo@2@XZ
@@ -3241,29 +3241,29 @@ EXPORTS
     ?Rewind@Movie@DirectUI@@QEAAXXZ
     ?RichTooltipShowing@TouchHWNDElement@DirectUI@@SA?AVUID@@XZ
     ?RightClick@TouchButton@DirectUI@@SA?AVUID@@XZ
-    ?RuntimeIdProperty@Schema@DirectUI@@2HA
-    ?STACKDEPTH@CallstackTracker@DirectUI@@0HB
+    ?RuntimeIdProperty@Schema@DirectUI@@2HA DATA
+    ?STACKDEPTH@CallstackTracker@DirectUI@@0HB DATA
     ?SaveFocus@NativeHWNDHost@DirectUI@@QEAAXXZ
     ?ScaleChanged@TouchHWNDElement@DirectUI@@SA?AVUID@@XZ
     ?ScaleFactorProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?Scroll@BaseScrollBar@DirectUI@@SA?AVUID@@XZ
     ?Scroll@ScrollProvider@DirectUI@@UEAAJW4ScrollAmount@@0@Z
     ?Scroll@ScrollProxy@DirectUI@@AEAAJW4ScrollAmount@@0@Z
-    ?ScrollBarControlType@Schema@DirectUI@@2HA
+    ?ScrollBarControlType@Schema@DirectUI@@2HA DATA
     ?ScrollIntoView@ScrollItemProvider@DirectUI@@UEAAJXZ
-    ?ScrollItemPattern@Schema@DirectUI@@2HA
+    ?ScrollItemPattern@Schema@DirectUI@@2HA DATA
     ?ScrollLine@ScrollProxy@DirectUI@@AEAAJ_N0@Z
     ?ScrollPaddingProp@TouchScrollViewer@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?ScrollPage@ScrollProxy@DirectUI@@AEAAJ_N0@Z
-    ?ScrollPattern@Schema@DirectUI@@2HA
+    ?ScrollPattern@Schema@DirectUI@@2HA DATA
     ?ScrollToHorizontalPosition@ScrollProxy@DirectUI@@AEAAJH_N@Z
     ?ScrollToVerticalPosition@ScrollProxy@DirectUI@@AEAAJH_N@Z
-    ?Scroll_HorizontalScrollPercent_Property@Schema@DirectUI@@2HA
-    ?Scroll_HorizontalViewSize_Property@Schema@DirectUI@@2HA
-    ?Scroll_HorizontallyScrollable_Property@Schema@DirectUI@@2HA
-    ?Scroll_VerticalScrollPercent_Property@Schema@DirectUI@@2HA
-    ?Scroll_VerticalViewSize_Property@Schema@DirectUI@@2HA
-    ?Scroll_VerticallyScrollable_Property@Schema@DirectUI@@2HA
+    ?Scroll_HorizontalScrollPercent_Property@Schema@DirectUI@@2HA DATA
+    ?Scroll_HorizontalViewSize_Property@Schema@DirectUI@@2HA DATA
+    ?Scroll_HorizontallyScrollable_Property@Schema@DirectUI@@2HA DATA
+    ?Scroll_VerticalScrollPercent_Property@Schema@DirectUI@@2HA DATA
+    ?Scroll_VerticalViewSize_Property@Schema@DirectUI@@2HA DATA
+    ?Scroll_VerticallyScrollable_Property@Schema@DirectUI@@2HA DATA
     ?Select@SelectionItemProvider@DirectUI@@UEAAJXZ
     ?Select@SelectorSelectionItemProxy@DirectUI@@AEAAJXZ
     ?SelectAll@TouchEdit2@DirectUI@@QEAAJXZ
@@ -3274,25 +3274,25 @@ EXPORTS
     ?SelectionChange@Selector@DirectUI@@SA?AVUID@@XZ
     ?SelectionChange@TouchSelect@DirectUI@@SA?AVUID@@XZ
     ?SelectionForegroundColorProp@TouchEditBase@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?SelectionInvalidatedEvent@Schema@DirectUI@@2HA
-    ?SelectionItemElementAddedToSelectionEvent@Schema@DirectUI@@2HA
-    ?SelectionItemElementRemovedFromSelectionEvent@Schema@DirectUI@@2HA
-    ?SelectionItemElementSelectedEvent@Schema@DirectUI@@2HA
-    ?SelectionItemPattern@Schema@DirectUI@@2HA
-    ?SelectionItem_IsSelected_Property@Schema@DirectUI@@2HA
-    ?SelectionItem_SelectionContainer_Property@Schema@DirectUI@@2HA
-    ?SelectionPattern@Schema@DirectUI@@2HA
+    ?SelectionInvalidatedEvent@Schema@DirectUI@@2HA DATA
+    ?SelectionItemElementAddedToSelectionEvent@Schema@DirectUI@@2HA DATA
+    ?SelectionItemElementRemovedFromSelectionEvent@Schema@DirectUI@@2HA DATA
+    ?SelectionItemElementSelectedEvent@Schema@DirectUI@@2HA DATA
+    ?SelectionItemPattern@Schema@DirectUI@@2HA DATA
+    ?SelectionItem_IsSelected_Property@Schema@DirectUI@@2HA DATA
+    ?SelectionItem_SelectionContainer_Property@Schema@DirectUI@@2HA DATA
+    ?SelectionPattern@Schema@DirectUI@@2HA DATA
     ?SelectionProp@Combobox@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?SelectionProp@Selector@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?SelectionProp@TouchSelect@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?Selection_CanSelectMultiple_Property@Schema@DirectUI@@2HA
-    ?Selection_IsSelectionRequired_Property@Schema@DirectUI@@2HA
-    ?Selection_Selection_Property@Schema@DirectUI@@2HA
+    ?Selection_CanSelectMultiple_Property@Schema@DirectUI@@2HA DATA
+    ?Selection_IsSelectionRequired_Property@Schema@DirectUI@@2HA DATA
+    ?Selection_Selection_Property@Schema@DirectUI@@2HA DATA
     ?SemanticChange@TouchScrollViewer@DirectUI@@SA?AVUID@@XZ
-    ?SemanticZoomControlType@Schema@DirectUI@@2HA
+    ?SemanticZoomControlType@Schema@DirectUI@@2HA DATA
     ?SendParseError@DUIXmlParser@DirectUI@@IEAAXPEBG0HHJ@Z
     ?SendParseError@DUIXmlParser@DirectUI@@IEAAXPEBG0PEAUIXmlReader@@J@Z
-    ?SeparatorControlType@Schema@DirectUI@@2HA
+    ?SeparatorControlType@Schema@DirectUI@@2HA DATA
     ?SetAbsorbsShortcut@Element@DirectUI@@QEAAJ_N@Z
     ?SetAccDefAction@Element@DirectUI@@QEAAJPEBG@Z
     ?SetAccDesc@Element@DirectUI@@QEAAJPEBG@Z
@@ -3729,7 +3729,7 @@ EXPORTS
     ?SizeZero@VerticalFlowLayout@DirectUI@@KA?AUtagSIZE@@XZ
     ?Skip@DuiAccessible@DirectUI@@UEAAJK@Z
     ?Skip@HWNDHostAccessible@DirectUI@@UEAAJK@Z
-    ?SliderControlType@Schema@DirectUI@@2HA
+    ?SliderControlType@Schema@DirectUI@@2HA DATA
     ?SliderUpdated@TouchSlider@DirectUI@@SA?AVUID@@XZ
     ?SmoothingModeProp@Movie@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?SnapIntervalXProp@TouchScrollViewer@DirectUI@@SAPEBUPropertyInfo@2@XZ
@@ -3741,8 +3741,8 @@ EXPORTS
     ?SnapPointCollectionYProp@TouchScrollViewer@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?SnapshotTransformElement@TouchScrollViewer@DirectUI@@SA?AVUID@@XZ
     ?SortChildren@Element@DirectUI@@QEAAJP6AHPEBX0@Z@Z
-    ?SpinnerControlType@Schema@DirectUI@@2HA
-    ?SplitButtonControlType@Schema@DirectUI@@2HA
+    ?SpinnerControlType@Schema@DirectUI@@2HA DATA
+    ?SplitButtonControlType@Schema@DirectUI@@2HA DATA
     ?Start@AnimationStrip@DirectUI@@AEAAJXZ
     ?StartDefer@Element@DirectUI@@QEAAXPEAK@Z
     ?StartNavigate@Browser@DirectUI@@SA?AVUID@@XZ
@@ -3751,13 +3751,13 @@ EXPORTS
     ?StaticWndProc@HWNDElement@DirectUI@@SA_JPEAUHWND__@@I_K_J@Z
     ?StaticXHostSubclassProc@TaskPage@DirectUI@@CA_JPEAUHWND__@@I_K_J@Z
     ?StaticXmlParserError@TaskPage@DirectUI@@CAXPEBG0HPEAX@Z
-    ?StatusBarControlType@Schema@DirectUI@@2HA
+    ?StatusBarControlType@Schema@DirectUI@@2HA DATA
     ?Stop@AnimationStrip@DirectUI@@AEAAXXZ
     ?Stop@CCAVI@DirectUI@@QEAAXXZ
     ?StopAnimation@Element@DirectUI@@QEAAXI@Z
     ?StopUsingCache@RichText@DirectUI@@QEAAXXZ
     ?StrDupW@Value@DirectUI@@CAJPEBGPEAPEAG@Z
-    ?StructureChangedEvent@Schema@DirectUI@@2HA
+    ?StructureChangedEvent@Schema@DirectUI@@2HA DATA
     ?SubContentProp@TouchCommandButton@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?SuppressClearButtonProp@TouchEdit2@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?SupressRightButtonDrag@Thumb@DirectUI@@QEAAX_N@Z
@@ -3777,48 +3777,48 @@ EXPORTS
     ?SyncStyle@HWNDHost@DirectUI@@IEAAXXZ
     ?SyncText@HWNDHost@DirectUI@@IEAAXXZ
     ?SyncVisible@HWNDHost@DirectUI@@IEAAXXZ
-    ?SystemAlertEvent@Schema@DirectUI@@2HA
-    ?TabControlType@Schema@DirectUI@@2HA
-    ?TabItemControlType@Schema@DirectUI@@2HA
-    ?TableControlType@Schema@DirectUI@@2HA
-    ?TableItemPattern@Schema@DirectUI@@2HA
-    ?TableItem_ColumnHeaderItems_Property@Schema@DirectUI@@2HA
-    ?TableItem_RowHeaderItems_Property@Schema@DirectUI@@2HA
-    ?TablePattern@Schema@DirectUI@@2HA
-    ?Table_ColumnHeaders_Property@Schema@DirectUI@@2HA
-    ?Table_RowHeaders_Property@Schema@DirectUI@@2HA
-    ?Table_RowOrColumnMajor_Property@Schema@DirectUI@@2HA
+    ?SystemAlertEvent@Schema@DirectUI@@2HA DATA
+    ?TabControlType@Schema@DirectUI@@2HA DATA
+    ?TabItemControlType@Schema@DirectUI@@2HA DATA
+    ?TableControlType@Schema@DirectUI@@2HA DATA
+    ?TableItemPattern@Schema@DirectUI@@2HA DATA
+    ?TableItem_ColumnHeaderItems_Property@Schema@DirectUI@@2HA DATA
+    ?TableItem_RowHeaderItems_Property@Schema@DirectUI@@2HA DATA
+    ?TablePattern@Schema@DirectUI@@2HA DATA
+    ?Table_ColumnHeaders_Property@Schema@DirectUI@@2HA DATA
+    ?Table_RowHeaders_Property@Schema@DirectUI@@2HA DATA
+    ?Table_RowOrColumnMajor_Property@Schema@DirectUI@@2HA DATA
     ?TargetPageProp@Navigator@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?TelemetrySetDescription@TouchScrollViewer@DirectUI@@QEAAJPEBG@Z
     ?TestDeferObject@Element@DirectUI@@QEAAPEAVDeferCycle@2@XZ
     ?TextContentOverrideProp@TouchSelectItem@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?TextControlType@Schema@DirectUI@@2HA
+    ?TextControlType@Schema@DirectUI@@2HA DATA
     ?TextGlowSizeProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?TextModeProp@TouchEditBase@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?TextPattern@Schema@DirectUI@@2HA
-    ?TextTextSelectionChangedEvent@Schema@DirectUI@@2HA
+    ?TextPattern@Schema@DirectUI@@2HA DATA
+    ?TextTextSelectionChangedEvent@Schema@DirectUI@@2HA DATA
     ?TextTooltipShowing@TouchHWNDElement@DirectUI@@SA?AVUID@@XZ
     ?ThemeChange@HWNDElement@DirectUI@@SA?AVUID@@XZ
     ?ThemeChangedProp@HWNDHost@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?ThemedBorderProp@Edit@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?ThumbControlType@Schema@DirectUI@@2HA
+    ?ThumbControlType@Schema@DirectUI@@2HA DATA
     ?ThumbPositionProp@CCTrackBar@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?ThumbPositionProp@TouchSlider@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?TickCountProp@TouchSlider@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?TitleBarControlType@Schema@DirectUI@@2HA
+    ?TitleBarControlType@Schema@DirectUI@@2HA DATA
     ?TitleTextProp@TouchSwitch@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?ToString@Value@DirectUI@@QEBAPEAGPEAGI@Z
     ?Toggle@AutoButton@DirectUI@@SA?AVUID@@XZ
     ?Toggle@SemanticZoomToggle@DirectUI@@SA?AVUID@@XZ
     ?Toggle@ToggleProvider@DirectUI@@UEAAJXZ
     ?ToggleOnClickProp@TouchCheckBox@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?TogglePattern@Schema@DirectUI@@2HA
+    ?TogglePattern@Schema@DirectUI@@2HA DATA
     ?ToggleUIState@HWNDElement@DirectUI@@QEAAX_N0@Z
-    ?Toggle_ToggleState_Property@Schema@DirectUI@@2HA
-    ?ToolBarControlType@Schema@DirectUI@@2HA
-    ?ToolTipClosedEvent@Schema@DirectUI@@2HA
-    ?ToolTipControlType@Schema@DirectUI@@2HA
-    ?ToolTipOpenedEvent@Schema@DirectUI@@2HA
+    ?Toggle_ToggleState_Property@Schema@DirectUI@@2HA DATA
+    ?ToolBarControlType@Schema@DirectUI@@2HA DATA
+    ?ToolTipClosedEvent@Schema@DirectUI@@2HA DATA
+    ?ToolTipControlType@Schema@DirectUI@@2HA DATA
+    ?ToolTipOpenedEvent@Schema@DirectUI@@2HA DATA
     ?TooltipMaxWidthProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?TooltipMaximumLineCountProp@TouchHWNDElement@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?TooltipProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
@@ -3827,12 +3827,12 @@ EXPORTS
     ?TossPatternProvider@ElementProvider@DirectUI@@QEAAXW4Pattern@Schema@2@@Z
     ?TrackScore@NavScoring@DirectUI@@QEAAHPEAVElement@2@0@Z
     ?TrackingProp@CCBaseScrollBar@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?TransformPattern@Schema@DirectUI@@2HA
+    ?TransformPattern@Schema@DirectUI@@2HA DATA
     ?TranslateThumbPositionToThumbValue@TouchSlider@DirectUI@@QEAAHH@Z
     ?TransparentProp@HWNDHost@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?TreatRightMouseButtonAsLeftProp@TouchButton@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?TreeControlType@Schema@DirectUI@@2HA
-    ?TreeItemControlType@Schema@DirectUI@@2HA
+    ?TreeControlType@Schema@DirectUI@@2HA DATA
+    ?TreeItemControlType@Schema@DirectUI@@2HA DATA
     ?TriggeredAnimationComplete@PVLAnimation@DirectUI@@SA?AVUID@@XZ
     ?Try@NavScoring@DirectUI@@QEAAHPEAVElement@2@HPEBUNavReference@2@K@Z
     ?TryLinePattern@Element@DirectUI@@AEAA_NPEAUtagPOINT@@AEBUtagRECT@@@Z
@@ -3841,12 +3841,12 @@ EXPORTS
     ?TypographyProp@RichText@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?TypographyRunsProp@RichText@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?UiaEvents@Element@DirectUI@@QEAA_NXZ
-    ?UiaHostProviderFromHwnd@Schema@DirectUI@@2P6AJPEAUHWND__@@PEAPEAUIRawElementProviderSimple@@@ZEA
-    ?UiaLookupId@Schema@DirectUI@@2P6AHW4AutomationIdentifierType@@PEBU_GUID@@@ZEA
-    ?UiaRaiseAutomationEvent@Schema@DirectUI@@2P6AJPEAUIRawElementProviderSimple@@H@ZEA
-    ?UiaRaiseAutomationPropertyChangedEvent@Schema@DirectUI@@2P6AJPEAUIRawElementProviderSimple@@HUtagVARIANT@@1@ZEA
-    ?UiaRaiseStructureChangedEvent@Schema@DirectUI@@2P6AJPEAUIRawElementProviderSimple@@W4StructureChangeType@@PEAHH@ZEA
-    ?UiaReturnRawElementProvider@Schema@DirectUI@@2P6A_JPEAUHWND__@@_K_JPEAUIRawElementProviderSimple@@@ZEA
+    ?UiaHostProviderFromHwnd@Schema@DirectUI@@2P6AJPEAUHWND__@@PEAPEAUIRawElementProviderSimple@@@ZEA DATA
+    ?UiaLookupId@Schema@DirectUI@@2P6AHW4AutomationIdentifierType@@PEBU_GUID@@@ZEA DATA
+    ?UiaRaiseAutomationEvent@Schema@DirectUI@@2P6AJPEAUIRawElementProviderSimple@@H@ZEA DATA
+    ?UiaRaiseAutomationPropertyChangedEvent@Schema@DirectUI@@2P6AJPEAUIRawElementProviderSimple@@HUtagVARIANT@@1@ZEA DATA
+    ?UiaRaiseStructureChangedEvent@Schema@DirectUI@@2P6AJPEAUIRawElementProviderSimple@@W4StructureChangeType@@PEAHH@ZEA DATA
+    ?UiaReturnRawElementProvider@Schema@DirectUI@@2P6A_JPEAUHWND__@@_K_JPEAUIRawElementProviderSimple@@@ZEA DATA
     ?UnRegister@Element@DirectUI@@SAJPEAPEAUIClassInfo@2@@Z
     ?UnhandledSyschar@XElement@DirectUI@@SA?AVUID@@XZ
     ?Uninit@CallstackTracker@DirectUI@@SAXXZ
@@ -3887,13 +3887,13 @@ EXPORTS
     ?UserTextChanged@TouchEditBase@DirectUI@@SA?AVUID@@XZ
     ?UserTextUpdateNoChange@TouchEditBase@DirectUI@@SA?AVUID@@XZ
     ?UsesDesktopPerMonitorScalingProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?ValuePattern@Schema@DirectUI@@2HA
-    ?Value_IsReadOnly_Property@Schema@DirectUI@@2HA
-    ?Value_Value_Property@Schema@DirectUI@@2HA
+    ?ValuePattern@Schema@DirectUI@@2HA DATA
+    ?Value_IsReadOnly_Property@Schema@DirectUI@@2HA DATA
+    ?Value_Value_Property@Schema@DirectUI@@2HA DATA
     ?VerifyParentage@HWNDHost@DirectUI@@IEAAHXZ
     ?VerticalProp@ScrollBar@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?VerticalScriptProp@RichText@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?VirtualizedItemPattern@Schema@DirectUI@@2HA
+    ?VirtualizedItemPattern@Schema@DirectUI@@2HA DATA
     ?VisibleProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?VisitedProp@TouchHyperLink@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?VisualStateProp@TouchSlider@DirectUI@@SAPEBUPropertyInfo@2@XZ
@@ -3905,11 +3905,11 @@ EXPORTS
     ?WinStyleProp@CCBase@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?WindowAccessGradientColorProp@TouchHWNDElement@DirectUI@@SAPEBUPropertyInfo@2@XZ
     ?WindowActiveProp@Element@DirectUI@@SAPEBUPropertyInfo@2@XZ
-    ?WindowControlType@Schema@DirectUI@@2HA
+    ?WindowControlType@Schema@DirectUI@@2HA DATA
     ?WindowDpiChanged@HWNDElement@DirectUI@@SA?AVUID@@XZ
-    ?WindowPattern@Schema@DirectUI@@2HA
-    ?WindowWindowClosedEvent@Schema@DirectUI@@2HA
-    ?WindowWindowOpenedEvent@Schema@DirectUI@@2HA
+    ?WindowPattern@Schema@DirectUI@@2HA DATA
+    ?WindowWindowClosedEvent@Schema@DirectUI@@2HA DATA
+    ?WindowWindowOpenedEvent@Schema@DirectUI@@2HA DATA
     ?WndProc@HWNDElement@DirectUI@@UEAA_JPEAUHWND__@@I_K_J@Z
     ?WndProc@NativeHWNDHost@DirectUI@@SA_JPEAUHWND__@@I_K_J@Z
     ?WndProc@TouchHWNDElement@DirectUI@@UEAA_JPEAUHWND__@@I_K_J@Z
@@ -4046,9 +4046,9 @@ EXPORTS
     ?_VoidPCNotifyTree@Element@DirectUI@@CAXHPEAVDeferCycle@2@@Z
     ?_WndProc@InvokeHelper@DirectUI@@CAHPEAXPEAUHWND__@@I_K_JPEA_J@Z
     ?_ZeroRelease@Value@DirectUI@@AEAAXXZ
-    ?_atmArrow@Expando@DirectUI@@0GA
-    ?_atmClipper@Expando@DirectUI@@0GA
-    ?_roleMapping@Schema@DirectUI@@0QBURoleMap@12@B
+    ?_atmArrow@Expando@DirectUI@@0GA DATA
+    ?_atmClipper@Expando@DirectUI@@0GA DATA
+    ?_roleMapping@Schema@DirectUI@@0QBURoleMap@12@B DATA
     ?accDoDefaultAction@DuiAccessible@DirectUI@@UEAAJUtagVARIANT@@@Z
     ?accDoDefaultAction@HWNDHostAccessible@DirectUI@@UEAAJUtagVARIANT@@@Z
     ?accHitTest@DuiAccessible@DirectUI@@UEAAJJJPEAUtagVARIANT@@@Z
@@ -4062,30 +4062,30 @@ EXPORTS
     ?accSelect@HWNDHostAccessible@DirectUI@@UEAAJJUtagVARIANT@@@Z
     ?advanceFrameActionStart@Movie@DirectUI@@AEAAXXZ
     ?advanceFrameActionStop@Movie@DirectUI@@AEAAXXZ
-    ?cChangeBulk@EventManager@DirectUI@@0HB
-    ?c_RefCountBitOffset@Value@DirectUI@@0HB
-    ?c_RefCountMask@Value@DirectUI@@0JB
-    ?c_SingleRefCount@Value@DirectUI@@0JB
-    ?c_rgar@AccessibleButton@DirectUI@@0QBUACCESSIBLEROLE@12@B
+    ?cChangeBulk@EventManager@DirectUI@@0HB DATA
+    ?c_RefCountBitOffset@Value@DirectUI@@0HB DATA
+    ?c_RefCountMask@Value@DirectUI@@0JB DATA
+    ?c_SingleRefCount@Value@DirectUI@@0JB DATA
+    ?c_rgar@AccessibleButton@DirectUI@@0QBUACCESSIBLEROLE@12@B DATA
     ?doAction@Movie@DirectUI@@QEAAXPEAUGMA_ACTIONINFO@@@Z
-    ?g_cRefCount@ResourceModuleHandles@DirectUI@@0JC
-    ?g_controlInfoTable@Schema@DirectUI@@0QBUControlInfo@12@B
-    ?g_cs@ElementProviderManager@DirectUI@@2U_RTL_CRITICAL_SECTION@@A
-    ?g_cs@EventManager@DirectUI@@0U_RTL_CRITICAL_SECTION@@A
-    ?g_cs@InvokeManager@DirectUI@@0U_RTL_CRITICAL_SECTION@@A
-    ?g_dwElSlot@DirectUI@@3KA
-    ?g_eventInfoTable@Schema@DirectUI@@0QBUEventInfo@12@B
-    ?g_eventMapping@Schema@DirectUI@@0QBUEventMap@12@B
-    ?g_eventRegisteredMap@EventManager@DirectUI@@0PAIA
-    ?g_fInited@Schema@DirectUI@@0_NA
-    ?g_fWantAnyEvent@EventManager@DirectUI@@0_NA
-    ?g_pArrayInvokeHelper@InvokeManager@DirectUI@@0PEAV?$UiaArray@PEAVInvokeHelper@DirectUI@@@2@EA
-    ?g_pArrayPprv@ElementProviderManager@DirectUI@@0PEAV?$UiaArray@PEAVElementProvider@DirectUI@@@2@EA
-    ?g_pArrayPropertyEvent@EventManager@DirectUI@@0PEAV?$UiaArray@H@2@EA
-    ?g_patternInfoTable@Schema@DirectUI@@0QBUPatternInfo@12@B
-    ?g_patternMapping@Schema@DirectUI@@0QBUPatternMap@12@B
-    ?g_propertyInfoTable@Schema@DirectUI@@0QBUPropertyInfo@12@B
-    ?g_rgMouseMap@HWNDHost@DirectUI@@0QAY02$$CBIA
+    ?g_cRefCount@ResourceModuleHandles@DirectUI@@0JC DATA
+    ?g_controlInfoTable@Schema@DirectUI@@0QBUControlInfo@12@B DATA
+    ?g_cs@ElementProviderManager@DirectUI@@2U_RTL_CRITICAL_SECTION@@A DATA
+    ?g_cs@EventManager@DirectUI@@0U_RTL_CRITICAL_SECTION@@A DATA
+    ?g_cs@InvokeManager@DirectUI@@0U_RTL_CRITICAL_SECTION@@A DATA
+    ?g_dwElSlot@DirectUI@@3KA DATA
+    ?g_eventInfoTable@Schema@DirectUI@@0QBUEventInfo@12@B DATA
+    ?g_eventMapping@Schema@DirectUI@@0QBUEventMap@12@B DATA
+    ?g_eventRegisteredMap@EventManager@DirectUI@@0PAIA DATA
+    ?g_fInited@Schema@DirectUI@@0_NA DATA
+    ?g_fWantAnyEvent@EventManager@DirectUI@@0_NA DATA
+    ?g_pArrayInvokeHelper@InvokeManager@DirectUI@@0PEAV?$UiaArray@PEAVInvokeHelper@DirectUI@@@2@EA DATA
+    ?g_pArrayPprv@ElementProviderManager@DirectUI@@0PEAV?$UiaArray@PEAVElementProvider@DirectUI@@@2@EA DATA
+    ?g_pArrayPropertyEvent@EventManager@DirectUI@@0PEAV?$UiaArray@H@2@EA DATA
+    ?g_patternInfoTable@Schema@DirectUI@@0QBUPatternInfo@12@B DATA
+    ?g_patternMapping@Schema@DirectUI@@0QBUPatternMap@12@B DATA
+    ?g_propertyInfoTable@Schema@DirectUI@@0QBUPropertyInfo@12@B DATA
+    ?g_rgMouseMap@HWNDHost@DirectUI@@0QAY02$$CBIA DATA
     ?get_BoundingRectangle@ElementProvider@DirectUI@@UEAAJPEAUUiaRect@@@Z
     ?get_CanSelectMultiple@SelectionProvider@DirectUI@@UEAAJPEAH@Z
     ?get_Column@GridItemProvider@DirectUI@@UEAAJPEAH@Z
@@ -4154,89 +4154,89 @@ EXPORTS
     ?put_accValue@DuiAccessible@DirectUI@@UEAAJUtagVARIANT@@PEAG@Z
     ?put_accValue@HWNDHostAccessible@DirectUI@@UEAAJUtagVARIANT@@PEAG@Z
     ?s_HandleDUIEventMessage@Element@DirectUI@@CA_NPEAV12@PEAUEventMsg@@@Z
-    ?s_ImageHlpFuncList@CallstackTracker@DirectUI@@0PAUIMGHLPFN_LOAD@12@A
+    ?s_ImageHlpFuncList@CallstackTracker@DirectUI@@0PAUIMGHLPFN_LOAD@12@A DATA
     ?s_SyncCallback@CSafeElementProxy@@SAJPEAUHGADGET__@@PEAXPEAUEventMsg@@@Z
     ?s_XMLParseError@DUIFactory@DirectUI@@CAXPEBG0HPEAX@Z
-    ?s_fdClr@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@K@12@B
-    ?s_fdFill@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@PEAVValue@DirectUI@@@12@B
-    ?s_fdGraphic@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@PEAVValue@DirectUI@@@12@B
-    ?s_fdInt@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@H@12@B
-    ?s_fdRect@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@UScaledRECT@DirectUI@@@12@B
-    ?s_fdSize@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@UScaledSIZE@DirectUI@@@12@B
-    ?s_fdString@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@PEAVValue@DirectUI@@@12@B
-    ?s_hProcess@CallstackTracker@DirectUI@@0PEAXEA
-    ?s_hinstImageHlp@CallstackTracker@DirectUI@@0PEAUHINSTANCE__@@EA
-    ?s_hinstNtDll@CallstackTracker@DirectUI@@0PEAUHINSTANCE__@@EA
-    ?s_initonceInit@CallstackTracker@DirectUI@@0T_RTL_RUN_ONCE@@A
-    ?s_pClassInfo@AccessibleButton@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@AnimationStrip@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@AutoButton@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@BaseScrollViewer@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Bind@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Browser@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Button@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCAVI@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCBase@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCBaseCheckRadioButton@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCBaseScrollBar@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCCheckBox@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCCommandLink@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCHScrollBar@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCListBox@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCListView@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCProgressBar@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCPushButton@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCRadioButton@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCSysLink@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCTrackBar@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCTreeView@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CCVScrollBar@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@CheckBoxGlyph@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Clipper@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Combobox@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@DialogElement@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Edit@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Element@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@ElementWithHWND@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Expandable@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Expando@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@ExpandoButtonGlyph@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@HWNDElement@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@HWNDHost@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Macro@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Movie@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Navigator@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@PText@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Page@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Pages@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Progress@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@PushButton@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@RadioButtonGlyph@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@RefPointElement@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@RepeatButton@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Repeater@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@ScrollBar@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@ScrollViewer@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Selector@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@SelectorNoDefault@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@StyledScrollViewer@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@TextGraphic@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Thumb@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@UnknownElement@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@Viewer@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@XBaby@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pClassInfo@XElement@DirectUI@@0PEAUIClassInfo@2@EA
-    ?s_pfnImagehlpApiVersionEx@CallstackTracker@DirectUI@@0P6APEAUAPI_VERSION@@PEAU3@@ZEA
-    ?s_pfnRtlCaptureStackBackTrace@CallstackTracker@DirectUI@@0P6AGKKPEAPEAXPEAK@ZEA
-    ?s_pfnSymFromAddr@CallstackTracker@DirectUI@@0P6AHPEAX_KPEA_KPEAU_SYMBOL_INFO@@@ZEA
-    ?s_pfnSymGetModuleInfo64@CallstackTracker@DirectUI@@0P6AHPEAX_KPEAU_IMAGEHLP_MODULE64@@@ZEA
-    ?s_pfnSymInitialize@CallstackTracker@DirectUI@@0P6AHPEAXPEBDH@ZEA
-    ?s_pfnSymLoadModule64@CallstackTracker@DirectUI@@0P6A_KPEAX0PEBD1_KK@ZEA
-    ?s_pfnSymSetOptions@CallstackTracker@DirectUI@@0P6AKK@ZEA
-    ?s_uButtonFocusChangeMsg@XElement@DirectUI@@2IB
-    ?s_uInvokeHelperMsg@InvokeHelper@DirectUI@@0IB
-    ?s_uNavigateOutMsg@XElement@DirectUI@@2IB
-    ?s_uUnhandledSyscharMsg@XElement@DirectUI@@2IB
+    ?s_fdClr@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@K@12@B DATA
+    ?s_fdFill@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@PEAVValue@DirectUI@@@12@B DATA
+    ?s_fdGraphic@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@PEAVValue@DirectUI@@@12@B DATA
+    ?s_fdInt@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@H@12@B DATA
+    ?s_fdRect@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@UScaledRECT@DirectUI@@@12@B DATA
+    ?s_fdSize@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@UScaledSIZE@DirectUI@@@12@B DATA
+    ?s_fdString@DUIXmlParser@DirectUI@@1QBU?$FunctionDefinition@PEAVValue@DirectUI@@@12@B DATA
+    ?s_hProcess@CallstackTracker@DirectUI@@0PEAXEA DATA
+    ?s_hinstImageHlp@CallstackTracker@DirectUI@@0PEAUHINSTANCE__@@EA DATA
+    ?s_hinstNtDll@CallstackTracker@DirectUI@@0PEAUHINSTANCE__@@EA DATA
+    ?s_initonceInit@CallstackTracker@DirectUI@@0T_RTL_RUN_ONCE@@A DATA
+    ?s_pClassInfo@AccessibleButton@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@AnimationStrip@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@AutoButton@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@BaseScrollViewer@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Bind@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Browser@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Button@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCAVI@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCBase@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCBaseCheckRadioButton@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCBaseScrollBar@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCCheckBox@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCCommandLink@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCHScrollBar@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCListBox@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCListView@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCProgressBar@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCPushButton@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCRadioButton@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCSysLink@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCTrackBar@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCTreeView@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CCVScrollBar@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@CheckBoxGlyph@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Clipper@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Combobox@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@DialogElement@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Edit@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Element@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@ElementWithHWND@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Expandable@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Expando@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@ExpandoButtonGlyph@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@HWNDElement@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@HWNDHost@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Macro@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Movie@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Navigator@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@PText@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Page@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Pages@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Progress@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@PushButton@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@RadioButtonGlyph@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@RefPointElement@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@RepeatButton@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Repeater@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@ScrollBar@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@ScrollViewer@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Selector@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@SelectorNoDefault@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@StyledScrollViewer@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@TextGraphic@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Thumb@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@UnknownElement@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@Viewer@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@XBaby@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pClassInfo@XElement@DirectUI@@0PEAUIClassInfo@2@EA DATA
+    ?s_pfnImagehlpApiVersionEx@CallstackTracker@DirectUI@@0P6APEAUAPI_VERSION@@PEAU3@@ZEA DATA
+    ?s_pfnRtlCaptureStackBackTrace@CallstackTracker@DirectUI@@0P6AGKKPEAPEAXPEAK@ZEA DATA
+    ?s_pfnSymFromAddr@CallstackTracker@DirectUI@@0P6AHPEAX_KPEA_KPEAU_SYMBOL_INFO@@@ZEA DATA
+    ?s_pfnSymGetModuleInfo64@CallstackTracker@DirectUI@@0P6AHPEAX_KPEAU_IMAGEHLP_MODULE64@@@ZEA DATA
+    ?s_pfnSymInitialize@CallstackTracker@DirectUI@@0P6AHPEAXPEBDH@ZEA DATA
+    ?s_pfnSymLoadModule64@CallstackTracker@DirectUI@@0P6A_KPEAX0PEBD1_KK@ZEA DATA
+    ?s_pfnSymSetOptions@CallstackTracker@DirectUI@@0P6AKK@ZEA DATA
+    ?s_uButtonFocusChangeMsg@XElement@DirectUI@@2IB DATA
+    ?s_uInvokeHelperMsg@InvokeHelper@DirectUI@@0IB DATA
+    ?s_uNavigateOutMsg@XElement@DirectUI@@2IB DATA
+    ?s_uUnhandledSyscharMsg@XElement@DirectUI@@2IB DATA
     ARGBColorFromEnumI
     AllowAllScalingPlateaus
     BlurBitmap

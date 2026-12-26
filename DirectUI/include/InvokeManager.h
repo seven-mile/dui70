@@ -23,8 +23,8 @@ namespace DirectUI
 
         private:
         static InvokeHelper* FindInvokeHelper(unsigned int*);
-        static _RTL_CRITICAL_SECTION g_cs;
-        static UiaArray<InvokeHelper*>* g_pArrayInvokeHelper;
+        DUI70_IMPORT_DATA static _RTL_CRITICAL_SECTION g_cs;
+        DUI70_IMPORT_DATA static UiaArray<InvokeHelper*>* g_pArrayInvokeHelper;
     };
 
 } // namespace DirectUI

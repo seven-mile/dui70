@@ -158,9 +158,9 @@ namespace DirectUI
         void UpdateChildren(Value*);
 
         private:
-        static unsigned short _atmArrow;
-        static unsigned short _atmClipper;
-        static IClassInfo* s_pClassInfo;
+        DUI70_IMPORT_DATA static unsigned short _atmArrow;
+        DUI70_IMPORT_DATA static unsigned short _atmClipper;
+        DUI70_IMPORT_DATA static IClassInfo* s_pClassInfo;
     };
 
 } // namespace DirectUI

@@ -27,7 +27,7 @@ namespace DirectUI
         private:
         void OnInvoke(InvokeHelper::InvokeArgs*);
         static int _WndProc(void*, HWND__*, unsigned int, unsigned __int64, __int64, __int64*);
-        static const unsigned int s_uInvokeHelperMsg;
+        DUI70_IMPORT_DATA static const unsigned int s_uInvokeHelperMsg;
     };
 
 } // namespace DirectUI

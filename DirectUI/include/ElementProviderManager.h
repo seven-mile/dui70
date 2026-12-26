@@ -23,11 +23,11 @@ namespace DirectUI
         static ElementProvider* Find(Element*);
         static long Init(void);
         static void Remove(ElementProvider*);
-        static _RTL_CRITICAL_SECTION g_cs;
+        DUI70_IMPORT_DATA static _RTL_CRITICAL_SECTION g_cs;
 
         private:
         static bool FindProviderCallback(ElementProvider*, void*);
-        static UiaArray<ElementProvider*>* g_pArrayPprv;
+        DUI70_IMPORT_DATA static UiaArray<ElementProvider*>* g_pArrayPprv;
     };
 
 } // namespace DirectUI

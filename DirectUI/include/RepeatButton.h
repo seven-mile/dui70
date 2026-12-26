@@ -163,7 +163,7 @@ namespace DirectUI
 
         private:
         static void _RepeatButtonActionCallback(GMA_ACTIONINFO*);
-        static IClassInfo* s_pClassInfo;
+        DUI70_IMPORT_DATA static IClassInfo* s_pClassInfo;
     };
 
 } // namespace DirectUI

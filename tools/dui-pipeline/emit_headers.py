@@ -3723,7 +3723,7 @@ def render_class_header(cls: str, members: list, data_members: list,
                     decl = md.full_decl(tr)
                     lines.append(f"        {decl}")
             for dsym in data_by_access.get(a) or []:
-                lines.append(f"        {render_data_decl(dsym, tr, cls)}")
+                lines.append(f"        DUI70_IMPORT_DATA {render_data_decl(dsym, tr, cls)}")
             data_by_access[a] = []  # emitted once
         # access buckets never visited by members still need their data
         for a in ("public", "protected", "private"):
@@ -3731,7 +3731,7 @@ def render_class_header(cls: str, members: list, data_members: list,
                 lines.append("")
                 lines.append(f"        {a}:")
                 for dsym in data_by_access[a]:
-                    lines.append(f"        {render_data_decl(dsym, tr, cls)}")
+                    lines.append(f"        DUI70_IMPORT_DATA {render_data_decl(dsym, tr, cls)}")
                 data_by_access[a] = []
     else:
         first = True
@@ -3782,7 +3782,7 @@ def render_class_header(cls: str, members: list, data_members: list,
                 decl = md.full_decl(tr)
                 lines.append(f"        {decl}")
             for dsym in data_syms:
-                lines.append(f"        {render_data_decl(dsym, tr, cls)}")
+                lines.append(f"        DUI70_IMPORT_DATA {render_data_decl(dsym, tr, cls)}")
 
     lines.append("    };")
     lines.append("")
@@ -3872,6 +3872,11 @@ def render_abi_types_header(banner: str) -> str:
     lines.extend([
         "#if !defined(_MSC_VER) || !defined(_M_X64) || defined(_M_ARM64EC)",
         '#error DirectUI requires an MSVC-compatible x64 target',
+        "#endif",
+        "#ifdef DUI70_BUILD_SYMBOL_PROBES",
+        "#define DUI70_IMPORT_DATA",
+        "#else",
+        "#define DUI70_IMPORT_DATA __declspec(dllimport)",
         "#endif",
         "#include <type_traits>",
         'static_assert(sizeof(void*) == 8, "DirectUI requires 64-bit pointers");',

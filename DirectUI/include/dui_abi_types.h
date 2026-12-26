@@ -13,6 +13,11 @@
 #if !defined(_MSC_VER) || !defined(_M_X64) || defined(_M_ARM64EC)
 #error DirectUI requires an MSVC-compatible x64 target
 #endif
+#ifdef DUI70_BUILD_SYMBOL_PROBES
+#define DUI70_IMPORT_DATA
+#else
+#define DUI70_IMPORT_DATA __declspec(dllimport)
+#endif
 #include <type_traits>
 static_assert(sizeof(void*) == 8, "DirectUI requires 64-bit pointers");
 static_assert(std::is_same_v<wchar_t, unsigned short>, "DirectUI requires /Zc:wchar_t-");

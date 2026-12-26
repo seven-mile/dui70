@@ -4,6 +4,7 @@
 // Every definition exists solely to materialize the exact
 // decorated names of the real dui70.dll exports.
 
+#define DUI70_BUILD_SYMBOL_PROBES
 #include "Expandable.h"
 #include "Interfaces.h"
 

@@ -363,6 +363,8 @@ def render_tu(cls: str, members: list, data_members: list,
     lines.append(f'// Every definition exists solely to materialize the exact')
     lines.append(f'// decorated names of the real dui70.dll exports.')
     lines.append("")
+    if data_members:
+        lines.append("#define DUI70_BUILD_SYMBOL_PROBES")
     lines.append(f'#include "{safe_name(cls)}.h"')
     # s_pClassInfo has type IClassInfo* (incomplete in class headers);
     # the out-of-line definition needs the complete type from Interfaces.h.

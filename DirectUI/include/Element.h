@@ -457,7 +457,7 @@ namespace DirectUI
         void _UpdatePropertyInCache(PropertyInfo const*);
         static void _VoidPCNotifyTree(int, DeferCycle*);
         static bool s_HandleDUIEventMessage(Element*, EventMsg*);
-        static IClassInfo* s_pClassInfo;
+        DUI70_IMPORT_DATA static IClassInfo* s_pClassInfo;
     };
 
 } // namespace DirectUI

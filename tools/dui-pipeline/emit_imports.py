@@ -48,12 +48,16 @@ def select(symbols, owner, member, arity):
 # Calling an exported virtual implementation bypasses overrides. Check exact
 # type identity before the call, without embedding a target-specific slot.
 ACTION = """
-    [[nodiscard]] HRESULT DefaultAction(DirectUI::Element* element) const noexcept {
+    [[nodiscard]] HRESULT CheckTarget(DirectUI::Element* element) const noexcept {
         if (!element) return E_POINTER;
         if (!action_ || !table_) return E_UNEXPECTED;
         const void* table;
         std::memcpy(&table, element, sizeof(table));
-        if (table != table_) return E_NOINTERFACE;
+        return table == table_ ? S_OK : E_NOINTERFACE;
+    }
+
+    [[nodiscard]] HRESULT DefaultAction(DirectUI::Element* element) const noexcept {
+        if (HRESULT hr = CheckTarget(element); FAILED(hr)) return hr;
         return action_(reinterpret_cast<DirectUI::Button*>(element));
     }
 

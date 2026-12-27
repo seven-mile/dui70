@@ -71,12 +71,16 @@ private:
 struct button final {
     class UID (*Click)() = nullptr;
 
-    [[nodiscard]] HRESULT DefaultAction(DirectUI::Element* element) const noexcept {
+    [[nodiscard]] HRESULT CheckTarget(DirectUI::Element* element) const noexcept {
         if (!element) return E_POINTER;
         if (!action_ || !table_) return E_UNEXPECTED;
         const void* table;
         std::memcpy(&table, element, sizeof(table));
-        if (table != table_) return E_NOINTERFACE;
+        return table == table_ ? S_OK : E_NOINTERFACE;
+    }
+
+    [[nodiscard]] HRESULT DefaultAction(DirectUI::Element* element) const noexcept {
+        if (HRESULT hr = CheckTarget(element); FAILED(hr)) return hr;
         return action_(reinterpret_cast<DirectUI::Button*>(element));
     }
 

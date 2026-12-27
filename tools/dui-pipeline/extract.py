@@ -521,16 +521,20 @@ def parse_dumpbin_exports(text):
         if "=" in rest:
             sd = _STATIC_DATA_NOTE.match(rest)
             if sd and " " not in sd.group("name"):
-                # 静态数据形式: "name = mangled (注释)" -> 以 mangled 为准, 注释丢弃
-                mangled = sd.group("mangled")
+                # A matching PDB adds "= symbol (description)" even for
+                # functions. ICF can give multiple exports the same RHS.
+                # Only the left side names the PE export for this ordinal.
+                mangled = sd.group("name")
                 stats["static_data"] += 1
             else:
                 fw = _FORWARDER.match(rest)
                 if fw:
                     # 转发器: 导出名 = 目标; 剔除 "= @ILT+NNN(...)" 后缀
                     mangled = fw.group("name")
-                    forwarded = fw.group("target")
-                    stats["forwarded"] += 1
+                    target = fw.group("target")
+                    if target != mangled:
+                        forwarded = target
+                        stats["forwarded"] += 1
         exports.append({"ordinal": ordinal, "rva": fmt_rva(rva),
                         "mangled": mangled, "forwarded": forwarded})
     return exports, stats

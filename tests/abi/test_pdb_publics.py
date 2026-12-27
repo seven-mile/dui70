@@ -9,13 +9,29 @@ import unittest
 from uuid import UUID
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "dui-pipeline"))
-from extract import build, collect_publics, open_publics, pdb_msdl_slot
+from extract import build, collect_publics, open_publics, parse_dumpbin_exports, pdb_msdl_slot
 from repro import pdb_slot_from_rsds
 
 GUID = UUID("ab009900-6754-4812-bfa7-1b89031d1e24")
 PE = dict(pdb_guid=str(GUID), pdb_age=2, size_of_image=0x5000,
           sections=[dict(virtual_address="0x2000", virtual_size="0x2000", raw_size="0")])
 PAGE = 512
+
+
+class ExportNames(unittest.TestCase):
+    def test_symbol_annotations_do_not_rename_folded_exports(self):
+        plain = """1 0 00001100 ?A@@YAXXZ
+2 1 00001100 ?B@@YAXXZ
+3 2 00002200 Init
+4 3 00003300 State"""
+        annotated = """1 0 00001100 ?A@@YAXXZ = ?B@@YAXXZ (void B(void))
+2 1 00001100 ?B@@YAXXZ = ?B@@YAXXZ (void B(void))
+3 2 00002200 Init = Init
+4 3 00003300 State = ?State@@3HA (int State)"""
+        self.assertEqual(parse_dumpbin_exports(plain)[0], parse_dumpbin_exports(annotated)[0])
+        exports, stats = parse_dumpbin_exports("5 4 00004400 Alias = Other.Target")
+        self.assertEqual(exports[0]["forwarded"], "Other.Target")
+        self.assertEqual(stats["forwarded"], 1)
 
 
 def msf(streams):

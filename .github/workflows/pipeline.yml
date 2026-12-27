@@ -38,6 +38,12 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+      - name: Build runtime and check session ownership
+        shell: cmd
+        run: |
+          msbuild DirectUI.Runtime\DirectUI.Runtime.vcxproj /p:Configuration=Release /p:Platform=x64 || exit /b 1
+          cl /nologo /std:c++20 /EHsc /MT /IDirectUI.Runtime\include tests\abi\session.cpp DirectUI.Runtime\x64\Release\DirectUI.Runtime.lib || exit /b 1
+          session.exe
       - name: Pipeline gates
         shell: pwsh
         run: pwsh -File tools/dui-pipeline/ci.ps1

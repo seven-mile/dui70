@@ -802,8 +802,7 @@
      "read",
      "readNewStyle",
      "render"
-    ],
-    []
+    ]
    ]
   },
   "AnimationStrip": {
@@ -15903,9 +15902,7 @@
     "CheckOutFont",
     "CheckInFont",
     "AcquireBrush",
-    "ReleaseBrush",
-    [],
-    []
+    "ReleaseBrush"
    ]
   },
   "GdiTextRenderer": {

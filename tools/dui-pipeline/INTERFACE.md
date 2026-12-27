@@ -178,7 +178,7 @@ Two sections:
   manual values themselves. Per class:
   `primary` / `secondaries` tables with `identity`, `rva`, `slots`,
   `length_provenance` (`next-vftable` | `manual` | `manual-conflict`
-  | `ignored-redundant` | `hard-stop` | `unknown`), plus
+  | `ignored-redundant` | `hard-stop` | `address-store` | `static-callbacks` | `unknown`), plus
   `ctor_vftable_references`: the rip-relative LEA references to the
   class's OWN vftables, bounded by the ctor's function extent --
   `scan: pdata-bounded` when .pdata covers the ctor, else
@@ -201,3 +201,22 @@ Two sections:
   visible slots.
 
 Consumers include the layout verifier, header generator and manual length tests.
+
+
+### Anonymous x64 table boundaries
+
+Both extractors bound a scan at the next named vftable or a non-code
+pointer. Adjacent arrays may lack a public name. The shared byte-pattern
+scanner can tighten the upper bound at an aligned RIP-relative LEA target
+in non-executable data when either condition holds.
+
+- **address-store** requires a nearby store of the same register and an
+  entirely unnamed suffix of code pointers.
+- **static-callbacks** requires at least two distinct function addresses.
+  Every symbol at every address in the suffix must be a static method.
+
+A named virtual member, mixed alias or unsupported instruction pattern
+prevents the corresponding inference. These limits are heuristic.
+A reference to an interior unnamed slot can resemble a separate table.
+Review changed limits against constructor stores and other builds before
+accepting a new pin. Neither provenance authorizes a new interface shape.

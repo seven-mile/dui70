@@ -66,7 +66,21 @@ HRESULT run() {
 
 - 由 EXE 独占初始化，在同一个 UI 线程上打开和析构。会话进入 COM STA，初始化进程与线程并注册控件。先释放窗口、监听器和其他 DirectUI 对象，再让会话按逆序清理。跨线程析构会终止进程。
 - 不要同时静态导入 dui70、提前加载系统模块或在多个 DLL 中分别链接会话实现。已有会话或已加载的系统模块返回 `HRESULT_FROM_WIN32(ERROR_ALREADY_INITIALIZED)`，不兼容的 COM apartment 返回 `RPC_E_CHANGED_MODE`。
-- 按 [系统 DLL 的 SHA-256](DirectUI.Runtime/src/session.cpp) 选择启动契约，覆盖 6.1.7600.16385、10.0.26100.9278 和 10.0.26100.10248 三份样本。未登记的文件返回 `HRESULT_FROM_WIN32(ERROR_REVISION_MISMATCH)`。启动成功只覆盖初始化与清理，不能据此跨版本复用下面的固定类布局和虚表。
+- 默认按 [系统 DLL 的 SHA-256](DirectUI.Runtime/src/session.cpp) 选择启动契约，覆盖 6.1.7600.16385、10.0.26100.9278 和 10.0.26100.10248 三份样本。未登记的文件返回 `HRESULT_FROM_WIN32(ERROR_REVISION_MISMATCH)`。启动成功只覆盖初始化与清理，不能据此跨版本复用下面的固定类布局和虚表。
+
+### 允许同族累积更新
+
+需要跨累积更新运行 Button 应用时，显式使用 `dui::application app(dui::compatibility::compatible);`。底层等价入口为 `ui.open(dui::compatibility::compatible)`，保留 HRESULT。无参调用保持 `exact`。
+
+两种模式都只从系统目录加载。Compatible 优先接受上述精确身份。仅当文件摘要未登记时，才按 DLL 固定版本资源的 10.0.19041 或 10.0.26100 选择 x64 候选，不看系统版本或显示字符串。Win7 仍需精确命中。
+
+在调用任何 DirectUI 初始化函数之前，候选必须满足以下条件。
+
+- 能绑定窗口、XML、元素、树和 Button 所需的全部动态导入。
+- 两张导出的监听器虚表的六个槽位均指向对应方法。
+- 初始化入口到第五参数读取的指令片段，以及元素挂接、移除、输入、事件四个分派点，匹配同一份[已审配置](DirectUI.Runtime/src/profiles.inc)。只检查虚表无法区分折叠成相同地址的空方法。
+
+缺少必要导入返回 `ERROR_PROC_NOT_FOUND` 对应的 HRESULT，未知系列或证据不匹配返回 `ERROR_REVISION_MISMATCH` 对应的 HRESULT。重编译也可能造成保守拒绝。检查不覆盖被调用函数的全部行为、掩去的地址目标或任意类布局，且发生在系统加载器映射模块之后。它只用于降低 Button 路径的 ABI 风险，不能验证文件来源。配置生成及复核见[工具说明](tools/layout-analysis/README.md#runtime-profiles)。
 
 ### 按需绑定
 

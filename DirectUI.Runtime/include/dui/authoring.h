@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>
+#include <dui/session.h>
 #include <functional>
 #include <memory>
 #include <stdexcept>
@@ -107,6 +107,7 @@ struct window_options {
 class application final {
 public:
     application();
+    explicit application(compatibility policy);
     ~application();
     application(const application&) = delete;
     application& operator=(const application&) = delete;

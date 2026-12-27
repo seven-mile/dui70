@@ -4,6 +4,8 @@
 
 namespace dui {
 
+enum class compatibility { exact, compatible };
+
 // One owning UI thread. Destroy all DirectUI objects before leaving this scope.
 class session final {
 public:
@@ -14,6 +16,7 @@ public:
 
     // Opens the system runtime and enters an STA. Failure leaves no new ownership.
     [[nodiscard]] HRESULT open() noexcept;
+    [[nodiscard]] HRESULT open(compatibility policy) noexcept;
 
     // Bind only the requested groups. All results borrow this session.
     // A failed request clears every output, including any previous binding.
@@ -34,7 +37,7 @@ public:
         return hr;
     }
 
-    // Borrowed until destruction. Only the startup ABI is checked by open().
+    // Borrowed until destruction. No general class-layout guarantee.
     [[nodiscard]] HMODULE module() const noexcept { return module_; }
 
 private:

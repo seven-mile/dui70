@@ -1,6 +1,7 @@
 #include <dui/session.h>
 #include <DirectUI.h>
 #include <bcrypt.h>
+#include "compatibility.h"
 #include <exception>
 #include <string_view>
 
@@ -22,7 +23,7 @@ constexpr struct {
     {"BBC649A131309E29AD6886673DF37824F8C9EBB15903A1A10AE0C833361EB24F", startup::modern},
 };
 
-HRESULT identify(HANDLE file, startup& abi) noexcept {
+HRESULT sha256(HANDLE file, dui::detail::evidence* sample, char (&hex)[64]) noexcept {
     BCRYPT_ALG_HANDLE alg = nullptr;
     BCRYPT_HASH_HANDLE hash = nullptr;
     BYTE buffer[16384], digest[32];
@@ -30,29 +31,34 @@ HRESULT identify(HANDLE file, startup& abi) noexcept {
     if (status < 0) return HRESULT_FROM_NT(status);
     status = BCryptCreateHash(alg, &hash, nullptr, 0, nullptr, 0, 0);
     HRESULT hr = S_OK;
-    while (status >= 0) {
+    if (sample && status >= 0) status = BCryptHashData(hash, sample->bytes, sample->size, 0);
+    while (!sample && status >= 0) {
         DWORD count;
         if (!ReadFile(file, buffer, sizeof(buffer), &count, nullptr)) {
             hr = HRESULT_FROM_WIN32(GetLastError());
             break;
         }
-        if (!count) {
-            status = BCryptFinishHash(hash, digest, sizeof(digest), 0);
-            break;
-        }
+        if (!count) break;
         status = BCryptHashData(hash, buffer, count, 0);
     }
+    if (status >= 0 && SUCCEEDED(hr)) status = BCryptFinishHash(hash, digest, sizeof(digest), 0);
     if (hash) BCryptDestroyHash(hash);
     BCryptCloseAlgorithmProvider(alg, 0);
     if (FAILED(hr)) return hr;
     if (status < 0) return HRESULT_FROM_NT(status);
 
     constexpr char digits[] = "0123456789ABCDEF";
-    char hex[64];
     for (size_t i = 0; i < sizeof(digest); ++i) {
         hex[2*i] = digits[digest[i] >> 4];
         hex[2*i+1] = digits[digest[i] & 15];
     }
+    return S_OK;
+}
+
+HRESULT identify(HANDLE file, startup& abi) noexcept {
+    char hex[64];
+    HRESULT hr = sha256(file, nullptr, hex);
+    if (FAILED(hr)) return hr;
     for (const auto& image : images) {
         if (image.sha256 == std::string_view(hex, sizeof(hex))) {
             abi = image.abi;
@@ -62,7 +68,25 @@ HRESULT identify(HANDLE file, startup& abi) noexcept {
     return HRESULT_FROM_WIN32(ERROR_REVISION_MISMATCH);
 }
 
-HRESULT load_system_image(HMODULE& module, startup& abi) noexcept {
+HRESULT check_family(const dui::session& ui, WORD build) noexcept {
+    using namespace dui::detail;
+    HRESULT hr = check_button_imports(ui);
+    if (FAILED(hr)) return hr;
+    mapped_image image{ui.module()};
+    if (!listener_matches(image)) return HRESULT_FROM_WIN32(ERROR_REVISION_MISMATCH);
+    for (const auto& p : profiles) {
+        evidence sample;
+        if (build != p.build || !sample.collect(image, p)) continue;
+        char hex[64];
+        hr = sha256(nullptr, &sample, hex);
+        if (FAILED(hr)) return hr;
+        if (p.digest == std::string_view(hex, sizeof(hex))) return S_OK;
+    }
+    return HRESULT_FROM_WIN32(ERROR_REVISION_MISMATCH);
+}
+
+HRESULT load_system_image(HMODULE& module, startup& abi, dui::compatibility policy,
+                          WORD& build) noexcept {
     wchar_t path[MAX_PATH];
     UINT n = GetSystemDirectoryW(path, MAX_PATH);
     if (!n) return HRESULT_FROM_WIN32(GetLastError());
@@ -75,6 +99,13 @@ HRESULT load_system_image(HMODULE& module, startup& abi) noexcept {
                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file == INVALID_HANDLE_VALUE) return HRESULT_FROM_WIN32(GetLastError());
     HRESULT hr = identify(file, abi);
+    if (policy == dui::compatibility::compatible && hr == HRESULT_FROM_WIN32(ERROR_REVISION_MISMATCH)) {
+        build = dui::detail::family(path);
+        if (dui::detail::reviewed(build)) {
+            abi = startup::modern;
+            hr = S_OK;
+        }
+    }
     if (SUCCEEDED(hr)) {
         module = LoadLibraryW(path);
         if (!module) hr = HRESULT_FROM_WIN32(GetLastError());
@@ -92,6 +123,11 @@ HRESULT load_system_image(HMODULE& module, startup& abi) noexcept {
 namespace dui {
 
 HRESULT session::open() noexcept {
+    return open(compatibility::exact);
+}
+
+HRESULT session::open(compatibility policy) noexcept {
+    if (policy != compatibility::exact && policy != compatibility::compatible) return E_INVALIDARG;
     if (InterlockedCompareExchange(&active, 1, 0))
         return HRESULT_FROM_WIN32(ERROR_ALREADY_INITIALIZED);
 
@@ -102,7 +138,9 @@ HRESULT session::open() noexcept {
     }
     owner_ = GetCurrentThreadId();
     startup abi{};
-    hr = load_system_image(module_, abi);
+    WORD build = 0;
+    hr = load_system_image(module_, abi, policy, build);
+    if (SUCCEEDED(hr) && build) hr = check_family(*this, build);
     if (FAILED(hr)) {
         release();
         return hr;

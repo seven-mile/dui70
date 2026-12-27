@@ -36,6 +36,8 @@
     <ClInclude Include="include\dui\session.h" />
     <ClInclude Include="include\dui\click_subscription.h" />
     <ClCompile Include="src\click_subscription.cpp" />
+    <ClInclude Include="src\compatibility.h" />
+    <None Include="src\profiles.inc" />
     <ClCompile Include="src\session.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

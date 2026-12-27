@@ -32,7 +32,7 @@ bool check_close(dui::application& app, bool pump_in_first) {
 }
 
 int main() try {
-    dui::application app;
+    dui::application app(dui::compatibility::compatible);
     return check_close(app, true) && check_close(app, false) ? 0 : 1;
 } catch (const dui::error& e) {
     // CI may be running a newer system image than the reviewed ones.

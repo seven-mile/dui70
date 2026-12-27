@@ -138,3 +138,29 @@ and never loads the DLL. The digest identifies the input. Addresses are RVAs.
 
 The existing `test_layout.py` image test compares the combined order with
 the generated consumer interface. Synthetic controls also run without a DLL.
+
+## Runtime profiles
+
+Use Python 3.11+ and the dependencies in requirements.txt. Supply independently
+verified x64 images named by their numeric DLL build and revision. The following
+development set reproduces the checked-in profiles from the repository root.
+
+```powershell
+$revisions = '19041.1','19041.3570','19041.6456','26100.1','26100.3912','26100.7705','26100.9278','26100.10248'
+$files = $revisions | ForEach-Object { ".local/family/$_.dll" }
+python tools/layout-analysis/profiles.py -o DirectUI.Runtime/src/profiles.inc $files
+```
+
+Each row requires the reviewed listener order and four dispatch observations.
+The startup prefix ends after the first and only observed byte read of argument
+five. The generator clears RIP-relative and near branch displacements there.
+Each dispatch contributes the 13 bytes immediately preceding the call plus its
+opcode, preserving the slot selection. A split OnInput block uses a near JNE
+anchor. SHA-256 covers the concatenation in generated order. No absolute RVA,
+runtime decoder or symbol files are needed.
+
+Review all new rows against disassembly, including address masks and the
+connection between the dispatch load and call. Never promote a mismatch
+solely because the image loaded. Keep other updates out of generation until
+Button behavior and rejection controls have been evaluated. CI regenerates the
+pinned row and tests the runtime reader on the same verified image.

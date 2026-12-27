@@ -68,3 +68,40 @@ event data when deciding whether to fire Button::Context. The field alone
 does not predict the event. This interpretation needs control-flow review.
 The tool reports CheckContext as a hint and does not claim an original member
 name, a boolean, or an exhaustive domain of legal values.
+
+## Property descriptors and specified-value caches
+
+```powershell
+python tools/layout-analysis/properties.py --dll $dll --out .local/properties.json
+```
+
+Use `--pinned` to select the same model as the image. This scan reads the
+six-word x64 PropertyInfo record returned by each recognized static property
+accessor. The low six bits of the first capability word give the ValueType.
+The extension pointer at +0x28 leads to the dispatch selector at +0x0C.
+The report preserves the selector **as stored in the image**. Registration
+can initialize zero entries at runtime.
+
+The analyzer recognizes the observed MSVC compressed switches in
+`Element::_GetSpecifiedValue`. It derives the selector range, index array,
+jump table and bypasses from the instructions. The first switch handles
+fast reads. The second handles writes when the caller supplies UpdateCache.
+A cache link requires a matching receiver displacement and width on both
+sides. Supported patterns include Int and Atom payloads and single-bit Bool
+accesses with a matching write mask. A direct getter supplies a separate
+cross-check. Class names and getter offsets do not select the switch arms.
+
+For example, `Element::Alpha` has selector 38. The reader boxes a 32-bit
+value at +0x88. The writer copies the Value payload at +8 back to +0x88.
+SetAlpha goes through the local property setter. The cached specified value
+cannot tell an unset local property from an explicit value equal to the
+default. Local, specified and computed correspond to levels 1, 2 and 3
+in GetRawValue.
+
+Button::Pressed and Button::Captured use generic level-1 writes and level-2
+reads. Neither has a recoverable specified-cache link in the image.
+A null link leaves the storage question open. Alternate switch encodings,
+special-case paths, reference-counted pointers and packed fields can all
+require other analyses. A flag involved in computing a property can be
+different from the value itself. The tool does not load the DLL or infer
+runtime selector assignments.

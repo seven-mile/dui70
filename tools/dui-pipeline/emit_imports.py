@@ -20,7 +20,8 @@ GROUPS = {
         ("Element", "EndDefer", 1), ("Element", "AddListener", 1),
         ("Element", "RemoveListener", 1),
     ],
-    "button": [("Button", "Click", 0), ("Button", "DefaultAction", 0)],
+    "tree": [("Element", "IsDescendent", 1)],
+    "button": [("Button", "Click", 0), ("Button", "DefaultAction", 0), ("Element", "SetKeyFocus", 0)],
 }
 
 
@@ -35,8 +36,8 @@ def select(symbols, owner, member, arity):
     # model the hidden return buffer of an aggregate-returning method.
     result = s["return_type"]
     if (s["kind"] != ("static_method" if static else "method") or s["is_static"] != static
-            or s["is_const"] or s["is_virtual"] != (member == "DefaultAction")
-            or not result or not (result in ("void", "long") or result.endswith("*")
+            or s["is_const"] or s["is_virtual"] != (member in ("DefaultAction", "SetKeyFocus"))
+            or not result or not (result in ("void", "long", "bool") or result.endswith("*")
                                   or (static and result == "class UID"))):
         raise ValueError(f"Unsupported direct call: {s['mangled']}")
     params = list(s["params"] or [])
@@ -59,6 +60,12 @@ ACTION = """
     [[nodiscard]] HRESULT DefaultAction(DirectUI::Element* element) const noexcept {
         if (HRESULT hr = CheckTarget(element); FAILED(hr)) return hr;
         return action_(reinterpret_cast<DirectUI::Button*>(element));
+    }
+
+    [[nodiscard]] HRESULT SetKeyFocus(DirectUI::Element* element) const noexcept {
+        if (HRESULT hr = CheckTarget(element); FAILED(hr)) return hr;
+        focus_(element);
+        return S_OK;
     }
 
 private:
@@ -84,6 +91,8 @@ def render_imports(banner, dll, symbols, exports):
                 lines.append(ACTION)
                 fields["table_"] = "??_7Button@DirectUI@@6B@"
                 field = "action_"
+            elif member == "SetKeyFocus":
+                field = "focus_"
             fields[field] = name
             lines.append(f"    {result} (*{field})({params}) = nullptr;")
         if group != "button":

@@ -2,6 +2,7 @@
 
 | Test | Entry point | What it exercises |
 |---|---|---|
+| [Window lifetime](abi/authoring.cpp) | Windows pipeline, reviewed images | Checks nested message dispatch during the requesting and following handlers, and reference invalidation after close |
 | [Typed imports](abi/imports.cpp) | Windows pipeline, after the session check | Checks receiver types, empty session, group selection and event ID on reviewed images |
 | [Runtime session](abi/session.cpp) | [Build with MSVC](../README.md#运行时会话) | Checks retry after a COM conflict, exclusive ownership on known images, rejection on unknown images and STA cleanup |
 | [Windows 7 Button](button-smoke/README.md) | `python tests/button-smoke/test_contracts.py` | Legacy x64 slot and array controls, with a separate offline build and VM probe |

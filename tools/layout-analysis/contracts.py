@@ -14,6 +14,17 @@ from flow import Value, address, transfer, walk
 from slots import solve
 
 
+def dispatch_rvas(config, base, size):
+    # Both dispatchers take the virtual target in RAX. XFG adds a type
+    # identifier in R10. Do not infer dispatch from that constant alone.
+    slots = set()
+    for field in ("GuardCFDispatchFunctionPointer", "GuardXFGDispatchFunctionPointer"):
+        pointer = getattr(config, field, 0)
+        if pointer and base <= pointer <= base + size - 8:
+            slots.add(pointer - base)
+    return slots
+
+
 class Image:
     def __init__(self, data):
         pe = pefile.PE(data=data, fast_load=True)
@@ -28,9 +39,8 @@ class Image:
                         if s.name and not s.forwarder}
         self.ends = {e.struct.BeginAddress: e.struct.EndAddress
                      for e in getattr(pe, "DIRECTORY_ENTRY_EXCEPTION", [])}
-        cfg = getattr(pe, "DIRECTORY_ENTRY_LOAD_CONFIG", None)
-        pointer = getattr(getattr(cfg, "struct", None), "GuardCFDispatchFunctionPointer", 0)
-        self.dispatch = pointer - self.base if pointer else None
+        config = getattr(pe, "DIRECTORY_ENTRY_LOAD_CONFIG", None)
+        self.dispatch = dispatch_rvas(getattr(config, "struct", None), self.base, len(self.data))
 
     def code_end(self, rva):
         return next((end for start, end in self.code if start <= rva < end), None)
@@ -54,7 +64,7 @@ class Image:
                 return False
         elif ins.flow_control != Flow.INDIRECT_CALL:
             return False
-        return ins.is_ip_rel_memory_operand and ins.ip_rel_memory_address == self.dispatch
+        return ins.is_ip_rel_memory_operand and ins.ip_rel_memory_address in self.dispatch
 
 
 def stack_step(ins, before, allocators):

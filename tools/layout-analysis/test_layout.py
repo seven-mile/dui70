@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import sys
 import unittest
+from types import SimpleNamespace
 
 from iced_x86 import Register as R
 
@@ -44,20 +45,44 @@ class Controls(unittest.TestCase):
         tables.append(dict(slots=[3, 4, 5], implementations=dict(a=4, b=3)))
         self.assertEqual(solve(methods, tables, [])["order"], ["b", "a", "c"])
 
-    def test_receiver_provenance(self):
-        def sites(code):
-            image = contracts.Image.__new__(contracts.Image)
-            image.data = bytes.fromhex(code)
-            image.code = [(0, len(image.data))]
-            image.dispatch = None
-            return list(contracts.calls(image, 0, "argument"))
+    # Exchange sender and listener, then load the listener vptr.
+    listener_setup = "48 89 cb 48 89 d1 48 89 da 48 8b 01 "
 
-        # Exchange sender and listener, then call listener->vptr[7].
-        setup = "48 89 cb 48 89 d1 48 89 da 48 8b 01 "
+    @staticmethod
+    def listener_sites(code, dispatch=()):
+        image = contracts.Image.__new__(contracts.Image)
+        image.data = bytes.fromhex(code)
+        image.code = [(0, len(image.data))]
+        image.dispatch = dispatch
+        return list(contracts.calls(image, 0, "argument"))
+
+    def test_receiver_provenance(self):
+        sites, setup = self.listener_sites, self.listener_setup
         self.assertEqual(sites(setup + "ff 50 38 c3")[0]["slot"], 7)
         self.assertFalse(sites(setup + "48 89 d1 ff 50 38 c3"))  # wrong receiver
         self.assertFalse(sites(setup + "ff 50 39 c3"))  # unaligned
         self.assertFalse(sites(setup + "48 8b 00 e8 00 00 00 00 c3"))  # unrelated call
+
+    def test_xfg_dispatch(self):
+        sites, setup = self.listener_sites, self.listener_setup
+        # XFG carries an extra type identifier. Only a declared dispatch
+        # slot with the correct receiver, sender and target counts.
+        base = 0x180000000
+        cfg = SimpleNamespace(GuardCFDispatchFunctionPointer=base + 0x80,
+                              GuardXFGDispatchFunctionPointer=base + 0x90,
+                              GuardXFGTableDispatchFunctionPointer=base + 0xa0)
+        slots = contracts.dispatch_rvas(cfg, base, 0x100)
+        self.assertEqual(slots, {0x80, 0x90})
+        self.assertFalse(contracts.dispatch_rvas(None, base, 0x100))
+        cfg.GuardXFGDispatchFunctionPointer = None
+        self.assertEqual(contracts.dispatch_rvas(cfg, base, 0x100), {0x80})
+        self.assertFalse(contracts.dispatch_rvas(cfg, base, 0x84))
+        indirect = "49 ba 01 02 03 04 05 06 07 08 48 8b 40 08 ff 15 70 00 00 00 c3"
+        self.assertEqual(sites(setup + indirect, slots)[0]["slot"], 1)
+        self.assertFalse(sites(setup + indirect, {0x80}))
+        self.assertFalse(sites(setup + indirect.replace("70 00", "80 00"), slots))
+        wrong = setup.replace("48 89 da", "48 89 ca")
+        self.assertFalse(sites(wrong + indirect, slots))
 
     def test_switch_limits_and_bypasses(self):
         table = Switch(7, 2, 0, 3, {8})

@@ -68,6 +68,17 @@ private:
     }
 };
 
+struct tree final {
+    bool (*IsDescendent)(DirectUI::Element*, class DirectUI::Element *) = nullptr;
+
+private:
+    friend class dui::session;
+    template<class Lookup> bool resolve(Lookup lookup) noexcept {
+        if (!lookup(IsDescendent, "?IsDescendent@Element@DirectUI@@QEAA_NPEAV12@@Z")) return false;
+        return true;
+    }
+};
+
 struct button final {
     class UID (*Click)() = nullptr;
 
@@ -84,14 +95,22 @@ struct button final {
         return action_(reinterpret_cast<DirectUI::Button*>(element));
     }
 
+    [[nodiscard]] HRESULT SetKeyFocus(DirectUI::Element* element) const noexcept {
+        if (HRESULT hr = CheckTarget(element); FAILED(hr)) return hr;
+        focus_(element);
+        return S_OK;
+    }
+
 private:
     const void* table_ = nullptr;
     long (*action_)(DirectUI::Button*) = nullptr;
+    void (*focus_)(DirectUI::Element*) = nullptr;
     friend class dui::session;
     template<class Lookup> bool resolve(Lookup lookup) noexcept {
         if (!lookup(Click, "?Click@Button@DirectUI@@SA?AVUID@@XZ")) return false;
         if (!lookup(table_, "??_7Button@DirectUI@@6B@")) return false;
         if (!lookup(action_, "?DefaultAction@Button@DirectUI@@UEAAJXZ")) return false;
+        if (!lookup(focus_, "?SetKeyFocus@Element@DirectUI@@UEAAXXZ")) return false;
         return true;
     }
 };

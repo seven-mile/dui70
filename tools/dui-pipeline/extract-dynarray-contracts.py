@@ -29,6 +29,10 @@ sizeof -- that is why the linker folded them):
                        DROPPED (fail-closed), never emitted with a
                        guessed value.
 
+For the reviewed direct-HeapAlloc image, legacy_arrays.py instead pairs
+each Create with a typed insertion path and a common SwitchToHeap target.
+An insertion comparison supplies the capacity even if Create is specialized.
+
 Fail-closed rules:
   * an instance whose bytes cannot be decoded is OMITTED (never
     guessed);
@@ -172,6 +176,13 @@ def main(argv=None) -> int:
             rva = int(s["rva"], 16)
             creates.setdefault(rva, set()).add(mm.group(1))
 
+    from target_abi import WIN7_X64
+    digest = hashlib.sha256(blob).hexdigest().upper()
+    legacy = None
+    if digest == WIN7_X64:
+        from legacy_arrays import ArrayEvidence
+        legacy = ArrayEvidence(blob, syms)
+
     derived = {}
     dropped = {}
     for rva, targs in sorted(creates.items()):
@@ -179,18 +190,30 @@ def main(argv=None) -> int:
         if off is None:
             dropped[hex(rva)] = "rva not in a section"
             continue
-        code = blob[off:off + 384]
-        size = _scan_ecx_imm(code)
-        if size is None:
-            dropped[hex(rva)] = "allocation request not decodable"
-            continue
-        gate = _scan_inline_gate(code)
-        if gate is None:
-            dropped[hex(rva)] = "inline gate not decodable"
-            continue
-        # stride: unanimous pointer-type across the fold set, else None
-        strides = {_t_stride(t) for t in targs}
-        stride = strides.pop() if len(strides) == 1 else None
+        evidence = {}
+        if legacy:
+            try:
+                size, gate, stride, evidence = legacy.recover(rva, targs)
+            except ValueError as exc:
+                dropped[hex(rva)] = str(exc)
+                continue
+            if (not SIZE_LO <= size <= SIZE_HI or not CAP_LO <= gate <= CAP_HI
+                    or any(_t_stride(t) not in (None, stride) for t in targs)):
+                dropped[hex(rva)] = "inconsistent legacy instance"
+                continue
+        else:
+            code = blob[off:off + 384]
+            size = _scan_ecx_imm(code)
+            if size is None:
+                dropped[hex(rva)] = "allocation request not decodable"
+                continue
+            gate = _scan_inline_gate(code)
+            if gate is None:
+                dropped[hex(rva)] = "inline gate not decodable"
+                continue
+            # stride: unanimous pointer-type across the fold set, else None
+            strides = {_t_stride(t) for t in targs}
+            stride = strides.pop() if len(strides) == 1 else None
         # law consistency when all three are known
         if stride is not None:
             expected = 8 + max(16, stride * gate)
@@ -207,6 +230,7 @@ def main(argv=None) -> int:
             "inline_capacity": gate,
             "provenance": "create-alloc-request+inline-gate",
         }
+        entry.update(evidence)
         if stride is not None:
             entry["element_stride"] = stride
             entry["law_consistent"] = True
@@ -221,7 +245,7 @@ def main(argv=None) -> int:
     doc = {
         "schema": 1,
         "source": {
-            "dll_sha256": hashlib.sha256(blob).hexdigest().upper(),
+            "dll_sha256": digest,
             "symbols": "pinned/symbols.json",
         },
         "law": LAW,

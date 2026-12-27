@@ -2,6 +2,7 @@
 
 | Test | Entry point | What it exercises |
 |---|---|---|
+| [Windows 7 Button](button-smoke/README.md) | `python tests/button-smoke/test_contracts.py` | Legacy x64 slot and array controls, with a separate offline build and VM probe |
 | [PDB reader](abi/test_pdb_publics.py) | `python tests/abi/test_pdb_publics.py` | Checks MSF 7, RSDS identity, OMAP ranges and malformed records using synthetic inputs |
 | [Consumer](abi/consumer.cpp) | `pwsh -File tools/dui-pipeline/ci.ps1` | Compiles a consumer, checks selected C signatures and requires incorrect compiler settings and an unavailable call to fail |
 | [ChildrenView](childrenview/README.md) | After repro, `pwsh -File tests/childrenview/run.ps1 -RunNegative` | Checks the loaded image, a static data import and actual children on the pinned DLL |

@@ -9,9 +9,6 @@ import subprocess
 import sys
 import tempfile
 
-from iced_x86 import Decoder, Mnemonic, OpKind
-import pefile
-
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT / "tools" / "dui-pipeline"
 sys.path.insert(0, str(TOOLS))
@@ -34,6 +31,9 @@ def check_layout(report, slots):
 
 
 def check_binary(path, dll):
+    from iced_x86 import Decoder, Mnemonic, OpKind
+    import pefile
+
     image = pefile.PE(data=path.read_bytes())
     imports = {mod.dll.lower(): mod.imports for mod in image.DIRECTORY_ENTRY_IMPORT}
     require(set(imports) <= {b"kernel32.dll", b"user32.dll", b"ole32.dll", b"dui70.dll"},
@@ -51,6 +51,24 @@ def check_binary(path, dll):
     print(f"{len(names)} named dui70 imports verified; slot 34 call candidates: {hits}")
 
 
+def stage(work, name, *args):
+    subprocess.run([sys.executable, TOOLS / (name + ".py"), *args], check=True, cwd=work)
+
+
+def extract_pin(work, dll, pdb):
+    pin = work / "pinned"
+    pin.mkdir()
+    inventory = pin / "class-names.txt"
+    shutil.copyfile(ROOT / "pinned" / inventory.name, inventory)
+
+    stage(work, "extract", "--dll", dll, "--pdb", pdb, "--pinned", pin, "--build", work / "raw", "--new-pin")
+    stage(work, "model", "--raw", work / "raw" / "extract-raw.json", "--inventory", inventory, "--pinned", pin)
+    inputs = ["--dll", dll, "--symbols", pin / "symbols.json"]
+    tables = pin / "vtable-slots.json"
+    stage(work, "extract-vtable-slots", *inputs, "--slots", tables)
+    return pin
+
+
 def build(dll, pdb, out):
     require(hashlib.sha256(dll.read_bytes()).hexdigest().upper() == WIN7_X64,
             "Expected the reviewed x64 6.1.7600.16385 image")
@@ -58,24 +76,14 @@ def build(dll, pdb, out):
     require(not (out / "dui70.dll").exists(), "Do not place the DLL alongside the executable")
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         work = Path(tmp)
-        pin = work / "pinned"
-        pin.mkdir()
-        inventory = pin / "class-names.txt"
-        shutil.copyfile(ROOT / "pinned" / inventory.name, inventory)
-
-        def stage(name, *args):
-            subprocess.run([sys.executable, TOOLS / (name + ".py"), *args], check=True, cwd=work)
-
-        stage("extract", "--dll", dll, "--pdb", pdb, "--pinned", pin, "--build", work / "raw", "--new-pin")
-        stage("model", "--raw", work / "raw" / "extract-raw.json", "--inventory", inventory, "--pinned", pin)
-        inputs = ["--dll", dll, "--symbols", pin / "symbols.json"]
+        pin = extract_pin(work, dll, pdb)
         tables = pin / "vtable-slots.json"
         arrays = pin / "dynarray-contracts.json"
-        stage("extract-vtable-slots", *inputs, "--slots", tables)
-        stage("extract-dynarray-contracts", *inputs, "--out", arrays)
+        inputs = ["--dll", dll, "--symbols", pin / "symbols.json"]
+        stage(work, "extract-dynarray-contracts", *inputs, "--out", arrays)
         doc = json.loads(arrays.read_text(encoding="utf-8"))
         require(len(doc["derived"]) == 6 and not doc["dropped"], "incomplete array evidence")
-        stage("regen", "--pinned", pin, "--out", work / "binding")
+        stage(work, "regen", "--pinned", pin, "--out", work / "binding")
         inc = work / "binding" / "include"
         flags = ["cl.exe", "/nologo", "/std:c++17", "/O1", "/MT", "/EHsc", "/Zc:wchar_t-", f"/I{inc}"]
         subprocess.run([*flags, "/c", *sorted((work / "binding" / "src").glob("*.cpp"))], cwd=work, check=True)

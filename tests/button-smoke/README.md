@@ -1,5 +1,7 @@
 # Button lifecycle on the Windows 7 x64 image
 
+For the single executable experiment, see [the runtime adapter](runtime/README.md).
+
 This is an offline binding build and an interactive VM probe. Both the default
 action and guest mouse input passed on Windows 7 Ultimate SP1 x64 (zh-CN).
 The build accepts only the reviewed 6.1.7600.16385

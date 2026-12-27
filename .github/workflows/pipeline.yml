@@ -23,6 +23,8 @@ jobs:
         run: python tests/abi/test_pdb_publics.py
       - name: Check x64 vtable scan bounds
         run: python tests/abi/test_vtable_bounds.py
+      - name: Check Button runtime contract selection
+        run: python tests/button-smoke/test_runtime.py
       - name: Check pinned inputs and regeneration
         shell: pwsh
         run: pwsh -File tools/dui-pipeline/ci.ps1 -GoldenOnly
@@ -103,6 +105,8 @@ jobs:
         run: pwsh -File tools/dui-pipeline/repro.ps1
       - name: Check x64 vtable scan bounds
         run: python tests/abi/test_vtable_bounds.py
+      - name: Check Button runtime contract selection
+        run: python tests/button-smoke/test_runtime.py
       - name: Check pinned inputs and regeneration
         shell: pwsh
         run: pwsh -File tools/dui-pipeline/ci.ps1 -GoldenOnly

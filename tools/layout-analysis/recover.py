@@ -193,7 +193,7 @@ def summarize(facts, allocations, vptrs):
     return dict(allocations=allocations, primary_vptr=vptrs, fields=fields, issues=issues)
 
 
-def analyze(dll, pinned, classes):
+def load_image(dll, pinned):
     data = dll.read_bytes()
     manifest = json.loads((pinned / "manifest.json").read_text(encoding="utf-8"))["dll"]
     digest = hashlib.sha256(data).hexdigest()
@@ -203,10 +203,15 @@ def analyze(dll, pinned, classes):
     if pe.FILE_HEADER.Machine != 0x8664:
         raise ValueError("only Windows x64 is supported")
     raw = (pinned / "symbols.json").read_bytes()
-    analyzer = Analyzer(pe, json.loads(raw)["symbols"])
-    return dict(version=manifest["file_version"], sha256=digest,
-                symbols_sha256=hashlib.sha256(raw).hexdigest(),
-                classes={cls: analyzer.recover(cls) for cls in classes})
+    identity = dict(version=manifest["file_version"], sha256=digest,
+                    symbols_sha256=hashlib.sha256(raw).hexdigest())
+    return identity, pe, json.loads(raw)["symbols"]
+
+
+def analyze(dll, pinned, classes):
+    identity, pe, symbols = load_image(dll, pinned)
+    analyzer = Analyzer(pe, symbols)
+    return dict(identity, classes={cls: analyzer.recover(cls) for cls in classes})
 
 
 def signature(result):

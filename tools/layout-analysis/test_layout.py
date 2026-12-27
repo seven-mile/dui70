@@ -6,6 +6,7 @@ import unittest
 from iced_x86 import Register as R
 
 from flow import Value, walk
+from properties import Switch, match_cache, recover
 from recover import DEFAULT, analyze, signature, summarize
 
 PIN = Path(__file__).resolve().parents[2] / "pinned"
@@ -15,6 +16,26 @@ class Controls(unittest.TestCase):
     def last(self, code):
         data = bytes.fromhex(code)
         return list(walk(data, 0, len(data), {R.RCX: Value("this")}))[-1][1]
+
+    def test_switch_limits_and_bypasses(self):
+        table = Switch(7, 2, 0, 3, {8})
+        data = bytes.fromhex("00 ff 00 34 12 00 00")
+        self.assertEqual(table.case(data, 7), 0x1234)
+        for selector in (0, 6, 8, 10):
+            self.assertIsNone(table.case(data, selector))
+
+    def test_require_two_matching_cache_arms(self):
+        # mov ecx,[r13+20h] / ret and mov eax,[rbx+8] / mov [r13+20h],eax
+        data = bytes.fromhex("cc 41 8b 4d 20 c3 8b 43 08 41 89 45 20 c3")
+        self.assertEqual(match_cache(data, R.R13, 1, 6, 1)["offset"], 32)
+        self.assertIsNone(match_cache(data, R.R13, 1, None, 1))
+        changed = data[:-2] + bytes.fromhex("24 c3")
+        self.assertIsNone(match_cache(changed, R.R13, 1, 6, 1))
+
+    def test_reject_flag_of_non_boolean_property(self):
+        data = bytes.fromhex("cc 41 f6 45 20 01 c3 8a 43 08 24 01 41 30 45 20 c3")
+        self.assertEqual(match_cache(data, R.R13, 1, 7, 2)["mask"], 1)
+        self.assertIsNone(match_cache(data, R.R13, 1, 7, 1))
 
     def test_alias_survives_call_only_in_nonvolatile_register(self):
         # mov rdi,rcx / mov r8,rcx / call / lea rdx,[rdi+20h] / ret
@@ -65,6 +86,7 @@ class ImageChecks(unittest.TestCase):
     def setUpClass(cls):
         if not hasattr(cls, "dll"):
             raise unittest.SkipTest("run with a DLL path to check a real image")
+        cls.properties = recover(cls.dll, cls.pin)["properties"]
         cls.report = analyze(cls.dll, cls.pin, DEFAULT)["classes"]
 
     def field(self, cls, offset):
@@ -82,6 +104,29 @@ class ImageChecks(unittest.TestCase):
         self.assertEqual(field["hints"], ["PVLAnimationState"])
         self.assertEqual(field["types"], ["int"])
         self.assertEqual(field["agreement"], ["copy", "getter-parameter"])
+
+    def test_specified_dispatch(self):
+        alpha = self.properties["Element::Alpha"]
+        self.assertEqual(alpha["image_selector"], 38)
+        self.assertEqual(alpha["cache"]["offset"], 0x88)
+        self.assertTrue(alpha["cache"]["getter_verified"])
+        self.assertEqual(alpha["Set"]["level"], 1)
+        self.assertTrue(alpha["Set"]["callee"].startswith("?_SetValue@Element@"))
+        self.assertIsNone(self.properties["Element::Animation"]["cache"])
+        for name, mask in (("Visible", 8), ("Selected", 16), ("KeyFocused", 32),
+                           ("MouseFocused", 64)):
+            link = self.properties["Element::" + name]["cache"]
+            self.assertEqual((link["offset"], link["mask"]), (0x94, mask))
+
+    def test_button_properties(self):
+        for name in ("Pressed", "Captured"):
+            row = self.properties["Button::" + name]
+            self.assertEqual(row["image_selector"], 0)
+            self.assertIsNone(row["cache"])
+            self.assertEqual(row["Get"]["level"], 2)
+            self.assertEqual(row["Set"]["level"], 1)
+            self.assertTrue(row["Get"]["callee"].startswith("?GetValue@Element@"))
+            self.assertTrue(row["Set"]["callee"].startswith("?_SetValue@Element@"))
 
     def test_button_context(self):
         field = self.field("Button", 0xc8)

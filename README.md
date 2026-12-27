@@ -6,6 +6,30 @@
 
 **兼容性变化**　导入库仍按名称覆盖全部导出。公共头只声明有调用依据的 C 入口。静态数据通过 dllimport 引用，更新时请同时重新生成导入库并重编消费者。不要混用旧 lib 和新头文件。
 
+## 运行时会话
+
+需要在运行时选择启动 ABI 的 x64 应用可以单独构建 `DirectUI.Runtime`。在 VS 2022 的 x64 开发者命令行中执行下列命令。消费者使用 `/MT` 和默认的 `wchar_t`，无需生成导入库或下载 PDB。
+
+```bat
+msbuild DirectUI.Runtime\DirectUI.Runtime.vcxproj /p:Configuration=Release /p:Platform=x64
+cl /std:c++20 /EHsc /MT /IDirectUI.Runtime\include tests\abi\session.cpp DirectUI.Runtime\x64\Release\DirectUI.Runtime.lib
+```
+
+```cpp
+#include <dui/session.h>
+
+HRESULT run() {
+    dui::session ui;
+    if (HRESULT hr = ui.open(); FAILED(hr)) return hr;
+    // ui.module() 借出系统 HMODULE，可供独立验证过的动态绑定使用。
+    return S_OK;
+}
+```
+
+- 由 EXE 独占初始化，在同一个 UI 线程上打开和析构。会话进入 COM STA，初始化进程与线程并注册控件。先释放窗口、监听器和其他 DirectUI 对象，再让会话按逆序清理。跨线程析构会终止进程。
+- 不要同时静态导入 dui70、提前加载系统模块或在多个 DLL 中分别链接会话实现。已有会话或已加载的系统模块返回 `HRESULT_FROM_WIN32(ERROR_ALREADY_INITIALIZED)`，不兼容的 COM apartment 返回 `RPC_E_CHANGED_MODE`。
+- 按 [系统 DLL 的 SHA-256](DirectUI.Runtime/src/session.cpp) 选择启动契约，覆盖 6.1.7600.16385、10.0.26100.9278 和 10.0.26100.10248 三份样本。未登记的文件返回 `HRESULT_FROM_WIN32(ERROR_REVISION_MISMATCH)`。启动成功只覆盖初始化与清理，不能据此跨版本复用下面的固定类布局和虚表。
+
 ## 从旧工程迁移
 
 1. 移除对旧 DirectUI 项目和 demangler 的引用。用 x64 Native Tools Command Prompt 执行下列命令生成导入库。

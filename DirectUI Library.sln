@@ -5,6 +5,8 @@ VisualStudioVersion = 14.0.25123.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UITest", "UITest\UITest.vcxproj", "{868C2D90-15DC-476A-A566-787A069F44A8}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DirectUI.Runtime", "DirectUI.Runtime\DirectUI.Runtime.vcxproj", "{3F871EF8-6C4D-46B5-8A99-FC42312AB346}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -15,6 +17,10 @@ Global
 		{868C2D90-15DC-476A-A566-787A069F44A8}.Debug|x64.Build.0 = Debug|x64
 		{868C2D90-15DC-476A-A566-787A069F44A8}.Release|x64.ActiveCfg = Release|x64
 		{868C2D90-15DC-476A-A566-787A069F44A8}.Release|x64.Build.0 = Release|x64
+		{3F871EF8-6C4D-46B5-8A99-FC42312AB346}.Debug|x64.ActiveCfg = Debug|x64
+		{3F871EF8-6C4D-46B5-8A99-FC42312AB346}.Debug|x64.Build.0 = Debug|x64
+		{3F871EF8-6C4D-46B5-8A99-FC42312AB346}.Release|x64.ActiveCfg = Release|x64
+		{3F871EF8-6C4D-46B5-8A99-FC42312AB346}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

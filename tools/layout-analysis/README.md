@@ -131,7 +131,9 @@ and never loads the DLL. The digest identifies the input. Addresses are RVAs.
 - The caller-to-callback mapping is reviewed. The analyzer tracks receiver,
   sender and forwarded event arguments through register copies, indexed
   collection loads and virtual dispatch. It recognizes memory and register
-  calls and calls via the PE guard dispatch pointer. Unsupported instruction
+  calls and calls via the CFG and XFG dispatch pointers declared in the PE
+  load configuration. It still requires a slot-derived target and matching
+  arguments. It does not verify XFG type identifiers. Unsupported instruction
   shapes, spills and paths outside the walk bounds may yield no observations.
   Inspect `calls` for coverage. A unique matching is conditional on these
   observations, never a runtime compatibility decision.

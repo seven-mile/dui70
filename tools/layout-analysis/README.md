@@ -105,3 +105,36 @@ special-case paths, reference-counted pointers and packed fields can all
 require other analyses. A flag involved in computing a property can be
 different from the value itself. The tool does not load the DLL or infer
 runtime selector assignments.
+
+## Offline ABI contracts
+
+Run `python tools/layout-analysis/contracts.py path/to/dui70.dll` to print
+JSON. This mode uses the same Python dependencies, reads only the x64 PE
+and never loads the DLL. The digest identifies the input. Addresses are RVAs.
+
+- `InitProcessPriv` follows direct jumps into a bounded unwind entry and records
+  comparisons of incoming ECX and reads at entry RSP + 0x28. Stack deltas must
+  agree at control-flow joins. No read means unknown, including when the read
+  could be in an outlined block. A comparison alone does not prove that a
+  version is accepted. A byte read establishes neither a bool nor its meaning.
+- `IElementListener` assumes a reviewed six-method inventory. Its order is
+  inferred independently of the generated header. For each exported secondary
+  table, compare its first six targets against unique named implementations
+  in that class. Keep every equal-address slot, including identical code
+  folding (ICF). Table extent, signatures and payload layout are separate
+  questions.
+- `tables_only` and `combined` expose local candidate sets and a global
+  matching result. Only `unique` has an order. `ambiguous` gives two example
+  assignments, while `conflict` means no one-to-one assignment exists.
+  The solver in `slots.py` accepts any fixed method inventory, per-table
+  implementation addresses and independent method/slot observations.
+- The caller-to-callback mapping is reviewed. The analyzer tracks receiver,
+  sender and forwarded event arguments through register copies, indexed
+  collection loads and virtual dispatch. It recognizes memory and register
+  calls and calls via the PE guard dispatch pointer. Unsupported instruction
+  shapes, spills and paths outside the walk bounds may yield no observations.
+  Inspect `calls` for coverage. A unique matching is conditional on these
+  observations, never a runtime compatibility decision.
+
+The existing `test_layout.py` image test compares the combined order with
+the generated consumer interface. Synthetic controls also run without a DLL.

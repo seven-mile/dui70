@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 from mi_schema import MI_EMIT_SCHEMA_OK
+from emit_imports import render_imports
 from target_abi import WIN7_ABSENT, declarations, legacy_button, selected_classes
 
 import argparse
@@ -5338,6 +5339,10 @@ def main(argv=None) -> int:
     (out_dir / "dui_abi_types.h").write_text(render_abi_types_header(banner), encoding="utf-8", newline="\n")
     (out_dir / "Interfaces.h").write_text(render_interfaces_header(banner), encoding="utf-8", newline="\n")
     (out_dir / "DirectUI.h").write_text(render_aggregate_header(classes, banner, manifest["dll"]), encoding="utf-8", newline="\n")
+
+    exports = json.loads((args.pinned / "exports.json").read_text(encoding="utf-8"))
+    imports = render_imports(banner, manifest["dll"], symbols, {e["name"] for e in exports["exports"]})
+    (out_dir / "dui_imports.h").write_text(imports, encoding="utf-8", newline="\n")
 
     # ---- artifact consistency (fail-closed) ---------------------------
     # The classification report and the emitted headers are two views of

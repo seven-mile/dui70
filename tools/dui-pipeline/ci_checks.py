@@ -465,7 +465,7 @@ def _mi_pattern_interfaces() -> set:
     return out
 
 
-GENERATED_EXTRA = {"DirectUI", "Interfaces", "dui_abi_types"} | _mi_pattern_interfaces()
+GENERATED_EXTRA = {"DirectUI", "Interfaces", "dui_abi_types", "dui_imports"} | _mi_pattern_interfaces()
 # ChildrenView is hand-written for the same reason DuiEnums is: it cannot be
 # derived from pinned/. It encodes the measured DynamicArray<Element*,0> borrow
 # contract (GetChildren returns a Value* the caller must Release) as a type, so

@@ -6,6 +6,44 @@
 
 **兼容性变化**　导入库仍按名称覆盖全部导出。公共头只声明有调用依据的 C 入口。静态数据通过 dllimport 引用，更新时请同时重新生成导入库并重编消费者。不要混用旧 lib 和新头文件。
 
+## 用 XML 创建窗口
+
+在 VS 2022 x64 开发者命令行中运行下方的[运行时构建命令](#运行时会话)，把这个例子保存为 `main.cpp`，使用 `cl /std:c++20 /EHsc /MT /IDirectUI.Runtime\include main.cpp DirectUI.Runtime\x64\Release\DirectUI.Runtime.lib` 编译。使用默认 wchar_t，无需静态导入 dui70。
+
+```cpp
+#include <dui/authoring.h>
+#include <cstdio>
+
+int main() try {
+    dui::application app;
+    auto window = app.create_window({.title = L"DirectUI", .width = 300, .height = 180});
+    window.load_xml(LR"xml(
+        <duixml>
+          <Element resid="Main" layout="borderlayout()" background="white">
+            <Button id="atom(Confirm)" layoutpos="absolute" x="20" y="20"
+                    width="200" height="52" active="mouse | keyboard"
+                    content="Confirm" contentalign="middlecenter" background="rgb(192,220,244)" />
+          </Element>
+        </duixml>)xml", L"Main");
+
+    auto confirm = window.find_button(L"Confirm");
+    auto connection = confirm.on_click([w = window.ref()]() noexcept {
+        w.request_close();
+    });
+    window.show();
+    confirm.focus();
+    return app.run();
+} catch (const dui::error& e) {
+    std::fprintf(stderr, "%s (0x%08lX)\n", e.what(), e.code());
+    return 1;
+}
+```
+
+- `application` 持有运行时会话和窗口登记表，必须在 UI 线程上最先创建、最后销毁。沿用下文的系统 DLL 检查。运行时失败抛出 `dui::error`，可通过 `code()` 读取 HRESULT。
+- `window` 只可移动，析构时请求关闭。每个窗口只加载一棵 XML 树。加载过程中发生原生错误会请求关闭该窗口。`window_ref` 和 `button_ref` 可复制，不延长原生对象寿命。查找失败或类型不对会抛出异常。引用保留对象身份，`valid()` 同时检查窗口、监听器和树归属。
+- 保留 `on_click` 返回的连接，析构或 `disconnect()` 即退订。同步回调须可复制且 `noexcept`。一次派发只遍历开始时的订阅范围，跳过已退订项。嵌套的 `invoke()` 会看到新加入的订阅。
+- `request_close()` 与 WM_CLOSE 立即停止接受新操作，当前派发可以完成。实际销毁发生在 `run()` 的外层循环或应用退出清理时。嵌套消息循环即使处理 WM_CLOSE 也不能提前提交关闭。最后一个窗口关闭后循环退出。不要嵌套调用 `run()`，也不要直接销毁借用的 HWND。此保证仅适用于库管理的关闭路径。
+
 ## 运行时会话
 
 需要在运行时选择启动 ABI 的 x64 应用可以单独构建 `DirectUI.Runtime`。在 VS 2022 的 x64 开发者命令行中执行下列命令。消费者使用 `/MT` 和默认的 `wchar_t`，无需生成导入库或下载 PDB。
@@ -45,7 +83,7 @@ HRESULT invoke(const dui::session& ui, DirectUI::Element* target) {
 }
 ```
 
-`ui.bind(hosts, parser, elements, buttons)` 可以一次绑定多个组。选择需要的 [host、xml、element、button](DirectUI/include/dui_imports.h)，成功后在会话所属线程内使用。组内指针借用会话的模块，不能在会话析构后调用。任何一个导出缺失都返回 `HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND)` 并清空本次请求的全部组。
+`ui.bind(hosts, parser, elements, buttons)` 可以一次绑定多个组。选择需要的 [host、xml、element、tree、button](DirectUI/include/dui_imports.h)，成功后在会话所属线程内使用。组内指针借用会话的模块，不能在会话析构后调用。任何一个导出缺失都返回 `HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND)` 并清空本次请求的全部组。
 
 参数中的对象必须存活且来自同一会话。实例调用以对象指针为第一参数。按钮的 `DefaultAction` 检查主虚表地址，只有确切的内置 Button 才调用其导出实现，子类返回 `E_NOINTERFACE`。此接口不提供通用虚分派。签名由 [生成器](tools/dui-pipeline/emit_imports.py) 从已选的模型记录生成，导出名匹配不能验证回调布局或未修饰 C 函数的签名。
 

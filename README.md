@@ -49,6 +49,27 @@ HRESULT invoke(const dui::session& ui, DirectUI::Element* target) {
 
 参数中的对象必须存活且来自同一会话。实例调用以对象指针为第一参数。按钮的 `DefaultAction` 检查主虚表地址，只有确切的内置 Button 才调用其导出实现，子类返回 `E_NOINTERFACE`。此接口不提供通用虚分派。签名由 [生成器](tools/dui-pipeline/emit_imports.py) 从已选的模型记录生成，导出名匹配不能验证回调布局或未修饰 C 函数的签名。
 
+### 订阅 Button 点击
+
+持有当前会话创建的内置 Button 指针后，应用可以直接订阅点击。包含 `<dui/click_subscription.h>` 的翻译单元可以使用默认 `wchar_t`，无需接触监听器虚表或 `Event` 布局。
+
+```cpp
+#include <dui/click_subscription.h>
+
+struct counter {
+    int clicks = 0;
+    dui::click_subscription connection;
+
+    HRESULT watch(const dui::session& ui, DirectUI::Element* button) {
+        return connection.connect(ui, button, [this]() noexcept { ++clicks; });
+    }
+};
+```
+
+订阅对象必须活到需要接收点击时，在会话结束前销毁。连接、查询、回调与析构都在会话线程上进行。仅接受确切的内置 Button，忽略其他元素冒泡的点击。可同时使用多个订阅对象，同一对象重复连接返回 `HRESULT_FROM_WIN32(ERROR_ALREADY_INITIALIZED)`。
+
+回调须可复制且不抛异常。调用是同步的，可以在回调内 `disconnect()`，关闭窗口等销毁操作建议投递到消息循环。析构自动退订，重复退订无副作用。元素先分离时 `connected()` 变为 false，此时可以重新连接。订阅对象保留回调直到退订、替换或析构，捕获的引用应由调用者保证有效。构造回调及分配监听器时可能抛出 C++ 异常。
+
 ## 从旧工程迁移
 
 1. 移除对旧 DirectUI 项目和 demangler 的引用。用 x64 Native Tools Command Prompt 执行下列命令生成导入库。

@@ -1,11 +1,19 @@
 #include <dui/session.h>
+#include <dui/click_subscription.h>
 #include <type_traits>
 
 static_assert(!std::is_copy_constructible_v<dui::session>);
 static_assert(!std::is_move_constructible_v<dui::session>);
 
+static_assert(!std::is_copy_constructible_v<dui::click_subscription>);
+
 int check_session() {
     dui::session ui;
+    dui::click_subscription click;
+    int count = 0;
+    if (click.connect(ui, nullptr, [&]() noexcept { ++count; }) != E_POINTER) return 8;
+    click.disconnect();
+    if (click.connected() || count) return 9;
     if (CoInitializeEx(nullptr, COINIT_MULTITHREADED) != S_OK) return 1;
     HRESULT hr = ui.open();
     CoUninitialize();

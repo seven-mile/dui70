@@ -42,17 +42,23 @@ static void pump(HWND hwnd, DWORD milliseconds) {
     }
 }
 
+static void parseError(UCString message, UCString token, int line, void*) {
+    std::printf("XML line %d: %ls (%ls)\n", line, message ? message : L"", token ? token : L"");
+}
+
 static bool exercise(NativeHWNDHost* host, DUIXmlParser* parser, Listener& listener, bool automatic) {
+    // The Win7 reader switches to stylesheet parsing permanently.
+    // SetXML can still report S_FALSE if the element tree was skipped.
     const auto xml = LR"xml(<duixml>
+      <Element resid="Main" sheet="state" layout="borderlayout()" background="white">
+        <Button id="atom(Test)" layoutpos="absolute" x="20" y="20"
+                width="200" height="52" active="mouse" content="Click me" contentalign="middlecenter" />
+      </Element>
       <stylesheets><style resid="state">
         <Button background="rgb(192,220,244)" />
         <if mousefocused="true"><Button background="rgb(152,202,242)" /></if>
         <if pressed="true"><Button background="rgb(104,174,226)" /></if>
       </style></stylesheets>
-      <Element resid="Main" sheet="state" layout="borderlayout()" background="white">
-        <Button id="atom(Test)" layoutpos="absolute" x="20" y="20"
-                width="200" height="52" active="mouse" content="Click me" contentalign="middlecenter" />
-      </Element>
     </duixml>)xml";
     HINSTANCE instance = GetModuleHandleW(nullptr);
     HWND hwnd = host->GetHWND();
@@ -122,7 +128,7 @@ int main(int argc, char** argv) {
                     0, &host), "NativeHWNDHost")) {
                 HWND hwnd = host->GetHWND();
                 DUIXmlParser* parser = nullptr;
-                if (check(DUIXmlParser::Create(&parser, nullptr, nullptr, nullptr, nullptr), "Parser")) {
+                if (check(DUIXmlParser::Create(&parser, nullptr, nullptr, parseError, nullptr), "Parser")) {
                     ok = exercise(host, parser, listener, automatic);
                     parser->Destroy();
                 }

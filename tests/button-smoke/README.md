@@ -1,7 +1,8 @@
 # Button lifecycle on the Windows 7 x64 image
 
-This is an offline binding build and an interactive VM probe. Runtime validation
-on Windows 7 is pending. The build accepts only the reviewed 6.1.7600.16385
+This is an offline binding build and an interactive VM probe. Both the default
+action and guest mouse input passed on Windows 7 Ultimate SP1 x64 (zh-CN).
+The build accepts only the reviewed 6.1.7600.16385
 dui70.dll and its matching PDB. A directory or OS service pack label is not
 an image identity. Do not deploy the DLL or the PDB.
 
@@ -42,6 +43,21 @@ host and thread cleanup. Expect PASS and exit code zero. Closing the window
 without clicking is a negative control. The same source can be built against
 the normal modern headers and import library without DUI_LEGACY. Never run
 one version's binding against the other.
+
+## Runtime observations
+
+With the element tree before the stylesheet block, SetXML returned S_FALSE,
+CreateElement returned S_OK and each route produced exactly one Button::Click,
+a listener detach, a closed window and exit code 0. The mouse test ran the
+interactive executable with a separate helper using SendInput inside the guest
+after checking the target window. An unattended timeout without a button
+click returned FAIL. The executable itself contains no input injection.
+
+Ordering matters on this reader. Putting the same stylesheet first still
+returned S_FALSE from SetXML, but the error callback reported a non-stylesheet
+Element in parse state 9. CreateElement then failed with 0x800403EF when the
+tree lookup missed. Removing the stylesheet or moving it after the tree worked.
+The tree-first form also passed the modern x64 default-action test.
 
 ## Evidence and limits
 

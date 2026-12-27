@@ -30,6 +30,25 @@ HRESULT run() {
 - 不要同时静态导入 dui70、提前加载系统模块或在多个 DLL 中分别链接会话实现。已有会话或已加载的系统模块返回 `HRESULT_FROM_WIN32(ERROR_ALREADY_INITIALIZED)`，不兼容的 COM apartment 返回 `RPC_E_CHANGED_MODE`。
 - 按 [系统 DLL 的 SHA-256](DirectUI.Runtime/src/session.cpp) 选择启动契约，覆盖 6.1.7600.16385、10.0.26100.9278 和 10.0.26100.10248 三份样本。未登记的文件返回 `HRESULT_FROM_WIN32(ERROR_REVISION_MISMATCH)`。启动成功只覆盖初始化与清理，不能据此跨版本复用下面的固定类布局和虚表。
 
+### 按需绑定
+
+在调用原始 ABI 的翻译单元中增加 `DirectUI/include` 和 `/Zc:wchar_t-`，链接同一份运行时库。无需链接 `dui70.lib`。应用的其他翻译单元可以继续使用默认 `wchar_t`。
+
+```cpp
+#include <dui/session.h>
+#include <dui_imports.h>
+
+HRESULT invoke(const dui::session& ui, DirectUI::Element* target) {
+    dui::imports::button buttons;
+    if (HRESULT hr = ui.bind(buttons); FAILED(hr)) return hr;
+    return buttons.DefaultAction(target);
+}
+```
+
+`ui.bind(hosts, parser, elements, buttons)` 可以一次绑定多个组。选择需要的 [host、xml、element、button](DirectUI/include/dui_imports.h)，成功后在会话所属线程内使用。组内指针借用会话的模块，不能在会话析构后调用。任何一个导出缺失都返回 `HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND)` 并清空本次请求的全部组。
+
+参数中的对象必须存活且来自同一会话。实例调用以对象指针为第一参数。按钮的 `DefaultAction` 检查主虚表地址，只有确切的内置 Button 才调用其导出实现，子类返回 `E_NOINTERFACE`。此接口不提供通用虚分派。签名由 [生成器](tools/dui-pipeline/emit_imports.py) 从已选的模型记录生成，导出名匹配不能验证回调布局或未修饰 C 函数的签名。
+
 ## 从旧工程迁移
 
 1. 移除对旧 DirectUI 项目和 demangler 的引用。用 x64 Native Tools Command Prompt 执行下列命令生成导入库。

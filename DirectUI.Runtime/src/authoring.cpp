@@ -127,9 +127,11 @@ std::shared_ptr<window_state> require_open(const std::weak_ptr<window_state>& re
 
 } // namespace detail
 
-application::application() : state_(std::make_unique<detail::application_state>()) {
+application::application() : application(compatibility::exact) {}
+
+application::application(compatibility policy) : state_(std::make_unique<detail::application_state>()) {
     auto& app = *state_;
-    detail::check(app.ui.open(), "DirectUI session");
+    detail::check(app.ui.open(policy), "DirectUI session");
     detail::check(app.ui.bind(app.hosts, app.xml, app.elements, app.tree, app.buttons),
                   "bind authoring imports");
 }

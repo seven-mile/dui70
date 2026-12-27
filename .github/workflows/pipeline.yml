@@ -122,6 +122,11 @@ jobs:
         run: |
           python -m pip install -r tools/layout-analysis/requirements.txt
           python tools/layout-analysis/test_layout.py .local/build/repro/dll-only/dui70.dll
+      - name: Check runtime profile and negative controls on the verified image
+        shell: cmd
+        run: |
+          cl /nologo /std:c++20 /EHsc /MT /Zc:wchar_t- /IDirectUI.Runtime\include /IDirectUI\include tests\abi\compatibility.cpp bcrypt.lib || exit /b 1
+          compatibility.exe "%CD%\.local\build\repro\dll-only\dui70.dll"
       - name: Exercise ChildrenView and its negative controls
         shell: pwsh
         run: pwsh -File tests/childrenview/run.ps1 -RunNegative

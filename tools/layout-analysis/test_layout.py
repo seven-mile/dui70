@@ -7,6 +7,7 @@ import unittest
 from iced_x86 import Register as R
 
 import contracts
+import profiles
 from slots import solve
 from flow import Value, walk
 from properties import Switch, match_cache, recover
@@ -132,6 +133,15 @@ class ImageChecks(unittest.TestCase):
 
     def field(self, cls, offset):
         return next(f for f in self.report[cls]["fields"] if f["offset"] == offset)
+
+    def test_runtime_profile(self):
+        # Regenerate the pin in isolation. Both table identities and the complete
+        # per-family row must be present, even when the runner uses Exact.
+        generated = "\n".join(profiles.render([self.dll]))
+        header = (PIN.parent / "DirectUI.Runtime/src/profiles.inc").read_text(encoding="utf-8")
+        tables, row = generated.split("constexpr profile profiles[] = {\n")
+        self.assertTrue(header.startswith(tables))
+        self.assertIn(row.removesuffix("\n};"), header)
 
     def test_offline_contracts(self):
         report = contracts.analyze(self.dll.read_bytes())

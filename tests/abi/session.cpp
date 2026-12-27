@@ -9,6 +9,7 @@ static_assert(!std::is_copy_constructible_v<dui::click_subscription>);
 
 int check_session() {
     dui::session ui;
+    if (ui.open(static_cast<dui::compatibility>(-1)) != E_INVALIDARG || ui.module()) return 10;
     dui::click_subscription click;
     int count = 0;
     if (click.connect(ui, nullptr, [&]() noexcept { ++count; }) != E_POINTER) return 8;

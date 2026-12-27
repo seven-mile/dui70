@@ -1,0 +1,70 @@
+# Object layout evidence on Windows x64
+
+Run from the repository root with Python 3.11. The image and the symbol model
+must come from the same extraction. The command checks the DLL digest against
+the manifest and records the digest of the supplied symbols. It does not
+authenticate a locally modified model.
+
+```powershell
+python -m pip install -r tools/layout-analysis/requirements.txt
+$dll = '.local/build/repro/dll-only/dui70.dll'
+python tools/layout-analysis/test_layout.py $dll
+python tools/layout-analysis/recover.py --dll $dll --out .local/layout.json
+```
+
+The default classes are Element, Button and TouchButton. Use `--classes`
+to select other simple DirectUI class names. For an independent second build,
+pass its own `--dll` and `--pinned` directory and a fresh `--out` path. Add
+`--compare .local/layout.json` to compare only after extraction. The baseline
+never supplies an offset, class relationship or signature to the analysis.
+
+The report is written before the command returns a nonzero status for a
+missing allocation or primary vptr, incompatible scalar observations, an
+out-of-range access or a comparison difference. The comparison covers request
+sizes, offsets, observed widths, type candidates, hints, constant initializers,
+roles and agreement. It deliberately ignores code placement and instruction
+selection. A lost observation deserves review even when the ABI is unchanged.
+
+## Reading a report
+
+All offsets and widths are bytes. Instruction sites and table addresses are
+image-relative. Inspect the full decorated symbol and alias count before
+assigning meaning to a folded function.
+
+- **Allocation** follows an immediate request to AccHAllocAndZero and requires
+  the result to reach the matching constructor or a primary vptr store.
+  A request can include padding or extra storage.
+- **Copy and construction** record same-offset loads and stores in a copy
+  constructor and writes in a default constructor. A bulk store can cover
+  multiple fields. It contributes to agreement only at equal width.
+- **Scalar accesses** include simple getters and direct stores from the first
+  explicit integer or pointer argument. An address getter supplies a name
+  hint without asserting the size of its referent.
+- **Reference arguments** follow a this-relative address into a uniquely named
+  free function, match the x64 argument register to its modeled parameter,
+  and require a dereference. One further direct forwarding call is supported.
+  Read and write evidence is reported separately from the type candidate.
+
+The analysis reads reachable instructions in the first 4096 bytes, bounded by
+the next symbol and available runtime function range. It drops disagreement
+at control-flow joins and invalidates volatile registers on calls. It does
+not solve branch predicates, stack spills, indirect calls, hidden arguments,
+complex aggregates or arbitrary inheritance. A missing observation is not
+evidence of absence. Separate accesses can share storage. No inferred
+declaration is emitted into public headers.
+
+## Examples of evidence strength
+
+| Observation | Interpretation |
+|---|---|
+| Element +0x8C | GetPVLAnimationState, SetPVLAnimationState and a 4-byte copy agree on an int candidate. |
+| Button +0xC8 | The default constructor writes zero and the copy constructor copies 4 bytes. OnInput passes the address to CheckContext as its third argument, typed int pointer. The callee accesses 4 bytes in both directions. |
+| TouchButton +0x148 | GetClickDevice and the input to _StartClick agree on the 4-byte ClickDevice enum. The 8-byte zero store at this offset does not establish an 8-byte enum. |
+
+For Button, the semantic hint is **pending context input**. The menu key
+path sets the state on press, tests and clears it on release, and can cancel
+it on Escape. Mouse handling also writes the state. The release path uses
+event data when deciding whether to fire Button::Context. The field alone
+does not predict the event. This interpretation needs control-flow review.
+The tool reports CheckContext as a hint and does not claim an original member
+name, a boolean, or an exhaustive domain of legal values.

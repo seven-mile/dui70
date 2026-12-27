@@ -108,6 +108,10 @@ jobs:
         run: pwsh -File tools/dui-pipeline/ci.ps1 -GoldenOnly
       - name: Compare export kinds with the verified PE sections
         run: python tools/dui-pipeline/verify_imports.py --dll .local/build/repro/dll-only/dui70.dll
+      - name: Check object layout evidence against the verified DLL
+        run: |
+          python -m pip install -r tools/layout-analysis/requirements.txt
+          python tools/layout-analysis/test_layout.py .local/build/repro/dll-only/dui70.dll
       - name: Exercise ChildrenView and its negative controls
         shell: pwsh
         run: pwsh -File tests/childrenview/run.ps1 -RunNegative

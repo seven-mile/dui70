@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 from mi_schema import MI_EMIT_SCHEMA_OK
+from target_abi import WIN7_ABSENT, declarations, legacy_button, selected_classes
 
 import argparse
 import json
@@ -2233,7 +2234,7 @@ def contract_report(cls: str, members: list, slot_lists: list) -> dict:
 # --- migration assertion: the contract-derived Element virtual set must
 # equal the audited pilot evidence table (kept as data only, see above).
 def assert_element_pilot_migration(cls: str, members: list,
-                                   slot_lists: list) -> None:
+                                   slot_lists: list, legacy=False) -> None:
     if cls != "Element":
         return
     names = [s["member"] for s in members if _is_vtable_virtual(s)]
@@ -2247,7 +2248,16 @@ def assert_element_pilot_migration(cls: str, members: list,
             if nm in cands and nm not in seen:
                 seen.add(nm)
                 derived.append(nm)
-    audited = sorted(set(ELEMENT_PILOT_SLOT_ORDER))
+    order = ELEMENT_PILOT_SLOT_ORDER
+    if legacy:
+        order = [name for name in order if name not in WIN7_ABSENT]
+        if len(slot_lists) != len(order) + 1:
+            raise SystemExit("unexpected legacy Element table length")
+        for index, name in enumerate(order, 1):
+            entry = slot_lists[index]
+            if name not in ([entry] if isinstance(entry, str) else entry or []):
+                raise SystemExit(f"legacy Element slot {index} lacks {name}")
+    audited = sorted(set(order))
     if sorted(set(derived)) != audited:
         raise SystemExit(
             "migration assertion: contract-derived Element virtual set "
@@ -3311,7 +3321,7 @@ def render_class_header(cls: str, members: list, data_members: list,
                         override_votes: dict | None = None,
                         mi_shape: dict | None = None,
                         mi_tail_pures: list | None = None,
-                        dtor_last: bool = False) -> str:
+                        dtor_last: bool = False, legacy=False) -> str:
     """Render one class header file content.
 
     mi_shape: when the class qualifies for schema-2 MI emission (see
@@ -3416,8 +3426,11 @@ def render_class_header(cls: str, members: list, data_members: list,
     # walk or classification).
     _fwd_extra = [_r["sym"] for (_k, _slot), _r in _RULE_E_RECOVERED.items()
                   if _k == cls]
+    # Win7 Button has two DialogElement* parameters. Only the incomplete
+    # class is needed and its own inheritance is outside this profile.
+    known = classes + ["DialogElement"] if legacy else classes
     fwd = referenced_class_types(cls, list(members) + _fwd_extra,
-                                 data_members, classes, None)
+                                 data_members, known, None)
     fwd = [n for n in fwd if n not in NESTED_TYPE_HOSTS]
     fwd_kw = {n: ("struct" if n in STRUCT_TAG_CLASSES else "class") for n in fwd}
     if global_cls:
@@ -3446,6 +3459,8 @@ def render_class_header(cls: str, members: list, data_members: list,
     # Element pilot; the pilot table survives only as a migration
     # assertion). Classes without a table keep the canonical order.
     rejected_info = None
+    if legacy and cls in ("Element", "Button") and not slot_lists:
+        raise SystemExit(f"missing legacy {cls} table")
     if slot_lists is not None:
         # v2: classification decides the path. Rejected classes keep the
         # canonical order and carry an explicit banner (never silent).
@@ -3463,10 +3478,12 @@ def render_class_header(cls: str, members: list, data_members: list,
             base_prefix=base_prefix or 0, base_names=base_names,
             override_votes=override_votes)
         if classification["mode"] in ("rejected", "l2"):
+            if legacy and cls in ("Element", "Button"):
+                raise SystemExit(f"unbound legacy {cls} table")
             rejected_info = classification
             slot_lists = None  # canonical order; banner below
         else:
-            assert_element_pilot_migration(cls, members, slot_lists)
+            assert_element_pilot_migration(cls, members, slot_lists, legacy)
             items = contract_reorder(cls, members, slot_lists,
                                      base_prefix=base_prefix or 0,
                                      base_names=base_names,
@@ -4355,21 +4372,22 @@ def render_interfaces_header(banner: str) -> str:
 
 # Only expose C entry points with call-site or symbol evidence.
 # Keep the full export inventory in the def file.
-from c_api import C_API_DECLS
 
 
-def render_extern_c_block() -> str:
+def render_extern_c_block(dll) -> str:
     lines = [
         "",
         "// Selected C exports. See tools/dui-pipeline/c_api.py for evidence limits.",
         "// The import library also contains names without a callable declaration.",
         'extern "C" {',
     ]
-    for d in C_API_DECLS:
+    for d in declarations(dll):
         lines.append(d)
     lines.append("")
     lines.append('} // extern "C"')
 
+    if legacy_button(dll):
+        return "\n".join(lines)
     # Decorated free functions (real exports, global scope, C++ mangling).
     # DumpDuiTree is consumed by UITest.
     lines.append("")
@@ -4381,10 +4399,13 @@ def render_extern_c_block() -> str:
     return "\n".join(lines)
 
 
-def render_aggregate_header(classes: list, banner: str) -> str:
+def render_aggregate_header(classes: list, banner: str, dll) -> str:
     lines = [banner]
     n = len(classes)
-    lines.append(f"// Aggregate header for the {n} UITest-required classes.")
+    if legacy_button(dll):
+        lines.append("// Experimental x64 Button subset. See tests/button-smoke.")
+    else:
+        lines.append(f"// Aggregate header for the {n} UITest-required classes.")
     lines.append("#pragma once")
     lines.append("")
     lines.append('#include "dui_abi_types.h"')
@@ -4393,14 +4414,15 @@ def render_aggregate_header(classes: list, banner: str) -> str:
     # the aggregate header pulls it in so consumers get the enum surface, but the
     # emitter never writes it. A name-collision assertion must guard this exact
     # relationship (generated file set vs. referenced handwritten file).
-    lines.append('#include "DuiEnums.h"')
+    if not legacy_button(dll):
+        lines.append('#include "DuiEnums.h"')
     for cls in classes:
         if is_duixml_nested(cls) or is_nested_pseudo_class(cls):
             # nested in a host class: declared inside the host's header
             continue
         lines.append(f'#include "{safe_name(cls)}.h"')
     # extern "C" API block at the end (needs UCString from dui_abi_types.h)
-    lines.append(render_extern_c_block())
+    lines.append(render_extern_c_block(dll))
     return "\n".join(lines)
 
 
@@ -4421,14 +4443,13 @@ def main(argv=None) -> int:
     classes, inheritance = load_classes(args.pinned / "classes.json")
     global _inheritance_order_global
     _inheritance_order_global.update(inheritance)
-    if args.classes:
-        classes = [c.strip() for c in args.classes.split(",") if c.strip()]
+    manifest = json.loads((args.pinned / "manifest.json").read_text(encoding="utf-8"))
+    classes = selected_classes(manifest["dll"], classes, args.classes)
 
     out_dir: Path = args.out
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # pin fingerprint for the banner
-    manifest = json.loads((args.pinned / "manifest.json").read_text(encoding="utf-8"))
     pin_hash12 = manifest["dll"]["sha256"][:12]
     banner = make_banner(pin_hash12)
 
@@ -4448,6 +4469,13 @@ def main(argv=None) -> int:
         return 2
     slots_doc = json.loads(slots_doc_path.read_text(encoding="utf-8"))
     slot_tables = slots_doc.get("classes") or {}
+    legacy = legacy_button(manifest["dll"])
+    if legacy:
+        button = slot_tables.get("Button", {}).get("slots", [])
+        if (inheritance.get("Button") != "Element" or len(button) != 42
+                or button[34] != "DefaultAction"
+                or button[40:] != ["OnLostDialogFocus", "OnReceivedDialogFocus"]):
+            raise SystemExit("unexpected legacy Button inheritance or virtual slots")
     global slot_tables_global
     slot_tables_global = slot_tables
     global _slot_tables_global
@@ -5295,7 +5323,7 @@ def main(argv=None) -> int:
                                       base_names=base_names,
                                       override_votes=override_votes,
                                       mi_tail_pures=mi_tail_pures,
-                                      dtor_last=dtor_last)
+                                      dtor_last=dtor_last, legacy=legacy)
         (out_dir / f"{safe_name(cls)}.h").write_text(content, encoding="utf-8", newline="\n")
         stats[cls] = {"methods": len(members), "data": len(data_members)}
         if slot_lists is not None:
@@ -5309,7 +5337,7 @@ def main(argv=None) -> int:
     # shared prelude + interfaces + aggregate
     (out_dir / "dui_abi_types.h").write_text(render_abi_types_header(banner), encoding="utf-8", newline="\n")
     (out_dir / "Interfaces.h").write_text(render_interfaces_header(banner), encoding="utf-8", newline="\n")
-    (out_dir / "DirectUI.h").write_text(render_aggregate_header(classes, banner), encoding="utf-8", newline="\n")
+    (out_dir / "DirectUI.h").write_text(render_aggregate_header(classes, banner, manifest["dll"]), encoding="utf-8", newline="\n")
 
     # ---- artifact consistency (fail-closed) ---------------------------
     # The classification report and the emitted headers are two views of

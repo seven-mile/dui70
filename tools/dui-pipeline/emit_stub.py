@@ -15,9 +15,7 @@ Hard acceptance metric (contract: tools/dui-pipeline/INTERFACE.md):
     must match the real exports for the target classes.
 
 Notes:
-  * The 86 plain-name C functions are emitted as one extra TU (CApi.cpp)
-    covering every extern "C" export of the real DLL; the declarations
-    live in the aggregate header (DirectUI.h, see c_api.py).
+  * CApi.cpp covers the selected target's reviewed C declarations.
   * 'vector deleting dtor' (??_E...) entries are compiler-generated, are
     not exports, and are never emitted.
   * 'default ctor closure' (??_F...) entries cannot be expressed in C++
@@ -41,6 +39,7 @@ from pathlib import Path
 
 # reuse the declaration logic from emit_headers
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from target_abi import declarations, selected_classes
 from emit_headers import (  # noqa: E402
     CALLABLE_KINDS,
     TPL_CLASS_RE,
@@ -410,9 +409,8 @@ def render_tu(cls: str, members: list, data_members: list,
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_c_api_tu(banner: str) -> str:
+def render_c_api_tu(banner: str, dll) -> str:
     """Emit linkage probes only for the public C declarations."""
-    from c_api import C_API_DECLS
 
     def body_of(decl: str) -> str:
         ret = decl.split("WINAPI")[0].strip()
@@ -430,7 +428,7 @@ def render_c_api_tu(banner: str) -> str:
     lines.append("")
     lines.append('#include "DirectUI.h"')
     lines.append("")
-    for d in C_API_DECLS:
+    for d in declarations(dll):
         # declaration -> definition: 'RET WINAPI name(args);' ->
         # 'RET WINAPI name(args) { body }' (args already carry names)
         head = d.rstrip(";").strip()
@@ -449,13 +447,12 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     classes, inheritance = load_classes(args.pinned / "classes.json")
-    if args.classes:
-        classes = [c.strip() for c in args.classes.split(",") if c.strip()]
+    manifest = json.loads((args.pinned / "manifest.json").read_text(encoding="utf-8"))
+    classes = selected_classes(manifest["dll"], classes, args.classes)
 
     out_dir: Path = args.out
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    manifest = json.loads((args.pinned / "manifest.json").read_text(encoding="utf-8"))
     banner = make_banner(manifest["dll"]["sha256"][:12])
 
     symbols = load_symbols(args.pinned / "symbols.json")
@@ -512,7 +509,7 @@ def main(argv=None) -> int:
               + (f" +{len(closures)} ??_F asm" if closures else ""))
 
     # extern "C" API stub TU (86 plain-name exports)
-    (out_dir / "CApi.cpp").write_text(render_c_api_tu(banner), encoding="utf-8", newline="\n")
+    (out_dir / "CApi.cpp").write_text(render_c_api_tu(banner, manifest["dll"]), encoding="utf-8", newline="\n")
 
     print(f"emit_stub: wrote {len(classes) + 1} TUs to {out_dir}"
           + (f" (+{n_asm} ctor-closure .asm)" if n_asm else ""))

@@ -14,4 +14,6 @@ The Python modules beside the entry points implement extraction, modeling, emiss
 
 See [C export recovery experiments](export-analysis/README.md) for the standalone x64 analysis and its limits.
 
+Use [offline ABI contracts](layout-analysis/README.md#offline-abi-contracts) for startup and interface dispatch evidence from a DLL alone.
+
 See [object layout recovery](layout-analysis/README.md) for x64 allocation, field and type evidence from a matching image and symbol model.

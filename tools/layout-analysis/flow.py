@@ -75,7 +75,7 @@ def transfer(ins, before, allocators):
     return after
 
 
-def walk(image, start, end, initial, allocators=()):
+def walk(image, start, end, initial, allocators=(), *, step=transfer, limit=None):
     """Meet aliases at joins before emitting evidence. Ignore unreachable bytes."""
     pending = deque([start])
     states = {start: initial}
@@ -86,7 +86,9 @@ def walk(image, start, end, initial, allocators=()):
         if ins.is_invalid:
             continue
         instructions[ip] = ins
-        after = transfer(ins, states[ip], allocators)
+        if limit is not None and len(instructions) > limit:
+            raise ValueError("instruction budget exceeded")
+        after = step(ins, states[ip], allocators)
         flow = ins.flow_control
         targets = []
         if flow in (Flow.NEXT, Flow.CALL, Flow.INDIRECT_CALL, Flow.CONDITIONAL_BRANCH):

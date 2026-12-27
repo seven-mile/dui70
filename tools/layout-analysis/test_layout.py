@@ -1,10 +1,13 @@
 """Synthetic controls and optional checks against a separately obtained DLL."""
 from pathlib import Path
+import re
 import sys
 import unittest
 
 from iced_x86 import Register as R
 
+import contracts
+from slots import solve
 from flow import Value, walk
 from properties import Switch, match_cache, recover
 from recover import DEFAULT, analyze, signature, summarize
@@ -16,6 +19,44 @@ class Controls(unittest.TestCase):
     def last(self, code):
         data = bytes.fromhex(code)
         return list(walk(data, 0, len(data), {R.RCX: Value("this")}))[-1][1]
+
+    def test_stack_argument_evidence(self):
+        def reads(code):
+            data = bytes.fromhex(code)
+            return contracts.startup(data, 0, len(data))["argument5_reads"]
+
+        # push rbx / sub rsp,30h / mov dl,[rsp+60h]
+        self.assertEqual(reads("53 48 83 ec 30 8a 54 24 60 c3")[0]["width"], 1)
+        self.assertFalse(reads("88 54 24 28 c3"))  # store
+        self.assertFalse(reads("eb 04 8a 54 24 28 c3"))  # unreachable
+        self.assertFalse(reads("75 01 53 8a 54 24 28 c3"))  # disagreeing stack deltas
+
+    def test_folded_targets(self):
+        methods = ["b", "a", "c"]
+        tables = [dict(slots=[10, 10, 20], implementations=dict(a=10, b=10, c=20))]
+        self.assertEqual(solve(methods, tables, [])["status"], "ambiguous")
+        calls = [dict(method="a", slot=0)]
+        self.assertEqual(solve(methods, tables, calls)["order"], ["a", "b", "c"])
+        for method, slot in [("a", 1), ("b", 0), ("c", 3)]:
+            bad = calls + [dict(method=method, slot=slot)]
+            self.assertEqual(solve(methods, tables, bad)["status"], "conflict")
+        tables.append(dict(slots=[3, 4, 5], implementations=dict(a=4, b=3)))
+        self.assertEqual(solve(methods, tables, [])["order"], ["b", "a", "c"])
+
+    def test_receiver_provenance(self):
+        def sites(code):
+            image = contracts.Image.__new__(contracts.Image)
+            image.data = bytes.fromhex(code)
+            image.code = [(0, len(image.data))]
+            image.dispatch = None
+            return list(contracts.calls(image, 0, "argument"))
+
+        # Exchange sender and listener, then call listener->vptr[7].
+        setup = "48 89 cb 48 89 d1 48 89 da 48 8b 01 "
+        self.assertEqual(sites(setup + "ff 50 38 c3")[0]["slot"], 7)
+        self.assertFalse(sites(setup + "48 89 d1 ff 50 38 c3"))  # wrong receiver
+        self.assertFalse(sites(setup + "ff 50 39 c3"))  # unaligned
+        self.assertFalse(sites(setup + "48 8b 00 e8 00 00 00 00 c3"))  # unrelated call
 
     def test_switch_limits_and_bypasses(self):
         table = Switch(7, 2, 0, 3, {8})
@@ -91,6 +132,19 @@ class ImageChecks(unittest.TestCase):
 
     def field(self, cls, offset):
         return next(f for f in self.report[cls]["fields"] if f["offset"] == offset)
+
+    def test_offline_contracts(self):
+        report = contracts.analyze(self.dll.read_bytes())
+        init = report["InitProcessPriv"]
+        self.assertEqual([c["value"] for c in init["entry_comparisons"]], [14])
+        self.assertEqual([r["width"] for r in init["argument5_reads"]], [1])
+        listener = report["IElementListener"]
+        self.assertEqual(listener["tables_only"]["status"], "ambiguous")
+        self.assertEqual([c["slot"] for c in listener["calls"]], [0, 1, 4, 5])
+        header = (PIN.parent / "DirectUI/include/Interfaces.h").read_text(encoding="utf-8")
+        body = header.split("struct __declspec(novtable) IElementListener", 1)[1].split("};", 1)[0]
+        order = re.findall(r"virtual \w+ (\w+)\(", body)
+        self.assertEqual(listener["combined"]["order"], order)
 
     def test_allocation_and_vptr(self):
         for cls, size in dict(Element=0xc8, Button=0xd0, TouchButton=0x170).items():
